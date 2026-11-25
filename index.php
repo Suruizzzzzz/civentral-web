@@ -18,6 +18,71 @@
   </style>
   <!-- fonts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    html.theme-ready body,
+    html.theme-ready header,
+    html.theme-ready nav,
+    html.theme-ready section,
+    html.theme-ready footer,
+    html.theme-ready article,
+    html.theme-ready input,
+    html.theme-ready button,
+    html.theme-ready a,
+    html.theme-ready .rounded-xl,
+    html.theme-ready .rounded-2xl,
+    html.theme-ready .rounded-3xl {
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.25s ease;
+    }
+    html.theme-ready #carouselTrack {
+      transition: transform 1s ease-in-out;
+    }
+    html.theme-ready #mobileAppThreeCanvas {
+      transition: none;
+    }
+    #themeToggleIcon,
+    #navThemeToggleIcon {
+      transition: transform 0.25s ease, opacity 0.2s ease, color 0.2s ease;
+    }
+    #mainNavbar #navThemeToggleBtn {
+      display: none;
+    }
+    #mainNavbar.is-scrolled {
+      background-color: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom-color: rgba(226, 232, 240, 0.8);
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+    }
+    html.dark #mainNavbar.is-scrolled {
+      background-color: rgba(11, 17, 32, 0.88);
+      border-bottom-color: rgba(30, 41, 59, 0.8);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+    }
+    #mainNavbar.is-scrolled #navThemeToggleBtn {
+      display: inline-flex;
+    }
+    html.theme-transitioning,
+    html.theme-transitioning *,
+    html.theme-transitioning *::before,
+    html.theme-transitioning *::after {
+      transition: none !important;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+  </style>
   <script>
     (function() {
       const savedTheme = localStorage.getItem('civentral_theme');
@@ -26,33 +91,128 @@
       } else {
         document.documentElement.classList.remove('dark');
       }
+      window.syncPublicThemeUI = function() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const icon = document.getElementById('themeToggleIcon');
+        const navIcon = document.getElementById('navThemeToggleIcon');
+        if (icon) {
+          icon.className = isDark
+            ? 'fa-solid fa-sun text-xs text-amber-400 rotate-180'
+            : 'fa-solid fa-moon text-xs text-slate-300 rotate-0';
+        }
+        if (navIcon) {
+          navIcon.className = isDark
+            ? 'fa-solid fa-sun text-sm text-amber-400 rotate-180'
+            : 'fa-solid fa-moon text-sm text-slate-600 rotate-0';
+        }
+      };
+      window.togglePublicTheme = function(e) {
+        const applyTheme = function() {
+          const isDark = document.documentElement.classList.contains('dark');
+          if (isDark) {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('civentral_theme', 'light');
+          } else {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('civentral_theme', 'dark');
+          }
+          window.syncPublicThemeUI();
+          window.dispatchEvent(new Event('civentralThemeChanged'));
+        };
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || reducedMotion) {
+          applyTheme();
+          return;
+        }
+
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        if (e && typeof e.clientX === 'number' && (e.clientX !== 0 || e.clientY !== 0)) {
+          x = e.clientX;
+          y = e.clientY;
+        } else {
+          const candidates = [
+            e && e.currentTarget,
+            document.getElementById('navThemeToggleBtn'),
+            document.getElementById('themeToggleBtn')
+          ];
+          for (let i = 0; i < candidates.length; i++) {
+            const btn = candidates[i];
+            if (btn && btn.getBoundingClientRect) {
+              const rect = btn.getBoundingClientRect();
+              if (rect.width > 0 || rect.height > 0) {
+                x = rect.left + rect.width / 2;
+                y = rect.top + rect.height / 2;
+                break;
+              }
+            }
+          }
+        }
+
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        document.documentElement.classList.add('theme-transitioning');
+        const transition = document.startViewTransition(applyTheme);
+        window.__civentralThemeTransition = transition;
+
+        transition.ready.then(function() {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                'circle(0px at ' + x + 'px ' + y + 'px)',
+                'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'
+              ]
+            },
+            {
+              duration: 500,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+        }).catch(function() {});
+
+        transition.finished.finally(function() {
+          if (window.__civentralThemeTransition === transition) {
+            document.documentElement.classList.remove('theme-transitioning');
+          }
+        });
+      };
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          document.documentElement.classList.add('theme-ready');
+        });
+      });
     })();
   </script>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-[#0B1120] font-sans antialiased text-[#0F172A] dark:text-[#F8FAFC] transition-colors duration-200">
+<body class="bg-[#F8FAFC] dark:bg-[#0B1120] font-sans antialiased text-[#0F172A] dark:text-[#F8FAFC]">
 
-  <!-- Top Utility Bar -->
-  <div class="bg-[#0F172A] dark:bg-[#060A15] text-white text-xs px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between border-b border-slate-800 gap-2">
-    <div class="flex items-center space-x-2 font-mono text-slate-300 text-center sm:text-left">
-      <i class="fa-solid fa-calendar-day text-brand-medium"></i>
+  <!-- Top Utility Bar (Non-Sticky, scrolls away naturally) -->
+  <div id="topUtilityBar" class="bg-[#0F172A] dark:bg-[#060A15] text-white text-xs px-4 sm:px-6 py-2 flex flex-col sm:flex-row items-center justify-between border-b border-slate-800 gap-1.5 sm:gap-2 relative z-50">
+    <div class="flex items-center space-x-2 font-mono text-[11px] sm:text-xs text-slate-300 text-center sm:text-left">
+      <i class="fa-solid fa-calendar-day text-brand-medium shrink-0"></i>
       <span id="liveClock">Loading Date &amp; Time...</span>
     </div>
-    <div class="flex items-center space-x-3 text-[11px] font-bold tracking-wider">
-      <div class="flex items-center space-x-1.5">
-        <button onclick="changeLanguage('en')" id="lang-en" class="text-white hover:text-brand-medium transition cursor-pointer">ENGLISH</button>
+    <div class="flex items-center gap-4 sm:gap-3 text-[11px] font-bold tracking-wider">
+      <div class="flex items-center space-x-2">
+        <button type="button" onclick="changeLanguage('en')" id="lang-en" class="py-1 px-1.5 text-white hover:text-brand-medium transition cursor-pointer touch-manipulation">ENGLISH</button>
         <span class="text-slate-600">|</span>
-        <button onclick="changeLanguage('tl')" id="lang-tl" class="text-slate-400 hover:text-brand-medium transition cursor-pointer">TAGALOG</button>
+        <button type="button" onclick="changeLanguage('tl')" id="lang-tl" class="py-1 px-1.5 text-slate-400 hover:text-brand-medium transition cursor-pointer touch-manipulation">TAGALOG</button>
       </div>
       <span class="text-slate-700">|</span>
-      <button type="button" id="themeToggleBtn" onclick="togglePublicTheme()" class="inline-flex items-center justify-center p-1 text-slate-300 hover:text-amber-300 transition cursor-pointer focus:outline-none" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+      <button type="button" id="themeToggleBtn" onclick="togglePublicTheme(event)" class="relative z-50 inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg text-slate-300 hover:text-amber-300 hover:bg-white/5 transition cursor-pointer touch-manipulation focus:outline-none" title="Toggle theme" aria-label="Toggle theme">
         <i id="themeToggleIcon" class="fa-solid fa-moon text-xs text-slate-300"></i>
       </button>
     </div>
   </div>
 
-  <!-- Header -->
-  <nav class="sticky top-0 z-50 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-[#E2E8F0] dark:border-[#1E293B] transition-colors duration-200">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+  <!-- Main Navigation Bar (Pins to top:0 on scroll) -->
+  <nav id="mainNavbar" class="sticky top-0 z-40 w-full bg-white dark:bg-[#0B1120] border-b border-[#E2E8F0] dark:border-[#1E293B]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-4">
       <div class="flex items-center space-x-3 shrink-0">
         <img src="assets/images/logo.png" alt="Civentral Logo" class="h-10 w-auto object-contain">
         <div class="flex flex-col">
@@ -70,32 +230,35 @@
         <a href="#download-app" class="text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] transition">Mobile App</a>
       </div>
 
-      <div class="flex items-center space-x-2 shrink-0">
+      <div class="flex items-center space-x-2.5 shrink-0">
+        <button type="button" id="navThemeToggleBtn" onclick="togglePublicTheme(event)" class="w-9 h-9 rounded-full items-center justify-center border border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer touch-manipulation focus:outline-none" title="Toggle theme" aria-label="Toggle theme">
+          <i id="navThemeToggleIcon" class="fa-solid fa-moon text-sm text-slate-600"></i>
+        </button>
         <a href="login.php" class="hidden lg:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-[#176B87] dark:text-[#38BDF8] border border-brand-medium dark:border-[#334155] bg-brand-light dark:bg-[#1E293B] hover:bg-[#176B87] hover:text-white hover:border-[#176B87] dark:hover:bg-[#1E5B82] dark:hover:text-white dark:hover:border-[#38BDF8]/50 rounded-lg shadow-xs transition">
           Employee Portal <i class="fa-solid fa-arrow-right-to-bracket ml-2 text-xs"></i>
         </a>
         <!-- Mobile -->
-        <button onclick="toggleMobileMenu()" class="lg:hidden text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] p-2 focus:outline-none cursor-pointer" aria-label="Toggle menu">
+        <button type="button" onclick="toggleMobileMenu()" class="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] rounded-lg focus:outline-none cursor-pointer touch-manipulation" aria-label="Toggle menu">
           <i id="menuIcon" class="fa-solid fa-bars text-xl"></i>
         </button>
       </div>
     </div>
 
     <!-- Dropdown Mobile Menu -->
-    <div id="mobileMenu" class="hidden lg:hidden border-t border-[#E2E8F0] dark:border-[#1E293B] px-6 pb-4 pt-3 flex flex-col space-y-3">
-      <a href="#city-showcase" onclick="toggleMobileMenu()" class="text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] py-1">Home</a>
-      <a href="#leadership" onclick="toggleMobileMenu()" class="text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] py-1">Officials</a>
-      <a href="#workflow" onclick="toggleMobileMenu()" class="text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] py-1">How It Works</a>
-      <a href="#features" onclick="toggleMobileMenu()" class="text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] py-1">Services</a>
-      <a href="#download-app" onclick="toggleMobileMenu()" class="text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] py-1 mb-2">Mobile App</a>
-      <a href="login.php" class="w-full text-center py-2.5 text-sm font-semibold text-[#176B87] dark:text-[#38BDF8] border border-brand-medium dark:border-[#334155] bg-brand-light dark:bg-[#1E293B] rounded-lg">
-        Employee Portal <i class="fa-solid fa-arrow-right-to-bracket ml-1 text-xs"></i>
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-[#E2E8F0] dark:border-[#1E293B] px-4 sm:px-6 pb-4 pt-3 flex flex-col space-y-1.5">
+      <a href="#city-showcase" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] px-2 rounded-lg">Home</a>
+      <a href="#leadership" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] px-2 rounded-lg">Officials</a>
+      <a href="#workflow" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] px-2 rounded-lg">How It Works</a>
+      <a href="#features" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] px-2 rounded-lg">Services</a>
+      <a href="#download-app" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center text-sm font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#176B87] dark:hover:text-[#38BDF8] px-2 rounded-lg mb-2">Mobile App</a>
+      <a href="login.php" class="w-full min-h-[44px] inline-flex items-center justify-center text-sm font-semibold text-[#176B87] dark:text-[#38BDF8] border border-brand-medium dark:border-[#334155] bg-brand-light dark:bg-[#1E293B] rounded-lg">
+        Employee Portal <i class="fa-solid fa-arrow-right-to-bracket ml-1.5 text-xs"></i>
       </a>
     </div>
   </nav>
 
   <!-- HERO SEC -->
-  <header id="city-showcase" class="relative bg-slate-900 h-[400px] sm:h-[460px] md:h-[560px] overflow-hidden">
+  <header id="city-showcase" class="relative bg-slate-900 min-h-[430px] h-[440px] sm:h-[480px] md:h-[560px] overflow-hidden">
     <div class="absolute inset-0 flex transition-transform duration-1000 ease-in-out" id="carouselTrack">
       <div class="w-full h-full shrink-0 bg-cover bg-center relative bg-[url('assets/images/main-building.jpg')] bg-slate-800">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/50 to-slate-950/30"></div>
@@ -105,20 +268,20 @@
       </div>
     </div>
 
-    <div class="absolute inset-0 z-10 flex items-center justify-center px-6 text-center">
-      <div class="max-w-4xl space-y-4 sm:space-y-6">
+    <div class="absolute inset-0 z-10 flex items-center justify-center px-4 sm:px-6 text-center">
+      <div class="max-w-4xl w-full space-y-4 sm:space-y-6">
         <span class="inline-block text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase text-[#38BDF8] bg-slate-950/50 backdrop-blur-xs px-3 sm:px-4 py-1.5 rounded-full border border-white/20" id="heroBadge">
           City Government of Civentral
         </span>
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight sm:leading-none" id="heroTitle">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight" id="heroTitle">
           Serving Citizens with Transparency and Speed
         </h1>
         <p class="text-xs sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed" id="heroSubtitle">
           Apply for scholarships, verify citizen records, renew business permits, and track municipal requests online.
         </p>
-        <div class="pt-2 sm:pt-4 flex flex-wrap justify-center gap-3">
-          <a href="#features" class="px-5 sm:px-6 py-2.5 sm:py-3 bg-[#176B87] hover:bg-[#12566D] dark:bg-[#38BDF8] dark:hover:bg-[#0EA5E9] text-white dark:text-[#0B1120] font-bold rounded-lg text-xs sm:text-sm transition shadow-md" id="heroBtnPrimary">Explore Services</a>
-          <a href="#download-app" class="px-5 sm:px-6 py-2.5 sm:py-3 bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/30 rounded-lg text-xs sm:text-sm transition" id="heroBtnSecondary">Get Mobile App</a>
+        <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
+          <a href="#features" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 sm:px-6 py-3 bg-[#176B87] hover:bg-[#12566D] dark:bg-[#38BDF8] dark:hover:bg-[#0EA5E9] text-white dark:text-[#0B1120] font-bold rounded-lg text-xs sm:text-sm transition shadow-md" id="heroBtnPrimary">Explore Services</a>
+          <a href="#download-app" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 sm:px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/30 rounded-lg text-xs sm:text-sm transition" id="heroBtnSecondary">Get Mobile App</a>
         </div>
       </div>
     </div>
@@ -207,9 +370,9 @@
       </div>
 
       <!-- 3-Column Horizontal Step Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <!-- Step 01 -->
-        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <div class="h-11 w-11 rounded-xl bg-brand-light dark:bg-[#1E293B] border border-brand-border dark:border-[#334155] flex items-center justify-center text-[#176B87] dark:text-[#38BDF8]">
@@ -233,7 +396,7 @@
         </div>
 
         <!-- Step 02 -->
-        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <div class="h-11 w-11 rounded-xl bg-brand-light dark:bg-[#1E293B] border border-brand-border dark:border-[#334155] flex items-center justify-center text-[#176B87] dark:text-[#38BDF8]">
@@ -255,7 +418,7 @@
         </div>
 
         <!-- Step 03 -->
-        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <div class="h-11 w-11 rounded-xl bg-brand-light dark:bg-[#1E293B] border border-brand-border dark:border-[#334155] flex items-center justify-center text-[#176B87] dark:text-[#38BDF8]">
@@ -476,7 +639,7 @@
       </div>
 
       <!-- Main Centered Split Download Card -->
-      <div class="max-w-3xl mx-auto bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl p-8 md:p-10 shadow-xl">
+      <div class="max-w-3xl mx-auto bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 md:p-10 shadow-xl">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <!-- Left Column -->
           <div class="md:col-span-7 space-y-5 text-center md:text-left">
@@ -488,7 +651,7 @@
             </div>
 
             <div>
-              <a href="#" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#176B87] hover:bg-[#12566D] dark:bg-[#38BDF8] dark:hover:bg-[#0EA5E9] text-white dark:text-[#0B1120] font-bold text-sm shadow-md hover:-translate-y-0.5 transition-all duration-200">
+              <a href="#" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#176B87] hover:bg-[#12566D] dark:bg-[#38BDF8] dark:hover:bg-[#0EA5E9] text-white dark:text-[#0B1120] font-bold text-sm shadow-md hover:-translate-y-0.5 transition-all duration-200">
                 <i class="fa-solid fa-download text-xs"></i>
                 <span id="appBtnLabel">Download APK</span>
               </a>
@@ -503,7 +666,7 @@
 
           <!-- Right Column: QR Box -->
           <div class="md:col-span-5">
-            <div class="bg-slate-100/80 dark:bg-slate-800/70 rounded-2xl p-6 text-center space-y-3 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="bg-slate-100/80 dark:bg-slate-800/70 rounded-2xl p-6 text-center space-y-3 border border-slate-200/70 dark:border-slate-700/60 max-w-xs mx-auto md:max-w-none">
               <a href="#" class="inline-block w-36 h-36 mx-auto bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-2xs hover:scale-[1.02] transition-transform">
                 <svg viewBox="0 0 21 21" class="w-full h-full text-[#0F172A]" shape-rendering="crispEdges" role="img" aria-label="QR code to download Civentral Android APK">
                   <rect width="21" height="21" fill="#ffffff"/>
@@ -574,76 +737,76 @@
       
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- 1. Mayor -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Office of the City Mayor</h5>
           <a href="tel:+63283327711" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-7711</a>
-          <a href="mailto:mayor@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> mayor@civentral.gov.ph</a>
+          <a href="mailto:mayor@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> mayor@civentral.gov.ph</a>
         </div>
         <!-- 2. Vice Mayor -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Office of the Vice Mayor</h5>
           <a href="tel:+63283327712" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-7712</a>
-          <a href="mailto:vicemayor@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> vicemayor@civentral.gov.ph</a>
+          <a href="mailto:vicemayor@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> vicemayor@civentral.gov.ph</a>
         </div>
         <!-- 3. Sangguniang Panlungsod -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Sangguniang Panlungsod</h5>
           <a href="tel:+63283328841" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-8841</a>
-          <a href="mailto:council@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> council@civentral.gov.ph</a>
+          <a href="mailto:council@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> council@civentral.gov.ph</a>
         </div>
         <!-- 4. Registry -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Civil Registry Department</h5>
           <a href="tel:+63283321122" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-1122</a>
-          <a href="mailto:registry@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> registry@civentral.gov.ph</a>
+          <a href="mailto:registry@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> registry@civentral.gov.ph</a>
         </div>
         <!-- 5. BPLO -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Business Permits &amp; Licensing</h5>
           <a href="tel:+63283324455" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-4455</a>
-          <a href="mailto:bplo@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> bplo@civentral.gov.ph</a>
+          <a href="mailto:bplo@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> bplo@civentral.gov.ph</a>
         </div>
         <!-- 6. Welfare -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Social Welfare &amp; Devt (CSWDO)</h5>
           <a href="tel:+63283326677" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-6677</a>
-          <a href="mailto:cswdo@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> cswdo@civentral.gov.ph</a>
+          <a href="mailto:cswdo@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> cswdo@civentral.gov.ph</a>
         </div>
         <!-- 7. Health -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">City Health Department</h5>
           <a href="tel:+63283321024" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-1024</a>
-          <a href="mailto:health@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> health@civentral.gov.ph</a>
+          <a href="mailto:health@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> health@civentral.gov.ph</a>
         </div>
         <!-- 8. Treasury -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">City Treasury Office</h5>
           <a href="tel:+63283325512" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-5512</a>
-          <a href="mailto:treasury@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> treasury@civentral.gov.ph</a>
+          <a href="mailto:treasury@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> treasury@civentral.gov.ph</a>
         </div>
         <!-- 9. Planning -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Urban Planning &amp; Zoning</h5>
           <a href="tel:+63283329900" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-9900</a>
-          <a href="mailto:planning@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> planning@civentral.gov.ph</a>
+          <a href="mailto:planning@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> planning@civentral.gov.ph</a>
         </div>
         <!-- 10. Traffic -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Transport &amp; Traffic Management</h5>
           <a href="tel:+63283323344" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-3344</a>
-          <a href="mailto:traffic@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> traffic@civentral.gov.ph</a>
+          <a href="mailto:traffic@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> traffic@civentral.gov.ph</a>
         </div>
         <!-- 11. Education & Scholarship Office -->
-        <div class="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] uppercase tracking-wide">Education &amp; Scholarship Office</h5>
           <a href="tel:+63283328890" class="block text-xs font-semibold text-[#475569] dark:text-slate-300 hover:text-[#176B87] dark:hover:text-[#38BDF8] transition"><i class="fa-solid fa-phone mr-1.5 opacity-60"></i> (02) 8332-8890</a>
-          <a href="mailto:scholarship@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> scholarship@civentral.gov.ph</a>
+          <a href="mailto:scholarship@civentral.gov.ph" class="block text-[11px] text-[#176B87] dark:text-[#38BDF8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> scholarship@civentral.gov.ph</a>
         </div>
         <!-- 12. DRRMO -->
-        <div class="p-4 bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 rounded-xl space-y-1.5 shadow-xs">
+        <div class="p-5 sm:p-4 bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 rounded-xl space-y-1.5 shadow-xs">
           <h5 class="text-xs font-black text-rose-700 dark:text-rose-400 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation text-[10px] animate-pulse"></i> DRRMO Emergency Command</h5>
           <a href="tel:911" class="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] hover:text-rose-600 dark:hover:text-rose-400 transition"><i class="fa-solid fa-phone mr-1.5 text-rose-500"></i> Hotline 911 / 8288-2323</a>
-          <a href="mailto:drrmo@civentral.gov.ph" class="block text-[11px] text-[#475569] dark:text-[#94A3B8] font-medium hover:underline"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> drrmo@civentral.gov.ph</a>
+          <a href="mailto:drrmo@civentral.gov.ph" class="block text-[11px] text-[#475569] dark:text-[#94A3B8] font-medium hover:underline break-all"><i class="fa-solid fa-envelope mr-1.5 opacity-60"></i> drrmo@civentral.gov.ph</a>
         </div>
       </div>
     </div>
@@ -702,8 +865,8 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
   <script src="assets/js/index.js"></script>
-  <script src="assets/js/three-mobile-bg.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
+  <script defer src="assets/js/three-mobile-bg.js"></script>
 </body>
 </html>

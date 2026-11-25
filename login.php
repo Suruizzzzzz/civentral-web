@@ -16,6 +16,46 @@
     }
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    html.theme-ready body,
+    html.theme-ready input,
+    html.theme-ready button,
+    html.theme-ready a,
+    html.theme-ready #loginRightPanel,
+    html.theme-ready .rounded-lg,
+    html.theme-ready .rounded-xl,
+    html.theme-ready .rounded-2xl {
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    html.theme-ready #loginLeftPanel,
+    html.theme-ready #loginLeftPanel * {
+      transition: none;
+    }
+    #themeToggleIcon {
+      transition: transform 0.25s ease, opacity 0.2s ease, color 0.2s ease;
+    }
+    html.theme-transitioning,
+    html.theme-transitioning *,
+    html.theme-transitioning *::before,
+    html.theme-transitioning *::after {
+      transition: none !important;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+  </style>
   <script>
     (function() {
       const savedTheme = localStorage.getItem('civentral_theme');
@@ -24,20 +64,101 @@
       } else {
         document.documentElement.classList.remove('dark');
       }
+      window.syncPublicThemeUI = function() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const icon = document.getElementById('themeToggleIcon');
+        if (icon) {
+          icon.className = isDark
+            ? 'fa-solid fa-sun text-sm text-amber-400 rotate-180'
+            : 'fa-solid fa-moon text-sm text-slate-500 rotate-0';
+        }
+      };
+      window.togglePublicTheme = function(e) {
+        const applyTheme = function() {
+          const isDark = document.documentElement.classList.contains('dark');
+          if (isDark) {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('civentral_theme', 'light');
+          } else {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('civentral_theme', 'dark');
+          }
+          window.syncPublicThemeUI();
+          window.dispatchEvent(new Event('civentralThemeChanged'));
+        };
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || reducedMotion) {
+          applyTheme();
+          return;
+        }
+
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        if (e && typeof e.clientX === 'number' && (e.clientX !== 0 || e.clientY !== 0)) {
+          x = e.clientX;
+          y = e.clientY;
+        } else {
+          const btn = (e && e.currentTarget) || document.getElementById('themeToggleBtn');
+          if (btn && btn.getBoundingClientRect) {
+            const rect = btn.getBoundingClientRect();
+            if (rect.width > 0 || rect.height > 0) {
+              x = rect.left + rect.width / 2;
+              y = rect.top + rect.height / 2;
+            }
+          }
+        }
+
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        document.documentElement.classList.add('theme-transitioning');
+        const transition = document.startViewTransition(applyTheme);
+        window.__civentralThemeTransition = transition;
+
+        transition.ready.then(function() {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                'circle(0px at ' + x + 'px ' + y + 'px)',
+                'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'
+              ]
+            },
+            {
+              duration: 500,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+        }).catch(function() {});
+
+        transition.finished.finally(function() {
+          if (window.__civentralThemeTransition === transition) {
+            document.documentElement.classList.remove('theme-transitioning');
+          }
+        });
+      };
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          document.documentElement.classList.add('theme-ready');
+        });
+      });
     })();
   </script>
 </head>
-<body class="bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] min-h-screen font-sans antialiased selection:bg-brand-medium selection:text-white transition-colors duration-200">
+<body class="bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] min-h-screen font-sans antialiased selection:bg-brand-medium selection:text-white">
 
-  <div class="min-h-screen flex flex-col md:flex-row relative">
+  <div class="min-h-screen flex flex-col lg:flex-row relative">
     
     <!-- Left Architectural Panel (Fixed Light/Bright Style) -->
-    <div class="hidden md:block md:w-1/2 lg:w-3/5 bg-white relative overflow-hidden">
+    <div id="loginLeftPanel" class="hidden lg:block lg:w-1/2 xl:w-3/5 bg-white relative overflow-hidden">
       <div class="absolute inset-0 bg-[url(assets/images/building-bg.jpg)] bg-cover bg-left bg-no-repeat mix-blend-multiply"></div>
       <div class="absolute inset-0 bg-gradient-to-r from-[#176B87]/10 via-transparent to-white"></div>
       
       <!-- Decorative Enterprise Tagline Overlay -->
-      <div class="absolute bottom-8 left-8 right-8 text-slate-700/80 pointer-events-none hidden md:block">
+      <div class="absolute bottom-8 left-8 right-8 text-slate-700/80 pointer-events-none">
         <span class="text-xs font-bold tracking-widest uppercase text-[#176B87] block mb-1">OFFICIAL MUNICIPAL PLATFORM</span>
         <p class="text-sm font-semibold text-slate-600 max-w-lg leading-relaxed">
           Integrated Local Government Operations &amp; Service Management System
@@ -45,12 +166,11 @@
       </div>
     </div>
 
-    <div class="flex-1 flex flex-col justify-between p-4 sm:p-6 md:p-8 lg:p-10 bg-white dark:bg-[#0B1120] z-10 md:border-l md:border-[#E2E8F0] dark:md:border-[#1E293B] min-h-screen md:h-screen md:max-h-screen overflow-y-auto transition-colors duration-200">
+    <div id="loginRightPanel" class="flex-1 flex flex-col justify-between px-5 py-6 sm:px-8 sm:py-8 lg:p-10 bg-white dark:bg-[#0B1120] z-10 lg:border-l lg:border-[#E2E8F0] dark:lg:border-[#1E293B] min-h-screen lg:h-screen lg:max-h-screen overflow-y-auto">
       
-      <div class="flex justify-end">
-        <button type="button" id="themeToggleBtn" onclick="togglePublicTheme()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 hover:border-[#176B87] dark:hover:border-[#38BDF8] text-xs font-semibold transition cursor-pointer" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
-          <i id="themeToggleIcon" class="fa-solid fa-moon text-xs"></i>
-          <span id="themeToggleLabel" class="text-[11px] uppercase tracking-wider">Dark</span>
+      <div class="flex justify-end mb-4">
+        <button type="button" id="themeToggleBtn" onclick="togglePublicTheme(event)" class="relative z-50 w-9 h-9 rounded-full flex items-center justify-center border border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/60 text-slate-500 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer touch-manipulation focus:outline-none" title="Toggle theme" aria-label="Toggle theme">
+          <i id="themeToggleIcon" class="fa-solid fa-moon text-sm"></i>
         </button>
       </div>
 
@@ -67,8 +187,8 @@
             </span>
           </div>
           
-          <div class="flex flex-col items-center md:items-start text-center md:text-left space-y-1 pt-5 sm:pt-6">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">Employee Access</h1>
+          <div class="flex flex-col items-center lg:items-start text-center lg:text-left space-y-1 pt-4 sm:pt-6">
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">Employee Access</h1>
             <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] font-medium">Sign in using your Employee ID and password.</p>
           </div>
         </div>
@@ -101,7 +221,7 @@
               autocomplete="username"
               placeholder="Enter your Employee ID or email" 
               required
-              class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
+              class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-base sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
             />
           </div>
         </div>
@@ -119,13 +239,13 @@
               autocomplete="current-password"
               placeholder="Enter your password" 
               required
-              class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
+              class="w-full pl-10 pr-11 py-2.5 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-base sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
             />
             <button 
               type="button" 
               onclick="togglePasswordVisibility()" 
               aria-label="Toggle password visibility"
-              class="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none cursor-pointer"
+              class="absolute right-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none cursor-pointer touch-manipulation"
             >
               <i id="passwordIcon" class="fa-solid fa-eye-slash text-sm"></i>
             </button>
@@ -133,19 +253,19 @@
         </div>
 
         <div class="flex items-center justify-between pt-0.5">
-          <label class="flex items-center space-x-2 cursor-pointer select-none">
+          <label class="flex items-center space-x-2 cursor-pointer select-none min-h-[36px]">
             <input 
               type="checkbox" 
               class="w-4 h-4 text-[#176B87] border-slate-300 dark:border-[#334155] rounded focus:ring-[#176B87] accent-[#176B87]"
             />
             <span class="text-xs text-[#475569] dark:text-[#94A3B8]">Keep me signed in</span>
           </label>
-          <button type="button" onclick="openForgotModal()" class="text-xs font-semibold text-[#176B87] dark:text-[#38BDF8] hover:underline focus:outline-none cursor-pointer">Forgot password?</button>
+          <button type="button" onclick="openForgotModal()" class="text-xs font-semibold text-[#176B87] dark:text-[#38BDF8] hover:underline focus:outline-none cursor-pointer min-h-[36px] inline-flex items-center">Forgot password?</button>
         </div>
 
         <button 
           type="submit" 
-          class="w-full py-3.5 px-4 bg-[#176B87] hover:bg-[#12566D] dark:bg-[#1E5B82] dark:hover:bg-[#176B87] text-white font-semibold rounded-lg text-sm transition shadow-sm focus:outline-none cursor-pointer"
+          class="w-full min-h-[44px] py-3 px-4 bg-[#176B87] hover:bg-[#12566D] dark:bg-[#1E5B82] dark:hover:bg-[#176B87] text-white font-semibold rounded-lg text-sm transition shadow-sm focus:outline-none cursor-pointer touch-manipulation"
         >
           Sign in
         </button>
@@ -159,7 +279,7 @@
 
       <a 
         href="index.php"
-        class="inline-block text-center w-full py-2.5 px-4 bg-white dark:bg-[#1E293B] hover:bg-[#176B87] hover:text-white dark:hover:bg-[#176B87] text-[#176B87] dark:text-[#38BDF8] font-medium border border-[#176B87] dark:border-[#334155] rounded-lg text-sm transition focus:outline-none"
+        class="inline-flex items-center justify-center min-h-[44px] text-center w-full py-2.5 px-4 bg-white dark:bg-[#1E293B] hover:bg-[#176B87] hover:text-white dark:hover:bg-[#176B87] text-[#176B87] dark:text-[#38BDF8] font-medium border border-[#176B87] dark:border-[#334155] rounded-lg text-sm transition focus:outline-none touch-manipulation"
       >
         Back to Home
       </a>
@@ -270,7 +390,7 @@
                 placeholder="Enter Employee ID or email"
                 required
                 autocomplete="username"
-                class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
+                class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-base sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
               />
             </div>
           </div>
@@ -359,7 +479,7 @@
                 placeholder="New password"
                 required
                 autocomplete="new-password"
-                class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
+                class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-base sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
               />
               <button type="button" onclick="toggleFpPass('fpNewPass','fpNewPassIcon')" class="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none cursor-pointer" aria-label="Toggle new password visibility">
                 <i id="fpNewPassIcon" class="fa-solid fa-eye-slash text-sm"></i>
@@ -378,7 +498,7 @@
                 placeholder="Repeat new password"
                 required
                 autocomplete="new-password"
-                class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
+                class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-lg text-base sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#176B87] dark:focus:border-[#38BDF8] focus:ring-1 focus:ring-[#176B87] dark:focus:ring-[#38BDF8] transition"
               />
               <button type="button" onclick="toggleFpPass('fpConfirmPass','fpConfirmPassIcon')" class="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none cursor-pointer" aria-label="Toggle confirm password visibility">
                 <i id="fpConfirmPassIcon" class="fa-solid fa-eye-slash text-sm"></i>

@@ -207,23 +207,48 @@
       lineGeo.attributes.position.needsUpdate = true;
     }
 
-    function applyThemeColors() {
+    const targetPrimaryColor = new THREE.Color(0x38bdf8);
+    const targetSecondaryColor = new THREE.Color(0x176b87);
+    const targetLineColor = new THREE.Color(0x1e5b82);
+    let targetPrimaryOpacity = 0.36;
+    let targetSecondaryOpacity = 0.34;
+    let targetLineOpacity = 0.26;
+
+    function setThemeTargets(snapImmediately) {
       const isDark = document.documentElement.classList.contains('dark');
       if (isDark) {
-        primaryMat.color.setHex(0x38bdf8);
-        primaryMat.opacity = 0.36;
-        secondaryMat.color.setHex(0x176b87);
-        secondaryMat.opacity = 0.34;
-        lineMat.color.setHex(0x1e5b82);
-        lineMat.opacity = 0.26;
+        targetPrimaryColor.setHex(0x38bdf8);
+        targetSecondaryColor.setHex(0x176b87);
+        targetLineColor.setHex(0x1e5b82);
+        targetPrimaryOpacity = 0.36;
+        targetSecondaryOpacity = 0.34;
+        targetLineOpacity = 0.26;
       } else {
-        primaryMat.color.setHex(0x176b87);
-        primaryMat.opacity = 0.34;
-        secondaryMat.color.setHex(0x1e5b82);
-        secondaryMat.opacity = 0.28;
-        lineMat.color.setHex(0x94a3b8);
-        lineMat.opacity = 0.28;
+        targetPrimaryColor.setHex(0x176b87);
+        targetSecondaryColor.setHex(0x1e5b82);
+        targetLineColor.setHex(0x94a3b8);
+        targetPrimaryOpacity = 0.34;
+        targetSecondaryOpacity = 0.28;
+        targetLineOpacity = 0.28;
       }
+
+      if (snapImmediately) {
+        primaryMat.color.copy(targetPrimaryColor);
+        secondaryMat.color.copy(targetSecondaryColor);
+        lineMat.color.copy(targetLineColor);
+        primaryMat.opacity = targetPrimaryOpacity;
+        secondaryMat.opacity = targetSecondaryOpacity;
+        lineMat.opacity = targetLineOpacity;
+      }
+    }
+
+    function lerpThemeColors(alpha) {
+      primaryMat.color.lerp(targetPrimaryColor, alpha);
+      secondaryMat.color.lerp(targetSecondaryColor, alpha);
+      lineMat.color.lerp(targetLineColor, alpha);
+      primaryMat.opacity += (targetPrimaryOpacity - primaryMat.opacity) * alpha;
+      secondaryMat.opacity += (targetSecondaryOpacity - secondaryMat.opacity) * alpha;
+      lineMat.opacity += (targetLineOpacity - lineMat.opacity) * alpha;
     }
 
     function resizeRenderer() {
@@ -281,6 +306,7 @@
       networkGroup.rotation.y = currentMouseX * 0.09;
       networkGroup.rotation.x = 0.14 + currentMouseY * 0.05;
 
+      lerpThemeColors(Math.min(1, delta * 8));
       updateGeometry(elapsed);
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(animate);
@@ -319,10 +345,11 @@
       observer.observe(section);
     }
 
-    // Live theme sync
+    // Live theme sync (smooth color transition without resetting wave)
     function handleThemeUpdate() {
-      applyThemeColors();
-      if (reducedMotionQuery.matches || !isVisible) {
+      const snap = reducedMotionQuery.matches || !isVisible;
+      setThemeTargets(snap);
+      if (snap) {
         renderer.render(scene, camera);
       }
     }
@@ -345,6 +372,7 @@
       reducedMotionQuery.addEventListener('change', function () {
         if (reducedMotionQuery.matches) {
           stopLoop();
+          setThemeTargets(true);
           renderStaticFrame();
         } else {
           startLoop();
@@ -354,7 +382,7 @@
 
     // Initial mount
     resizeRenderer();
-    applyThemeColors();
+    setThemeTargets(true);
     if (reducedMotionQuery.matches) {
       renderStaticFrame();
     } else {

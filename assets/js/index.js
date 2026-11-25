@@ -180,33 +180,123 @@
       document.querySelectorAll('.dept-open-label').forEach(el => {
         el.innerText = lang === 'tl' ? 'Buksan ang Portal' : 'Open Portal';
       });
-      document.getElementById('lang-en').className = lang === 'en' ? 'text-white hover:text-brand-medium transition cursor-pointer' : 'text-slate-400 hover:text-brand-medium transition cursor-pointer';
-      document.getElementById('lang-tl').className = lang === 'tl' ? 'text-white hover:text-brand-medium transition cursor-pointer' : 'text-slate-400 hover:text-brand-medium transition cursor-pointer';
+      document.getElementById('lang-en').className = lang === 'en' ? 'py-1 px-1.5 text-white hover:text-brand-medium transition cursor-pointer touch-manipulation' : 'py-1 px-1.5 text-slate-400 hover:text-brand-medium transition cursor-pointer touch-manipulation';
+      document.getElementById('lang-tl').className = lang === 'tl' ? 'py-1 px-1.5 text-white hover:text-brand-medium transition cursor-pointer touch-manipulation' : 'py-1 px-1.5 text-slate-400 hover:text-brand-medium transition cursor-pointer touch-manipulation';
     }
 
     // Light / Dark Theme Sync (shared `civentral_theme` key with dashboard)
     function syncPublicThemeUI() {
       const isDark = document.documentElement.classList.contains('dark');
       const icon = document.getElementById('themeToggleIcon');
+      const navIcon = document.getElementById('navThemeToggleIcon');
       if (icon) {
         icon.className = isDark
-          ? 'fa-solid fa-sun text-xs text-amber-400'
-          : 'fa-solid fa-moon text-xs text-slate-300';
+          ? 'fa-solid fa-sun text-xs text-amber-400 rotate-180'
+          : 'fa-solid fa-moon text-xs text-slate-300 rotate-0';
+      }
+      if (navIcon) {
+        navIcon.className = isDark
+          ? 'fa-solid fa-sun text-sm text-amber-400 rotate-180'
+          : 'fa-solid fa-moon text-sm text-slate-600 rotate-0';
       }
     }
 
-    function togglePublicTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      if (isDark) {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('civentral_theme', 'light');
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('civentral_theme', 'dark');
+    function togglePublicTheme(e) {
+      const applyTheme = function() {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (isDark) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('civentral_theme', 'light');
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('civentral_theme', 'dark');
+        }
+        syncPublicThemeUI();
+        window.dispatchEvent(new Event('civentralThemeChanged'));
+      };
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!document.startViewTransition || reducedMotion) {
+        applyTheme();
+        return;
       }
-      syncPublicThemeUI();
-      window.dispatchEvent(new Event('civentralThemeChanged'));
+
+      let x = window.innerWidth / 2;
+      let y = window.innerHeight / 2;
+      if (e && typeof e.clientX === 'number' && (e.clientX !== 0 || e.clientY !== 0)) {
+        x = e.clientX;
+        y = e.clientY;
+      } else {
+        const candidates = [
+          e && e.currentTarget,
+          document.getElementById('navThemeToggleBtn'),
+          document.getElementById('themeToggleBtn')
+        ];
+        for (let i = 0; i < candidates.length; i++) {
+          const btn = candidates[i];
+          if (btn && btn.getBoundingClientRect) {
+            const rect = btn.getBoundingClientRect();
+            if (rect.width > 0 || rect.height > 0) {
+              x = rect.left + rect.width / 2;
+              y = rect.top + rect.height / 2;
+              break;
+            }
+          }
+        }
+      }
+
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      document.documentElement.classList.add('theme-transitioning');
+      const transition = document.startViewTransition(applyTheme);
+      window.__civentralThemeTransition = transition;
+
+      transition.ready.then(function() {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 500,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      }).catch(function() {});
+
+      transition.finished.finally(function() {
+        if (window.__civentralThemeTransition === transition) {
+          document.documentElement.classList.remove('theme-transitioning');
+        }
+      });
     }
+
+    // Smart Sticky Navbar Scroll State
+    function handleNavbarScroll() {
+      const navbar = document.getElementById('mainNavbar');
+      if (!navbar) return;
+      if (window.scrollY > 36) {
+        navbar.classList.add('is-scrolled');
+      } else {
+        navbar.classList.remove('is-scrolled');
+      }
+    }
+
+    window.addEventListener('scroll', handleNavbarScroll, { passive: true });
+    document.addEventListener('DOMContentLoaded', handleNavbarScroll);
+    handleNavbarScroll();
+
+    window.syncPublicThemeUI = syncPublicThemeUI;
+    window.togglePublicTheme = togglePublicTheme;
+    window.changeLanguage = changeLanguage;
+    window.toggleMobileMenu = toggleMobileMenu;
+    window.setSlide = setSlide;
 
     window.addEventListener('storage', function(e) {
       if (e.key === 'civentral_theme') {
