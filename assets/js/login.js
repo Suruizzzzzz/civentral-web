@@ -1,3 +1,44 @@
+function syncPublicThemeUI() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const icon = document.getElementById('themeToggleIcon');
+  const label = document.getElementById('themeToggleLabel');
+  if (icon) {
+    icon.className = isDark
+      ? 'fa-solid fa-sun text-xs text-amber-400'
+      : 'fa-solid fa-moon text-xs text-slate-500';
+  }
+  if (label) {
+    label.textContent = isDark ? 'Light' : 'Dark';
+  }
+}
+
+function togglePublicTheme() {
+  const isDark = document.documentElement.classList.contains('dark');
+  if (isDark) {
+    document.documentElement.classList.remove('dark');
+    localStorage.setItem('civentral_theme', 'light');
+  } else {
+    document.documentElement.classList.add('dark');
+    localStorage.setItem('civentral_theme', 'dark');
+  }
+  syncPublicThemeUI();
+  window.dispatchEvent(new Event('civentralThemeChanged'));
+}
+
+window.addEventListener('storage', function(e) {
+  if (e.key === 'civentral_theme') {
+    if (e.newValue === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    syncPublicThemeUI();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', syncPublicThemeUI);
+syncPublicThemeUI();
+
 function togglePasswordVisibility() {
       const passwordInput = document.getElementById('password');
       const passwordIcon = document.getElementById('passwordIcon');
@@ -13,27 +54,31 @@ function togglePasswordVisibility() {
       }
     }
 
-      // FOR THE FUCKING MODALS 
+    // Status modal alert handler
     function showStatusAlert(type, customMessage = "") {
       const modal = document.getElementById('statusModal');
       const icon = document.getElementById('modalIcon');
+      const titleEl = document.getElementById('modalTitle');
       const msgText = document.getElementById('modalMessage');
 
       modal.classList.remove('hidden');
-      modal.className = "mt-4 border rounded-lg p-4 flex items-start space-x-3 transition-all duration-300";
+      modal.className = "transform transition-all duration-300 ease-out border rounded-xl p-3 flex items-start space-x-3 shadow-lg relative my-1";
 
       if (type === 'success') {
-        modal.classList.add('border-green-200', 'bg-green-50', 'text-green-700');
-        icon.innerHTML = '<img src="assets/images/spinner.svg" class="h-6 w-6 shrink-0" alt="Loading...">';
+        modal.classList.add('border-green-200', 'bg-green-50', 'text-green-700', 'dark:border-emerald-800/60', 'dark:bg-emerald-950/50', 'dark:text-emerald-300');
+        icon.innerHTML = '<img src="assets/images/spinner.svg" class="h-5 w-5 shrink-0" alt="Loading...">';
+        if (titleEl) titleEl.textContent = "Authenticated";
         msgText.textContent = customMessage || "Login successful. Redirecting...";
       } else if (type === 'error') {
-        modal.classList.add('border-red-200', 'bg-red-50', 'text-red-700');
-        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-xl"></i>';
+        modal.classList.add('border-red-200', 'bg-red-50', 'text-red-700', 'dark:border-rose-800/60', 'dark:bg-rose-950/50', 'dark:text-rose-300');
+        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i>';
+        if (titleEl) titleEl.textContent = "Authentication Failed";
         msgText.textContent = customMessage || "Login failed. Please check your credentials.";
       } else if (type === 'maintenance') {
-        modal.classList.add('border-brand-border', 'bg-brand-light', 'text-brand-dark');
-        icon.innerHTML = '<i class="fa-solid fa-circle-info text-xl"></i>';
-        msgText.textContent = customMessage || "System maintenance is scheduled for Sunday, 11:00 PM–1:00 AM. Save drafts before then.";
+        modal.classList.add('border-brand-border', 'bg-brand-light', 'text-brand-dark', 'dark:border-sky-800/60', 'dark:bg-sky-950/50', 'dark:text-sky-300');
+        icon.innerHTML = '<i class="fa-solid fa-circle-info text-lg"></i>';
+        if (titleEl) titleEl.textContent = "System Notice";
+        msgText.textContent = customMessage || "System maintenance is scheduled for Sunday, 11:00 PM - 1:00 AM. Save drafts before then.";
       }
     }
 

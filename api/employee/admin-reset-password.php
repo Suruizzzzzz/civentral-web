@@ -199,7 +199,7 @@ try {
             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;'>
                 <div style='text-align: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 20px;'>
                     <h2 style='color: #0f172a; margin: 0; font-size: 20px; font-weight: 900;'>CIVENTRAL PORTAL</h2>
-                    <p style='color: #86B6F6; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 4px;'>Caloocan Municipal Management System</p>
+                    <p style='color: #86B6F6; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 4px;'>Civentral Municipal Management System</p>
                 </div>
                 <p style='color: #334155; font-size: 14px;'>Hello <strong>" . htmlspecialchars($targetFullName) . "</strong>,</p>
                 <p style='color: #475569; font-size: 14px; line-height: 1.5;'>A system administrator has initiated a <strong>password reset</strong> for your account. Use the authorization code below to complete the process:</p>
@@ -339,7 +339,7 @@ try {
             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;'>
                 <div style='text-align: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 20px;'>
                     <h2 style='color: #0f172a; margin: 0; font-size: 20px; font-weight: 900;'>CIVENTRAL PORTAL</h2>
-                    <p style='color: #86B6F6; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 4px;'>Caloocan Municipal Management System</p>
+                    <p style='color: #86B6F6; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 4px;'>Civentral Municipal Management System</p>
                 </div>
                 <p style='color: #334155; font-size: 14px;'>Hello <strong>" . htmlspecialchars($targetFullName) . "</strong>,</p>
                 <p style='color: #475569; font-size: 14px; line-height: 1.5;'>A system administrator has successfully reset your account password. Your new temporary credentials are:</p>

@@ -101,7 +101,7 @@ function openResetModal(citId) {
 
 function generateCitizenPassword() {
   const code = Math.floor(1000 + Math.random() * 9000);
-  const newPass = `CaloocanCiv#${code}`;
+  const newPass = `CiventralCiv#${code}`;
   const tempCitizenPass = document.getElementById('tempCitizenPass');
   if (tempCitizenPass) tempCitizenPass.value = newPass;
   if (typeof showToast === 'function') showToast("Temporary security password successfully generated.");

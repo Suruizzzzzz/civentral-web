@@ -44,7 +44,7 @@ if (!function_exists('sendOTPEmail')) {
                 </div>
                 <p style='color: #64748B; font-size: 13px;'>This code is valid for 10 minutes. If you did not request this code, please ignore this email.</p>
                 <hr style='border: none; border-top: 1px solid #E2E8F0;' />
-                <p style='color: #94A3B8; font-size: 11px; text-align: center;'>City Government of Caloocan - Civentral E-Governance Portal</p>
+                <p style='color: #94A3B8; font-size: 11px; text-align: center;'>City Government of Civentral - E-Governance Portal</p>
             </div>
         ";
         return sendSystemEmail($toEmail, $toName, $subject, $body);

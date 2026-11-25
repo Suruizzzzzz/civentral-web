@@ -49,7 +49,7 @@ window.CivAuditExport = {
 <body>
   <div class="report-header">
     <h1>CIVENTRAL &mdash; ${this._esc(title)}</h1>
-    <p>Caloocan Municipal Portal &bull; Audit Log Report</p>
+    <p>Civentral Municipal Portal &bull; Audit Log Report</p>
   </div>
   <div class="meta">
     <span>Total Records: <strong>${rows.length}</strong></span>

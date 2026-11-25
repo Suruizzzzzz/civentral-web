@@ -34,7 +34,7 @@ function triggerStateChange(citId, selectEl) {
       iconBox.className = "h-10 w-10 rounded-none bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0";
       iconBox.innerHTML = '<i class="fa-solid fa-circle-check text-base animate-pulse"></i>';
     }
-    if (mText) mText.innerText = `Confirm releasing lockouts. This grants immediate Caloocan portal access credentials.`;
+    if (mText) mText.innerText = `Confirm releasing lockouts. This grants immediate Civentral portal access credentials.`;
   } else if (action === 'Deactivate') {
     if (confirmBtn) confirmBtn.className = "bg-slate-700 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-none text-xs transition cursor-pointer shadow-xs";
     if (iconBox) {

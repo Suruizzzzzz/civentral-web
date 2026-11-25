@@ -233,7 +233,7 @@ window.civAudit.loginHistory.ui = {
       tr.setAttribute('data-status', statusText);
       tr.setAttribute('data-ip', ip);
       tr.setAttribute('data-device', device);
-      tr.setAttribute('data-location', 'Caloocan City, PH');
+      tr.setAttribute('data-location', 'Civentral City, PH');
       tr.setAttribute('data-details', details);
       tr.setAttribute('data-payload', JSON.stringify(payloadObj));
 
@@ -275,7 +275,7 @@ window.civAudit.loginHistory.ui = {
         <td class="py-3 px-4 border-b border-slate-100 dark:border-slate-800/60 align-middle">${statusBadgeHtml}</td>
         <td class="py-3 px-4 border-b border-slate-100 dark:border-slate-800/60 align-middle">
           <div class="font-mono text-slate-500 dark:text-slate-400 text-[11px] font-normal">${esc(ip)}</div>
-          <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">${esc(device)} / Caloocan City, PH</div>
+          <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">${esc(device)} / Civentral City, PH</div>
         </td>
       `;
 

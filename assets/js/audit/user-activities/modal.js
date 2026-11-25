@@ -80,7 +80,7 @@ window.civAudit.userActivities.modal = {
         statusIconCont.className = "h-8 w-8 rounded-none flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700";
         statusIconCont.innerHTML = `<i class="fa-solid fa-circle-check text-base"></i>`;
         statusTitle.innerText = "Transaction Success";
-        statusMsg.innerText = "The operations were processed, audited, and committed successfully within Caloocan LGU security layers.";
+        statusMsg.innerText = "The operations were processed, audited, and committed successfully within Civentral LGU security layers.";
         statusMsg.className = "text-[10px] leading-relaxed font-semibold text-emerald-600 mt-0.5";
       } else {
         statusBanner.className = "p-4 rounded-none flex items-center gap-3 bg-rose-50 border border-rose-100 text-rose-800";

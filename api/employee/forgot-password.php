@@ -143,7 +143,7 @@ try {
                 <div style='font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;'>
                     <div style='text-align: center; margin-bottom: 20px;'>
                         <h2 style='color: #176B87; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 2px;'>CIVENTRAL</h2>
-                        <p style='color: #86B6F6; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 4px;'>Caloocan Portal - Password Recovery</p>
+                        <p style='color: #86B6F6; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 4px;'>Civentral Portal - Password Recovery</p>
                     </div>
                     <p style='color: #334155; font-size: 14px;'>Hello <strong>{$userName}</strong>,</p>
                     <p style='color: #475569; font-size: 14px; line-height: 1.5;'>We received a request to reset your CIVENTRAL account password. Use the following 6-digit verification code to proceed. This code will expire in <strong>10 minutes</strong>.</p>

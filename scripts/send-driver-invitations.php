@@ -35,7 +35,7 @@ try {
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:560px;table-layout:fixed;border:1px solid #E2E8F0;border-radius:12px;background-color:#FFFFFF;">
         <tr><td align="center" style="padding:28px 24px 22px;border-bottom:1px solid #E2E8F0;">
           <h1 style="margin:0;color:#176B87;font-size:26px;line-height:34px;font-weight:800;letter-spacing:2px;">CIVENTRAL</h1>
-          <p style="margin:6px 0 0;color:#386B99;font-size:11px;line-height:18px;font-weight:bold;letter-spacing:1px;">CALOOCAN PORTAL &middot; DRIVER SERVICES</p>
+          <p style="margin:6px 0 0;color:#386B99;font-size:11px;line-height:18px;font-weight:bold;letter-spacing:1px;">CIVENTRAL PORTAL &middot; DRIVER SERVICES</p>
         </td></tr>
         <tr><td style="padding:26px 24px 0;">
           <h2 style="margin:0 0 20px;color:#173E4C;font-size:22px;line-height:30px;">Your PUV driver invitation</h2>
@@ -66,7 +66,7 @@ try {
 </body>
 </html>
 HTML;
-            $mail->AltBody = "CIVENTRAL | Caloocan Portal - Driver Services\n\nYour PUV driver invitation\n\nHello,\n\nYour PUV driver registration has been approved by a Records Officer.\nOpen your invitation to review your details and continue setting up or linking your Civentral account.\n\nCiventral Invitation:\n".$url."\n\nAlready have a Civentral account? Use your current password. This invitation does not change your existing password.\n\nKeep this invitation link private. If you were not expecting this invitation, you can ignore this email.\n\nCiventral | Transport & Mobility";
+            $mail->AltBody = "CIVENTRAL | Civentral Portal - Driver Services\n\nYour PUV driver invitation\n\nHello,\n\nYour PUV driver registration has been approved by a Records Officer.\nOpen your invitation to review your details and continue setting up or linking your Civentral account.\n\nCiventral Invitation:\n".$url."\n\nAlready have a Civentral account? Use your current password. This invitation does not change your existing password.\n\nKeep this invitation link private. If you were not expecting this invitation, you can ignore this email.\n\nCiventral | Transport & Mobility";
             return $mail->send() === true;
         }
         $token=getenv('IPROGSMS_API_KEY')?:($_ENV['IPROGSMS_API_KEY']??'');

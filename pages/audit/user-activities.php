@@ -277,7 +277,7 @@ include '../../includes/sidebar.php';
           <div>
             <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 block mb-1">Date & Time</span>
             <div id="modalDateTime" class="font-bold text-slate-900">—</div>
-            <div class="text-[10px] text-slate-400 font-semibold mt-1">LGU Caloocan Local Time</div>
+            <div class="text-[10px] text-slate-400 font-semibold mt-1">LGU Civentral Local Time</div>
           </div>
 
           <div>

@@ -207,7 +207,7 @@ include '../../includes/sidebar.php';
                     <span class="absolute right-3.5 top-1/2 -translate-y-1/2"><i class="fa-solid fa-lock text-slate-300 dark:text-slate-600 text-xs"></i></span>
                   </div>
                   <p class="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-relaxed">
-                    This field is managed by system administrators. Submit a request to <span class="font-black text-brand-dark dark:text-cyan-400">it-support@caloocan.gov.ph</span> for name corrections.
+                    This field is managed by system administrators. Submit a request to <span class="font-black text-brand-dark dark:text-cyan-400">it-support@civentral.gov.ph</span> for name corrections.
                   </p>
                 </div>
 
@@ -234,7 +234,7 @@ include '../../includes/sidebar.php';
                   </div>
                   <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-envelope text-sm"></i></span>
-                    <input type="email" id="fieldEmail" value="" placeholder="Enter official email (e.g. name@caloocan.gov.ph)"
+                    <input type="email" id="fieldEmail" value="" placeholder="Enter official email (e.g. name@civentral.gov.ph)"
                       class="pl-10 pr-12 py-3 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-none text-xs w-full font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:focus:ring-slate-400/10 focus:border-slate-900 dark:focus:border-slate-400 transition placeholder:text-slate-300 dark:placeholder:text-slate-600">
                     <span class="absolute right-3.5 top-1/2 -translate-y-1/2"><i class="fa-solid fa-shield-halved text-blue-400 text-xs"></i></span>
                   </div>
@@ -379,7 +379,7 @@ include '../../includes/sidebar.php';
               <div class="space-y-1">
                 <p class="text-[10px] font-black text-amber-800 dark:text-amber-300 uppercase tracking-wider">Security Awareness</p>
                 <p class="text-[10px] text-amber-800/80 dark:text-amber-300/80 font-medium leading-relaxed">
-                  Never disclose your credentials to anyone. If you notice unexpected activity, contact <span class="font-black text-amber-900 dark:text-amber-200">it-support@caloocan.gov.ph</span>.
+                  Never disclose your credentials to anyone. If you notice unexpected activity, contact <span class="font-black text-amber-900 dark:text-amber-200">it-support@civentral.gov.ph</span>.
                 </p>
               </div>
             </div>

@@ -84,7 +84,7 @@ include '../../includes/sidebar.php';
             <label class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Professional Email</label>
             <div class="relative">
               <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="email" id="email" required placeholder="e.g. juan.delacruz@caloocancity.gov.ph" class="border border-slate-200 rounded-none pl-9 pr-3 py-2.5 text-xs w-full focus:outline-none focus:border-brand-medium focus:ring-2 focus:ring-brand-medium/10 transition">
+              <input type="email" id="email" required placeholder="e.g. juan.delacruz@civentral.gov.ph" class="border border-slate-200 rounded-none pl-9 pr-3 py-2.5 text-xs w-full focus:outline-none focus:border-brand-medium focus:ring-2 focus:ring-brand-medium/10 transition">
             </div>
           </div>
           <!-- Mobile Number -->
@@ -164,7 +164,7 @@ include '../../includes/sidebar.php';
     <div class="p-6 space-y-4 text-xs">
       <div class="bg-emerald-50 border border-emerald-100 text-emerald-800 p-4 rounded-none space-y-1">
         <p class="font-bold text-sm" id="modalUserName">John Doe</p>
-        <p class="text-[11px] text-emerald-700" id="modalUserEmail">john.doe@caloocancity.gov.ph</p>
+        <p class="text-[11px] text-emerald-700" id="modalUserEmail">john.doe@civentral.gov.ph</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3 border-y border-slate-100 py-3">

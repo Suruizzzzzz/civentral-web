@@ -122,7 +122,7 @@ require_once __DIR__ . '/../src/bootstrap.php';
         </div>
     <div class="flex flex-col">
       <span class="text-base font-black tracking-[0.15em] uppercase leading-none dark:text-white">CIVENTRAL</span>
-      <span class="text-[9px] font-bold text-brand-medium tracking-widest uppercase mt-1">Caloocan Portal</span>
+      <span class="text-[9px] font-bold text-brand-medium tracking-widest uppercase mt-1">City Government Portal</span>
     </div>
   </div>
 
