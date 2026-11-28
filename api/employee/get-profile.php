@@ -64,7 +64,7 @@ try {
 
     // 3. Single Optimized SQL JOIN Query
     $sql = "SELECT u.*, 
-                   r.role_name, r.role_prefix, r.is_global_access,
+                   r.role_name, r.role_prefix, r.is_global_access, r.is_superadmin,
                    p.position_name, p.department_id,
                    d.department_name, d.department_code
             FROM users u
@@ -121,6 +121,8 @@ try {
             'role_id' => $user['role_id'],
             'role_name' => $user['role_name'] ?? 'Staff',
             'role_prefix' => $user['role_prefix'] ?? 'STF',
+            'is_global_access' => isset($user['is_global_access']) ? (int) $user['is_global_access'] : 0,
+            'is_superadmin' => isset($user['is_superadmin']) ? (int) $user['is_superadmin'] : 0,
             'position_id' => $user['position_id'],
             'position_name' => $user['position_name'] ?? 'Staff Member',
             'department_id' => $user['department_id'],

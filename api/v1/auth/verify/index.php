@@ -166,6 +166,70 @@ try {
         ? date('F j, Y, g:i A', strtotime((string) $user['last_login'])) 
         : 'Active Now';
 
+    $roleId = $user['role_id'] !== null ? (int) $user['role_id'] : null;
+    $isGlobalAccess = isset($user['is_global_access']) && (int) $user['is_global_access'] === 1;
+    $isSuperAdmin = isset($user['is_superadmin']) && (int) $user['is_superadmin'] === 1;
+    $hasBypass = $isSuperAdmin || $isGlobalAccess;
+
+    $grantedActionsSet = [];
+    $grantedResourcesSet = [];
+    $permissionsMap = [];
+
+    if ($hasBypass) {
+        $permRows = $db->query("
+            SELECT DISTINCT
+                LOWER(TRIM(res.resource_name)) AS resource_key,
+                UPPER(TRIM(a.action_name)) AS action_key
+            FROM permissions p
+            INNER JOIN resources res ON p.resource_id = res.resource_id
+            INNER JOIN modules m ON res.module_id = m.module_id
+            INNER JOIN actions a ON p.action_id = a.action_id
+            WHERE (p.status = 'Active' OR p.status IS NULL)
+              AND (res.status = 'Active' OR res.status IS NULL)
+              AND (m.status = 'Active' OR m.status IS NULL)
+              AND (a.status = 'Active' OR a.status IS NULL)
+            ORDER BY resource_key ASC, action_key ASC
+        ") ?: [];
+    } elseif ($roleId !== null && $roleId > 0) {
+        $permRows = $db->query("
+            SELECT DISTINCT
+                LOWER(TRIM(res.resource_name)) AS resource_key,
+                UPPER(TRIM(a.action_name)) AS action_key
+            FROM role_permissions rp
+            INNER JOIN permissions p ON rp.permission_id = p.permission_id
+            INNER JOIN resources res ON p.resource_id = res.resource_id
+            INNER JOIN modules m ON res.module_id = m.module_id
+            INNER JOIN actions a ON p.action_id = a.action_id
+            WHERE rp.role_id = :role_id
+              AND (p.status = 'Active' OR p.status IS NULL)
+              AND (res.status = 'Active' OR res.status IS NULL)
+              AND (m.status = 'Active' OR m.status IS NULL)
+              AND (a.status = 'Active' OR a.status IS NULL)
+            ORDER BY resource_key ASC, action_key ASC
+        ", ['role_id' => $roleId]) ?: [];
+    } else {
+        $permRows = [];
+    }
+
+    foreach ($permRows as $row) {
+        $resKey = trim((string) ($row['resource_key'] ?? ''));
+        $actKey = trim((string) ($row['action_key'] ?? ''));
+        if ($resKey === '' || $actKey === '') {
+            continue;
+        }
+        $grantedResourcesSet[$resKey] = true;
+        $grantedActionsSet[$actKey] = true;
+        if (!isset($permissionsMap[$resKey])) {
+            $permissionsMap[$resKey] = [];
+        }
+        if (!in_array($actKey, $permissionsMap[$resKey], true)) {
+            $permissionsMap[$resKey][] = $actKey;
+        }
+    }
+
+    $grantedActions = array_keys($grantedActionsSet);
+    $grantedResources = array_keys($grantedResourcesSet);
+
     http_response_code(200);
     echo json_encode([
         'status' => 'success',
@@ -179,7 +243,7 @@ try {
             'initials' => $initials,
             'email' => $user['email'] !== null ? (string) $user['email'] : null,
             'mobile_number' => $user['mobile_number'] !== null ? (string) $user['mobile_number'] : null,
-            'role_id' => $user['role_id'] !== null ? (int) $user['role_id'] : null,
+            'role_id' => $roleId,
             'role' => (string) $roleName,
             'role_name' => (string) $roleName,
             'role_prefix' => $user['role_prefix'] !== null ? (string) $user['role_prefix'] : null,
@@ -190,8 +254,12 @@ try {
             'department_name' => $user['department_name'] !== null ? (string) $user['department_name'] : ($user['department'] !== null ? (string) $user['department'] : null),
             'profile_picture' => !empty($user['profile_picture']) ? (string) $user['profile_picture'] : 'default-avatar.png',
             'last_login' => $lastLoginFormatted,
-            'is_global_access' => isset($user['is_global_access']) ? (int) $user['is_global_access'] : 0,
-            'is_superadmin' => isset($user['is_superadmin']) ? (int) $user['is_superadmin'] : 0,
+            'is_global_access' => $isGlobalAccess ? 1 : 0,
+            'is_superadmin' => $isSuperAdmin ? 1 : 0,
+            'permission_bypass' => $hasBypass,
+            'granted_actions' => $grantedActions,
+            'granted_resources' => $grantedResources,
+            'permissions_map' => empty($permissionsMap) ? new \stdClass() : $permissionsMap,
             'status' => (string) ($user['status'] ?? 'Active')
         ]
     ]);
