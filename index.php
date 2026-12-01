@@ -1,3 +1,7 @@
+<?php
+$apkDownloadUrl = 'https://github.com/Suruizzzzzz/civentral-apps/releases/download/v1.0.0/civentral-v1.0.0-preview.apk';
+$apkFilename = 'civentral-v1.0.0-preview.apk';
+?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -81,6 +85,158 @@
     }
     ::view-transition-new(root) {
       z-index: 9999;
+    }
+
+    /* ─── Citizen Guide Phone Showcase ─────────────────────────────── */
+
+    :root {
+      --brand-blue: #0284c7;
+      --accent: #0284c7;
+    }
+    html.dark {
+      --brand-blue: #38bdf8;
+      --accent: #38bdf8;
+    }
+
+    /* Breathing ambient glow (scale-only so wrapper translate + step opacity stay intact) */
+    @keyframes civ-breathe {
+      0%, 100% { opacity: 0.72; transform: scale(0.95); }
+      50%       { opacity: 1;    transform: scale(1.08); }
+    }
+    @keyframes civ-breathe-b {
+      0%, 100% { opacity: 0.95; transform: scale(1.05); }
+      50%       { opacity: 0.65; transform: scale(0.94); }
+    }
+
+    /* Showcase card wrapper */
+    #phoneShowcaseCard {
+      position: relative;
+      overflow: hidden;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.5rem;
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 560px;
+      --civ-step-a: 1;
+      --civ-step-b: 0.85;
+    }
+    html.dark #phoneShowcaseCard {
+      background: #111827;
+      border-color: #1e293b;
+    }
+
+    /* Subtle ambient spotlight shift across steps 01–05 */
+    #phoneShowcaseCard[data-step="0"] { --civ-step-a: 1.00; --civ-step-b: 0.75; }
+    #phoneShowcaseCard[data-step="1"] { --civ-step-a: 0.90; --civ-step-b: 1.05; }
+    #phoneShowcaseCard[data-step="2"] { --civ-step-a: 1.18; --civ-step-b: 0.85; }
+    #phoneShowcaseCard[data-step="3"] { --civ-step-a: 0.85; --civ-step-b: 1.22; }
+    #phoneShowcaseCard[data-step="4"] { --civ-step-a: 1.12; --civ-step-b: 1.30; }
+
+    /* Clipped background stage for blurred glows */
+    .civ-stage-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Full-bleed waving dot-matrix canvas behind phone frame */
+    #phoneMeshCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient glow orb wrappers handle position + mode/step opacity transitions */
+    .civ-glow-wrap {
+      position: absolute;
+      top: 50%; left: 50%;
+      pointer-events: none;
+      transition: opacity 550ms ease;
+    }
+    .civ-glow-wrap-a {
+      width: 280px; height: 280px;
+      transform: translate(-56%, -60%);
+      opacity: calc(0.12 * var(--civ-step-a));
+    }
+    html.dark .civ-glow-wrap-a {
+      opacity: calc(0.24 * var(--civ-step-a));
+    }
+    .civ-glow-wrap-b {
+      width: 230px; height: 230px;
+      transform: translate(-28%, -32%);
+      opacity: calc(0.14 * var(--civ-step-b));
+    }
+    html.dark .civ-glow-wrap-b {
+      opacity: calc(0.20 * var(--civ-step-b));
+    }
+
+    /* Inner orb elements run breathing keyframes */
+    .civ-glow-a,
+    .civ-glow-b {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+    }
+    .civ-glow-a {
+      background: radial-gradient(circle, #176b87 0%, transparent 70%);
+      filter: blur(56px);
+      animation: civ-breathe 10s ease-in-out infinite;
+    }
+    .civ-glow-b {
+      background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+      filter: blur(52px);
+      animation: civ-breathe-b 10s ease-in-out infinite;
+    }
+
+    /* Phone bezel metallic/glass rim */
+    #phoneBezel {
+      position: relative;
+      width: 260px; height: 510px;
+      border-radius: 2.4rem;
+      box-shadow:
+        0 0 0 6px #334155,
+        0 0 0 7px rgba(255,255,255,.10),
+        0 24px 60px rgba(0,0,0,.35),
+        inset 0 1px 0 rgba(255,255,255,.18);
+      background: #0b1120;
+      overflow: hidden;
+      z-index: 1;
+    }
+    html:not(.dark) #phoneBezel {
+      box-shadow:
+        0 0 0 6px #94a3b8,
+        0 0 0 7px rgba(255,255,255,.65),
+        0 24px 60px rgba(15,23,42,.18),
+        inset 0 1px 0 rgba(255,255,255,.70);
+      background: #f8fafc;
+    }
+
+    /* Step controls pill */
+    #workflowControlsPill {
+      position: absolute;
+      bottom: 1rem; right: 1rem;
+      background: rgba(248,250,252,.92);
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: .375rem .75rem;
+      display: flex; align-items: center; gap: .5rem;
+      box-shadow: 0 1px 4px rgba(15,23,42,.08);
+      z-index: 3;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    html.dark #workflowControlsPill {
+      background: rgba(15,23,42,.85);
+      border-color: #334155;
+      box-shadow: 0 1px 6px rgba(0,0,0,.35);
     }
   </style>
   <script>
@@ -357,90 +513,177 @@
     </div>
   </section>
 
-  <!-- Citizen Onboarding Guide (3-Step App Workflow) -->
-  <section id="workflow" class="py-16 sm:py-20 bg-slate-100/80 dark:bg-[#0F172A] border-y border-[#E2E8F0] dark:border-[#1E293B] px-4 sm:px-6 transition-colors duration-200">
-    <div class="max-w-7xl mx-auto space-y-10">
-      <!-- Section Header -->
-      <div class="text-center space-y-3 max-w-2xl mx-auto">
-        <span class="inline-block text-xs font-bold uppercase tracking-widest text-[#176B87] dark:text-[#38BDF8] bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#334155] px-3.5 py-1 rounded-full shadow-2xs" id="workflowBadge">GET STARTED AS A CITIZEN</span>
-        <h2 class="text-2xl sm:text-4xl font-black text-[#0F172A] dark:text-[#F8FAFC] tracking-tight" id="workflowTitle">How to Access Civentral Services</h2>
-        <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] max-w-xl mx-auto leading-relaxed" id="workflowSubtitle">
-          Follow three simple steps on your phone to register your citizen profile, apply for municipal programs, and claim services.
+  <section id="workflow" class="relative py-16 lg:py-0 lg:min-h-[260vh] bg-slate-100/80 dark:bg-[#0F172A] border-y border-[#E2E8F0] dark:border-[#1E293B] px-4 sm:px-6 transition-colors duration-200">
+  <div class="max-w-7xl mx-auto lg:sticky lg:top-16 lg:min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center py-8 lg:py-12">
+    
+    <!-- Left Column: Header + Interactive Accordion (7 cols) -->
+    <div class="lg:col-span-7 space-y-8">
+      <div class="space-y-3 max-w-xl">
+        <!-- Plain uppercase monospace label — no border, no background, no dot -->
+        <span id="workflowBadge" class="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#475569] dark:text-[#94A3B8]">
+          CITIZEN GUIDE
+        </span>
+
+        <!-- Heavy tight-tracked display heading -->
+        <h2 id="workflowTitle" class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-black text-[#0F172A] dark:text-[#F8FAFC] tracking-[-0.03em] leading-[1.08]">
+          Everything you need for city services.
+        </h2>
+
+        <!-- Muted subtitle -->
+        <p id="workflowSubtitle" class="text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+          Create one verified citizen account, apply for municipal programs, and claim services via QR.
         </p>
       </div>
 
-      <!-- 3-Column Horizontal Step Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-        <!-- Step 01 -->
-        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="h-11 w-11 rounded-xl bg-brand-light dark:bg-[#1E293B] border border-brand-border dark:border-[#334155] flex items-center justify-center text-[#176B87] dark:text-[#38BDF8]">
-                <i class="fa-solid fa-mobile-screen-button text-base"></i>
-              </div>
-              <span class="text-2xl font-black font-mono text-[#176B87]/25 dark:text-[#38BDF8]/30 tracking-tighter">01</span>
-            </div>
-            <div class="space-y-2">
-              <h3 class="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] text-base sm:text-lg" id="step1Title">Download the Civentral App (APK)</h3>
-              <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed" id="step1Desc">
-                Install the official Civentral Citizen Mobile App on your Android device to access city services anywhere.
-              </p>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B]">
-            <a href="#download-app" class="group inline-flex items-center gap-2 text-xs font-bold text-[#176B87] dark:text-[#38BDF8] hover:underline">
+      <!-- Accordion List -->
+      <div id="workflowAccordion" class="divide-y divide-[#E2E8F0] dark:divide-[#1E293B] border-y border-[#E2E8F0] dark:border-[#1E293B]">
+        
+        <!-- Step 01 (Active by default) -->
+        <div class="workflow-item group relative" data-step="0" data-active="true">
+          <div class="workflow-bar absolute -top-px left-0 h-0.5 bg-[#176B87] dark:bg-[#38BDF8] transition-all duration-300 w-full"></div>
+          <button type="button" class="workflow-trigger w-full py-5 flex items-center justify-between text-left cursor-pointer">
+            <span id="step1Title" class="workflow-label text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC] transition-colors">
+              Download the Civentral App (APK)
+            </span>
+            <span class="workflow-num font-mono text-xs font-bold text-[#176B87] dark:text-[#38BDF8] transition-colors">01</span>
+          </button>
+          <div class="workflow-body overflow-hidden transition-all duration-300 max-h-36 pb-5 space-y-3">
+            <p id="step1Desc" class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-lg">
+              Install the official Civentral Citizen Mobile App on your Android device to access city services anywhere.
+            </p>
+            <a href="#download-app" class="inline-flex items-center gap-2 text-xs font-bold text-[#176B87] dark:text-[#38BDF8] hover:underline">
               <span id="step1Cta">Download Civentral APK</span>
-              <i class="fa-solid fa-arrow-right text-[11px] transition-transform duration-200 group-hover:translate-x-1"></i>
+              <i class="fa-solid fa-arrow-right text-[11px]"></i>
             </a>
           </div>
         </div>
 
         <!-- Step 02 -->
-        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="h-11 w-11 rounded-xl bg-brand-light dark:bg-[#1E293B] border border-brand-border dark:border-[#334155] flex items-center justify-center text-[#176B87] dark:text-[#38BDF8]">
-                <i class="fa-solid fa-user-check text-base"></i>
-              </div>
-              <span class="text-2xl font-black font-mono text-[#176B87]/25 dark:text-[#38BDF8]/30 tracking-tighter">02</span>
-            </div>
-            <div class="space-y-2">
-              <h3 class="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] text-base sm:text-lg" id="step2Title">Register &amp; Verify Your Citizen ID</h3>
-              <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed" id="step2Desc">
-                Create your account inside the app and complete your basic citizen profile to generate your digital Citizen ID.
-              </p>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
-            <i class="fa-solid fa-circle-check text-[#176B87] dark:text-[#38BDF8] text-xs"></i>
-            <span id="step2Tag">One-Time Citizen Verification</span>
+        <div class="workflow-item group relative" data-step="1" data-active="false">
+          <div class="workflow-bar absolute -top-px left-0 h-0.5 bg-[#176B87] dark:bg-[#38BDF8] transition-all duration-300 w-0"></div>
+          <button type="button" class="workflow-trigger w-full py-5 flex items-center justify-between text-left cursor-pointer">
+            <span id="step2Title" class="workflow-label text-base sm:text-lg font-bold text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC] transition-colors">
+              Register &amp; Verify Your Citizen ID
+            </span>
+            <span class="workflow-num font-mono text-xs font-bold text-[#94A3B8] dark:text-[#64748B] transition-colors">02</span>
+          </button>
+          <div class="workflow-body overflow-hidden transition-all duration-300 max-h-0">
+            <p id="step2Desc" class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-lg pb-5">
+              Create your account inside the app and complete your basic citizen profile to generate your digital Citizen ID.
+            </p>
           </div>
         </div>
 
         <!-- Step 03 -->
-        <div class="bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="h-11 w-11 rounded-xl bg-brand-light dark:bg-[#1E293B] border border-brand-border dark:border-[#334155] flex items-center justify-center text-[#176B87] dark:text-[#38BDF8]">
-                <i class="fa-solid fa-qrcode text-base"></i>
-              </div>
-              <span class="text-2xl font-black font-mono text-[#176B87]/25 dark:text-[#38BDF8]/30 tracking-tighter">03</span>
-            </div>
-            <div class="space-y-2">
-              <h3 class="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] text-base sm:text-lg" id="step3Title">Apply, Track &amp; Claim via QR</h3>
-              <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed" id="step3Desc">
-                Submit scholarship or department applications, track real-time approval status, and present your QR ticket for releases.
-              </p>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
-            <i class="fa-solid fa-bolt text-[#176B87] dark:text-[#38BDF8] text-xs"></i>
-            <span id="step3Tag">Real-Time Status &amp; QR Claiming</span>
+        <div class="workflow-item group relative" data-step="2" data-active="false">
+          <div class="workflow-bar absolute -top-px left-0 h-0.5 bg-[#176B87] dark:bg-[#38BDF8] transition-all duration-300 w-0"></div>
+          <button type="button" class="workflow-trigger w-full py-5 flex items-center justify-between text-left cursor-pointer">
+            <span id="step3Title" class="workflow-label text-base sm:text-lg font-bold text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC] transition-colors">
+              Browse &amp; Apply for Services
+            </span>
+            <span class="workflow-num font-mono text-xs font-bold text-[#94A3B8] dark:text-[#64748B] transition-colors">03</span>
+          </button>
+          <div class="workflow-body overflow-hidden transition-all duration-300 max-h-0">
+            <p id="step3Desc" class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-lg pb-5">
+              Select your department (such as Education &amp; Scholarship), fill out the digital form, and upload required documents.
+            </p>
           </div>
         </div>
+
+        <!-- Step 04 -->
+        <div class="workflow-item group relative" data-step="3" data-active="false">
+          <div class="workflow-bar absolute -top-px left-0 h-0.5 bg-[#176B87] dark:bg-[#38BDF8] transition-all duration-300 w-0"></div>
+          <button type="button" class="workflow-trigger w-full py-5 flex items-center justify-between text-left cursor-pointer">
+            <span class="workflow-label text-base sm:text-lg font-bold text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC] transition-colors">
+              Track Real-Time Status
+            </span>
+            <span class="workflow-num font-mono text-xs font-bold text-[#94A3B8] dark:text-[#64748B] transition-colors">04</span>
+          </button>
+          <div class="workflow-body overflow-hidden transition-all duration-300 max-h-0">
+            <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-lg pb-5">
+              Monitor every stage from initial review to committee evaluation and digital certificate issuance.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 05 -->
+        <div class="workflow-item group relative" data-step="4" data-active="false">
+          <div class="workflow-bar absolute -top-px left-0 h-0.5 bg-[#176B87] dark:bg-[#38BDF8] transition-all duration-300 w-0"></div>
+          <button type="button" class="workflow-trigger w-full py-5 flex items-center justify-between text-left cursor-pointer">
+            <span class="workflow-label text-base sm:text-lg font-bold text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC] transition-colors">
+              Claim via QR Ticket
+            </span>
+            <span class="workflow-num font-mono text-xs font-bold text-[#94A3B8] dark:text-[#64748B] transition-colors">05</span>
+          </button>
+          <div class="workflow-body overflow-hidden transition-all duration-300 max-h-0">
+            <p class="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-lg pb-5">
+              Present your auto-generated QR pass at the LGU releasing desk for fast, paperless verification and claiming.
+            </p>
+          </div>
+        </div>
+
       </div>
     </div>
-  </section>
+
+    <!-- Right Column: Showcase Card + Blank Phone Mockup (5 cols) -->
+    <div class="lg:col-span-5">
+      <div id="phoneShowcaseCard" data-step="0">
+        <!-- Clipped breathing ambient glow stage -->
+        <div class="civ-stage-bg" aria-hidden="true">
+          <div class="civ-glow-wrap civ-glow-wrap-a"><div class="civ-glow-a"></div></div>
+          <div class="civ-glow-wrap civ-glow-wrap-b"><div class="civ-glow-b"></div></div>
+        </div>
+
+        <!-- Theme-aligned animated constellation mesh -->
+        <canvas id="phoneMeshCanvas" aria-hidden="true"></canvas>
+
+        <!-- Phone Bezel -->
+        <div id="phoneBezel">
+          <!-- Top Speaker Notch -->
+          <div class="relative z-20 w-24 h-4 bg-slate-800 dark:bg-[#334155] rounded-b-xl mx-auto"></div>
+
+          <!-- Screen 01: Login / Welcome -->
+          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-100" data-screen="0">
+            <img src="assets/images/login.jpg" alt="Civentral App - Login Screen" class="w-full h-full object-cover rounded-[2rem]">
+          </div>
+
+          <!-- Screen 02: Verify Citizenship -->
+          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="1">
+            <img src="assets/images/verify.png" alt="Civentral App - Verify Citizenship" class="w-full h-full object-cover rounded-[2rem]">
+          </div>
+
+          <!-- Screen 03: Browse & Apply for Services -->
+          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="2">
+            <img src="assets/images/services.jpg" alt="Civentral App - Municipal Services Directory" class="w-full h-full object-cover rounded-[2rem]">
+          </div>
+
+          <!-- Screen 04: Track Real-Time Status -->
+          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="3">
+            <img src="assets/images/tracker.jpg" alt="Civentral App - Application Tracker" class="w-full h-full object-cover rounded-[2rem]">
+          </div>
+
+          <!-- Screen 05: Digital Citizen ID / QR Claim -->
+          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="4">
+            <img src="assets/images/showcase.png" alt="Civentral App - Digital Citizen ID and QR Claim" class="w-full h-full object-cover rounded-[2rem]">
+          </div>
+        </div>
+
+        <!-- Bottom-Right Step Controls Pill -->
+        <div id="workflowControlsPill">
+          <span id="workflowCounter" class="font-mono text-xs font-bold text-[#475569] dark:text-[#94A3B8] px-1">01 / 05</span>
+          <button type="button" id="workflowPrev" aria-label="Previous step" class="h-6 w-6 rounded-full border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#176B87] dark:hover:border-[#38BDF8] hover:text-[#176B87] dark:hover:text-[#38BDF8] flex items-center justify-center text-xs transition-colors cursor-pointer">
+            <i class="fa-solid fa-chevron-left text-[10px]"></i>
+          </button>
+          <button type="button" id="workflowNext" aria-label="Next step" class="h-6 w-6 rounded-full border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#176B87] dark:hover:border-[#38BDF8] hover:text-[#176B87] dark:hover:text-[#38BDF8] flex items-center justify-center text-xs transition-colors cursor-pointer">
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
 
   <!-- Services -->
   <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto space-y-12">
@@ -651,7 +894,7 @@
             </div>
 
             <div>
-              <a href="#" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#176B87] hover:bg-[#12566D] dark:bg-[#38BDF8] dark:hover:bg-[#0EA5E9] text-white dark:text-[#0B1120] font-bold text-sm shadow-md hover:-translate-y-0.5 transition-all duration-200">
+              <a href="<?= htmlspecialchars($apkDownloadUrl, ENT_QUOTES, 'UTF-8') ?>" download="<?= htmlspecialchars($apkFilename, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#176B87] hover:bg-[#12566D] dark:bg-[#38BDF8] dark:hover:bg-[#0EA5E9] text-white dark:text-[#0B1120] font-bold text-sm shadow-md hover:-translate-y-0.5 transition-all duration-200">
                 <i class="fa-solid fa-download text-xs"></i>
                 <span id="appBtnLabel">Download APK</span>
               </a>
@@ -659,7 +902,7 @@
 
             <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
               <p class="text-xs font-medium text-[#475569] dark:text-slate-400" id="appMetaLine">
-                Official Android Package &bull; Free Citizen Access
+                Official Android Package &bull; v1.0.0 &bull; Free Citizen Access
               </p>
             </div>
           </div>
@@ -667,17 +910,10 @@
           <!-- Right Column: QR Box -->
           <div class="md:col-span-5">
             <div class="bg-slate-100/80 dark:bg-slate-800/70 rounded-2xl p-6 text-center space-y-3 border border-slate-200/70 dark:border-slate-700/60 max-w-xs mx-auto md:max-w-none">
-              <a href="#" class="inline-block w-36 h-36 mx-auto bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-2xs hover:scale-[1.02] transition-transform">
-                <svg viewBox="0 0 21 21" class="w-full h-full text-[#0F172A]" shape-rendering="crispEdges" role="img" aria-label="QR code to download Civentral Android APK">
-                  <rect width="21" height="21" fill="#ffffff"/>
-                  <!-- Finder Top-Left -->
-                  <path fill="currentColor" d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2z"/>
-                  <!-- Finder Top-Right -->
-                  <path fill="currentColor" d="M14 0h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2z"/>
-                  <!-- Finder Bottom-Left -->
-                  <path fill="currentColor" d="M0 14h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3z"/>
-                  <!-- Timing & Data Matrix -->
-                  <path fill="currentColor" d="M8 1h2v1H8zm3 0h1v2h-1zm-3 2h1v1H8zm2 1h2v1h-2zm-2 2h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zM6 8h1v1H6zm2 0h2v1H8zm3 0h1v2h-1zm2 0h2v1h-2zm3 0h2v1h-2zm3 0h2v1h-2zM1 9h2v1H1zm3 0h1v2H4zm2 1h1v1H6zm2 0h2v2H8zm4 0h1v1h-1zm2 0h2v1h-2zm3 0h1v2h-1zm2 0h2v1h-2zM0 11h1v2H0zm2 0h2v1H2zm3 1h2v1H5zm4 0h2v1H9zm3-1h2v2h-2zm3 1h1v1h-1zm3 0h2v1h-2zM8 14h2v2H8zm3 0h2v1h-2zm3 0h1v2h-1zm2 0h3v1h-3zm4 0h1v3h-1zM9 16h1v2H9zm2 0h1v1h-1zm2 1h2v1h-2zm3-1h2v2h-2zm3 1h1v2h-1zM8 19h2v2H8zm3 0h2v1h-2zm3-1h1v3h-1zm2 1h2v2h-2zm3 1h2v1h-2z"/>
+              <a href="<?= htmlspecialchars($apkDownloadUrl, ENT_QUOTES, 'UTF-8') ?>" download="<?= htmlspecialchars($apkFilename, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="inline-block w-36 h-36 mx-auto bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-2xs hover:scale-[1.02] transition-transform">
+                <svg viewBox="0 0 37 37" class="w-full h-full text-[#0F172A]" shape-rendering="crispEdges" role="img" aria-label="QR code to download Civentral Android APK v1.0.0">
+                  <rect width="37" height="37" fill="#ffffff"/>
+                  <path fill="currentColor" d="M0 0h7v1H0zM9 0h1v1H9zM14 0h1v1H14zM17 0h3v1H17zM21 0h1v1H21zM23 0h1v1H23zM25 0h1v1H25zM28 0h1v1H28zM30 0h7v1H30zM0 1h1v1H0zM6 1h1v1H6zM8 1h2v1H8zM11 1h2v1H11zM15 1h1v1H15zM17 1h1v1H17zM21 1h1v1H21zM27 1h2v1H27zM30 1h1v1H30zM36 1h1v1H36zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM9 2h3v1H9zM16 2h1v1H16zM18 2h1v1H18zM21 2h2v1H21zM26 2h1v1H26zM30 2h1v1H30zM32 2h3v1H32zM36 2h1v1H36zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h2v1H8zM11 3h1v1H11zM13 3h1v1H13zM17 3h2v1H17zM20 3h1v1H20zM22 3h1v1H22zM24 3h4v1H24zM30 3h1v1H30zM32 3h3v1H32zM36 3h1v1H36zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM10 4h1v1H10zM12 4h2v1H12zM19 4h1v1H19zM21 4h3v1H21zM26 4h1v1H26zM28 4h1v1H28zM30 4h1v1H30zM32 4h3v1H32zM36 4h1v1H36zM0 5h1v1H0zM6 5h1v1H6zM8 5h1v1H8zM10 5h1v1H10zM14 5h2v1H14zM18 5h1v1H18zM24 5h5v1H24zM30 5h1v1H30zM36 5h1v1H36zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22 6h1v1H22zM24 6h1v1H24zM26 6h1v1H26zM28 6h1v1H28zM30 6h7v1H30zM12 7h1v1H12zM14 7h2v1H14zM18 7h5v1H18zM28 7h1v1H28zM0 8h5v1H0zM6 8h5v1H6zM12 8h8v1H12zM22 8h5v1H22zM29 8h1v1H29zM31 8h1v1H31zM33 8h1v1H33zM35 8h1v1H35zM0 9h1v1H0zM7 9h1v1H7zM14 9h1v1H14zM17 9h3v1H17zM21 9h1v1H21zM23 9h1v1H23zM33 9h3v1H33zM0 10h2v1H0zM3 10h1v1H3zM5 10h3v1H5zM10 10h3v1H10zM15 10h1v1H15zM17 10h1v1H17zM20 10h3v1H20zM26 10h2v1H26zM29 10h1v1H29zM31 10h1v1H31zM33 10h2v1H33zM36 10h1v1H36zM1 11h1v1H1zM4 11h1v1H4zM7 11h2v1H7zM10 11h2v1H10zM16 11h1v1H16zM21 11h2v1H21zM26 11h1v1H26zM29 11h1v1H29zM31 11h3v1H31zM35 11h1v1H35zM3 12h1v1H3zM6 12h1v1H6zM8 12h4v1H8zM13 12h2v1H13zM17 12h1v1H17zM20 12h1v1H20zM22 12h1v1H22zM24 12h3v1H24zM28 12h3v1H28zM32 12h3v1H32zM36 12h1v1H36zM1 13h2v1H1zM9 13h1v1H9zM12 13h1v1H12zM14 13h1v1H14zM18 13h2v1H18zM21 13h3v1H21zM25 13h1v1H25zM28 13h4v1H28zM34 13h2v1H34zM0 14h1v1H0zM2 14h1v1H2zM5 14h2v1H5zM8 14h1v1H8zM10 14h1v1H10zM13 14h1v1H13zM15 14h4v1H15zM24 14h4v1H24zM30 14h3v1H30zM34 14h3v1H34zM1 15h1v1H1zM3 15h1v1H3zM9 15h2v1H9zM12 15h1v1H12zM15 15h1v1H15zM19 15h6v1H19zM29 15h1v1H29zM31 15h3v1H31zM36 15h1v1H36zM3 16h1v1H3zM5 16h2v1H5zM10 16h1v1H10zM12 16h6v1H12zM20 16h1v1H20zM25 16h2v1H25zM28 16h3v1H28zM32 16h3v1H32zM36 16h1v1H36zM1 17h2v1H1zM4 17h2v1H4zM8 17h3v1H8zM17 17h4v1H17zM23 17h1v1H23zM26 17h1v1H26zM28 17h2v1H28zM31 17h1v1H31zM34 17h2v1H34zM2 18h1v1H2zM4 18h1v1H4zM6 18h7v1H6zM14 18h2v1H14zM18 18h1v1H18zM20 18h1v1H20zM22 18h1v1H22zM26 18h2v1H26zM29 18h4v1H29zM34 18h3v1H34zM0 19h3v1H0zM9 19h3v1H9zM14 19h1v1H14zM16 19h1v1H16zM19 19h5v1H19zM29 19h2v1H29zM36 19h1v1H36zM0 20h1v1H0zM2 20h2v1H2zM5 20h2v1H5zM11 20h7v1H11zM19 20h1v1H19zM22 20h5v1H22zM28 20h3v1H28zM32 20h5v1H32zM0 21h1v1H0zM2 21h1v1H2zM5 21h1v1H5zM12 21h1v1H12zM14 21h1v1H14zM16 21h1v1H16zM19 21h1v1H19zM21 21h1v1H21zM23 21h2v1H23zM26 21h1v1H26zM28 21h2v1H28zM31 21h1v1H31zM35 21h1v1H35zM0 22h1v1H0zM2 22h2v1H2zM6 22h1v1H6zM9 22h2v1H9zM13 22h5v1H13zM21 22h2v1H21zM25 22h1v1H25zM27 22h1v1H27zM30 22h1v1H30zM32 22h1v1H32zM34 22h3v1H34zM0 23h2v1H0zM3 23h3v1H3zM8 23h1v1H8zM11 23h2v1H11zM15 23h2v1H15zM18 23h1v1H18zM20 23h2v1H20zM23 23h2v1H23zM31 23h2v1H31zM36 23h1v1H36zM2 24h1v1H2zM6 24h1v1H6zM10 24h5v1H10zM17 24h1v1H17zM22 24h1v1H22zM25 24h2v1H25zM28 24h3v1H28zM32 24h5v1H32zM0 25h1v1H0zM2 25h1v1H2zM4 25h2v1H4zM7 25h5v1H7zM13 25h1v1H13zM18 25h3v1H18zM23 25h1v1H23zM28 25h2v1H28zM33 25h3v1H33zM0 26h1v1H0zM2 26h1v1H2zM5 26h2v1H5zM8 26h1v1H8zM10 26h1v1H10zM12 26h1v1H12zM15 26h1v1H15zM20 26h1v1H20zM22 26h1v1H22zM24 26h1v1H24zM27 26h1v1H27zM29 26h2v1H29zM32 26h1v1H32zM35 26h2v1H35zM0 27h1v1H0zM5 27h1v1H5zM12 27h1v1H12zM14 27h3v1H14zM21 27h2v1H21zM24 27h1v1H24zM26 27h1v1H26zM29 27h2v1H29zM36 27h1v1H36zM0 28h1v1H0zM6 28h5v1H6zM13 28h2v1H13zM17 28h1v1H17zM22 28h1v1H22zM25 28h2v1H25zM28 28h5v1H28zM34 28h1v1H34zM8 29h4v1H8zM16 29h8v1H16zM25 29h1v1H25zM28 29h1v1H28zM32 29h1v1H32zM0 30h7v1H0zM8 30h2v1H8zM14 30h4v1H14zM20 30h1v1H20zM22 30h1v1H22zM24 30h1v1H24zM26 30h1v1H26zM28 30h1v1H28zM30 30h1v1H30zM32 30h2v1H32zM35 30h2v1H35zM0 31h1v1H0zM6 31h1v1H6zM9 31h1v1H9zM12 31h1v1H12zM14 31h2v1H14zM18 31h5v1H18zM24 31h1v1H24zM28 31h1v1H28zM32 31h1v1H32zM35 31h1v1H35zM0 32h1v1H0zM2 32h3v1H2zM6 32h1v1H6zM8 32h1v1H8zM12 32h4v1H12zM17 32h1v1H17zM19 32h1v1H19zM22 32h1v1H22zM25 32h1v1H25zM27 32h8v1H27zM36 32h1v1H36zM0 33h1v1H0zM2 33h3v1H2zM6 33h1v1H6zM8 33h2v1H8zM11 33h1v1H11zM14 33h1v1H14zM16 33h1v1H16zM19 33h2v1H19zM23 33h1v1H23zM25 33h1v1H25zM27 33h4v1H27zM32 33h3v1H32zM0 34h1v1H0zM2 34h3v1H2zM6 34h1v1H6zM8 34h2v1H8zM12 34h4v1H12zM22 34h1v1H22zM26 34h3v1H26zM31 34h1v1H31zM33 34h1v1H33zM35 34h2v1H35zM0 35h1v1H0zM6 35h1v1H6zM8 35h1v1H8zM10 35h2v1H10zM14 35h1v1H14zM18 35h1v1H18zM20 35h2v1H20zM24 35h1v1H24zM26 35h1v1H26zM28 35h1v1H28zM31 35h1v1H31zM36 35h1v1H36zM0 36h7v1H0zM8 36h6v1H8zM15 36h3v1H15zM19 36h1v1H19zM22 36h1v1H22zM24 36h3v1H24zM29 36h3v1H29zM34 36h3v1H34z"/>
                 </svg>
               </a>
               <div class="space-y-0.5">
