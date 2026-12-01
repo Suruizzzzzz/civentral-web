@@ -69,6 +69,24 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
     #mainNavbar.is-scrolled #navThemeToggleBtn {
       display: inline-flex;
     }
+
+    /* Mobile menu dropdown fix: ensure it appears above other content */
+    #mobileMenu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: inherit;
+      box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.15);
+    }
+    html.dark #mobileMenu {
+      box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.4);
+    }
+    /* When menu is open, ensure nav allows overflow */
+    #mainNavbar.menu-open {
+      overflow: visible;
+    }
     html.theme-transitioning,
     html.theme-transitioning *,
     html.theme-transitioning *::before,
@@ -196,10 +214,12 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
       animation: civ-breathe-b 10s ease-in-out infinite;
     }
 
-    /* Phone bezel metallic/glass rim */
+    /* Phone bezel metallic/glass rim — modern mobile aspect ratio 9:19.5 */
     #phoneBezel {
       position: relative;
-      width: 260px; height: 510px;
+      width: 270px;
+      aspect-ratio: 9 / 19.5;
+      max-width: 290px;
       border-radius: 2.4rem;
       box-shadow:
         0 0 0 6px #334155,
@@ -211,15 +231,17 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
       z-index: 1;
     }
 
-    /* Workflow screens - fill bezel, let bezel's border-radius clip corners */
+    /* Workflow screens - fill bezel with top safe-area clearance for notch */
     .workflow-screen {
       position: absolute;
       inset: 0;
+      padding-top: 1.5rem; /* pt-6 equivalent — clears the notch */
     }
     .workflow-screen img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: top;
       display: block;
     }
     html:not(.dark) #phoneBezel {
@@ -231,24 +253,29 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
       background: #f8fafc;
     }
 
-    /* Step controls pill */
+    /* Step controls pill — centered below phone */
     #workflowControlsPill {
-      position: absolute;
-      bottom: 1rem; right: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #workflowControlsPill button {
       background: rgba(248,250,252,.92);
       border: 1px solid #e2e8f0;
-      border-radius: 999px;
-      padding: .375rem .75rem;
-      display: flex; align-items: center; gap: .5rem;
+      border-radius: 9999px;
       box-shadow: 0 1px 4px rgba(15,23,42,.08);
-      z-index: 3;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
-    html.dark #workflowControlsPill {
+    html.dark #workflowControlsPill button {
       background: rgba(15,23,42,.85);
       border-color: #334155;
       box-shadow: 0 1px 6px rgba(0,0,0,.35);
+    }
+    #workflowCounter {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
     }
   </style>
   <script>
@@ -639,7 +666,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
 
     <!-- Right Column: Showcase Card + Blank Phone Mockup (5 cols) -->
     <div class="lg:col-span-5">
-      <div id="phoneShowcaseCard" data-step="0">
+      <div id="phoneShowcaseCard" data-step="0" class="flex flex-col items-center">
         <!-- Clipped breathing ambient glow stage -->
         <div class="civ-stage-bg" aria-hidden="true">
           <div class="civ-glow-wrap civ-glow-wrap-a"><div class="civ-glow-a"></div></div>
@@ -680,14 +707,14 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
           </div>
         </div>
 
-        <!-- Bottom-Right Step Controls Pill -->
-        <div id="workflowControlsPill">
-          <span id="workflowCounter" class="font-mono text-xs font-bold text-[#475569] dark:text-[#94A3B8] px-1">01 / 05</span>
-          <button type="button" id="workflowPrev" aria-label="Previous step" class="h-6 w-6 rounded-full border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#176B87] dark:hover:border-[#38BDF8] hover:text-[#176B87] dark:hover:text-[#38BDF8] flex items-center justify-center text-xs transition-colors cursor-pointer">
-            <i class="fa-solid fa-chevron-left text-[10px]"></i>
+        <!-- Step Controls Pill — centered below phone -->
+        <div id="workflowControlsPill" class="mt-4 flex items-center gap-2">
+          <button type="button" id="workflowPrev" aria-label="Previous step" class="h-8 w-8 rounded-full border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#176B87] dark:hover:border-[#38BDF8] hover:text-[#176B87] dark:hover:text-[#38BDF8] flex items-center justify-center text-xs transition-colors cursor-pointer touch-manipulation">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
           </button>
-          <button type="button" id="workflowNext" aria-label="Next step" class="h-6 w-6 rounded-full border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#176B87] dark:hover:border-[#38BDF8] hover:text-[#176B87] dark:hover:text-[#38BDF8] flex items-center justify-center text-xs transition-colors cursor-pointer">
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          <span id="workflowCounter" class="font-mono text-sm font-bold text-[#475569] dark:text-[#94A3B8] px-2 min-w-[60px] text-center">01 / 05</span>
+          <button type="button" id="workflowNext" aria-label="Next step" class="h-8 w-8 rounded-full border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#176B87] dark:hover:border-[#38BDF8] hover:text-[#176B87] dark:hover:text-[#38BDF8] flex items-center justify-center text-xs transition-colors cursor-pointer touch-manipulation">
+            <i class="fa-solid fa-chevron-right text-sm"></i>
           </button>
         </div>
 

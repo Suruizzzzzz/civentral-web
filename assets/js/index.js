@@ -11,12 +11,15 @@
     function toggleMobileMenu() {
       const menu = document.getElementById('mobileMenu');
       const icon = document.getElementById('menuIcon');
+      const navbar = document.getElementById('mainNavbar');
       if (menu.classList.contains('hidden')) {
         menu.classList.remove('hidden');
         icon.className = 'fa-solid fa-xmark text-xl';
+        navbar.classList.add('menu-open');
       } else {
         menu.classList.add('hidden');
         icon.className = 'fa-solid fa-bars text-xl';
+        navbar.classList.remove('menu-open');
       }
     }
 
@@ -51,17 +54,20 @@
         titleViceMayor: "City Vice Mayor",
         titleCouncil: "Sangguniang Panlungsod",
         subtitleCouncil: "City Council Members",
-        workflowBadge: "GET STARTED AS A CITIZEN",
-        workflowTitle: "How to Access Civentral Services",
-        workflowSubtitle: "Follow three simple steps on your phone to register your citizen profile, apply for municipal programs, and claim services.",
+workflowBadge: "GET STARTED AS A CITIZEN",
+        workflowTitle: "Everything you need for city services.",
+        workflowSubtitle: "Follow five simple steps on your phone to register your citizen profile, apply for municipal programs, and claim services.",
         step1Title: "Download the Civentral App (APK)",
         step1Desc: "Install the official Civentral Citizen Mobile App on your Android device to access city services anywhere.",
         step1Cta: "Download Civentral APK",
         step2Title: "Register & Verify Your Citizen ID",
         step2Desc: "Create your account inside the app and complete your basic citizen profile to generate your digital Citizen ID.",
-        step2Tag: "One-Time Citizen Verification",
-        step3Title: "Apply, Track & Claim via QR",
-        step3Desc: "Submit scholarship or department applications, track real-time approval status, and present your QR ticket for releases.",
+        step3Title: "Browse & Apply for Services",
+        step3Desc: "Select your department (such as Education & Scholarship), fill out the digital form, and upload required documents.",
+        step4Title: "Track Real-Time Status",
+        step4Desc: "Monitor every stage from initial review to committee evaluation and digital certificate issuance.",
+        step5Title: "Claim via QR Ticket",
+        step5Desc: "Present your auto-generated QR pass at the LGU releasing desk for fast, paperless verification and claiming.",
         step3Tag: "Real-Time Status & QR Claiming",
         servicesBadge: "Municipal Departments",
         servicesTitle: "City Government Services & Offices",
@@ -90,7 +96,7 @@
         appCardTitle: "Civentral Citizen App",
         appCardDesc: "Access municipal scholarships, digital Citizen ID, and real-time service updates.",
         appBtnLabel: "Download APK",
-        appMetaLine: "Official Android Package \u2022 Free Citizen Access",
+        appMetaLine: "Official Android Package \u2022 v1.0.0 \u2022 Free Citizen Access",
         appQrLabel: "Scan with phone camera",
         appQrHelper: "Direct Android download link",
         apkStep1Title: "Download APK",
@@ -118,18 +124,20 @@
         titleViceMayor: "Bise Alkalde ng Lungsod",
         titleCouncil: "Sangguniang Panlungsod",
         subtitleCouncil: "Mga Miyembro ng Konseho",
-        workflowBadge: "MAGSIMULA BILANG MAMAMAYAN",
-        workflowTitle: "Paano Gamitin ang mga Serbisyo ng Civentral",
-        workflowSubtitle: "Sundin ang tatlong simpleng hakbang sa iyong telepono upang irehistro ang iyong profile, mag-apply sa mga programa, at kumuha ng serbisyo.",
+      workflowBadge: "MAGSIMULA BILANG MAMAMAYAN",
+        workflowTitle: "Lahat ng kailangan mo para sa serbisyo ng lungsod.",
+        workflowSubtitle: "Sundin ang limang simpleng hakbang sa iyong telepono upang irehistro ang iyong profile, mag-apply sa mga programa, at kumuha ng serbisyo.",
         step1Title: "I-download ang Civentral App (APK)",
         step1Desc: "I-install ang opisyal na Civentral Citizen Mobile App sa iyong Android device upang ma-access ang mga serbisyo ng lungsod kahit saan.",
         step1Cta: "I-download ang Civentral APK",
         step2Title: "Magrehistro at I-verify ang Citizen ID",
         step2Desc: "Gumawa ng account sa loob ng app at kumpletuhin ang iyong basic citizen profile upang mabuo ang iyong digital Citizen ID.",
-        step2Tag: "Isang Beses na Pag-verify ng Mamamayan",
-        step3Title: "Mag-apply, Subaybayan at Kunin gamit ang QR",
-        step3Desc: "Magpasa ng aplikasyon sa scholarship o departamento, subaybayan ang real-time na estado, at ipakita ang iyong QR ticket sa pagkuha.",
-        step3Tag: "Real-Time na Estado at Pagkuha gamit ang QR",
+        step3Title: "Pumili at Mag-apply sa Serbisyo",
+        step3Desc: "Piliin ang departamento (tulad ng Edukasyon at Scholarship), sagutan ang form, at mag-upload ng mga kailangang dokumento.",
+        step4Title: "Subaybayan ang Real-Time na Estado",
+        step4Desc: "Sundan ang bawat yugto mula sa paunang pagsusuri hanggang sa ebalwasyon at paglabas ng digital certificate.",
+        step5Title: "Kunin gamit ang QR Ticket",
+        step5Desc: "Ipakita ang iyong QR pass sa releasing desk ng lungsod para sa mabilis at paperless na beripikasyon at pagkuha.",
         servicesBadge: "Mga Kagawaran ng Lungsod",
         servicesTitle: "Mga Serbisyo at Opisina ng Pamahalaang Lungsod",
         servicesSubtitle: "Buksan ang mga opisyal na portal, mag-verify ng rekord, at subaybayan ang iyong mga aplikasyon sa bawat kagawaran ng Civentral.",
@@ -157,7 +165,7 @@
         appCardTitle: "Civentral Citizen App",
         appCardDesc: "Ma-access ang mga municipal scholarship, digital Citizen ID, at real-time na balita sa serbisyo.",
         appBtnLabel: "I-download ang APK",
-        appMetaLine: "Opisyal na Android Package \u2022 Libreng Access ng Mamamayan",
+        appMetaLine: "Opisyal na Android Package \u2022 v1.0.0 \u2022 Libreng Access ng Mamamayan",
         appQrLabel: "I-scan gamit ang camera ng telepono",
         appQrHelper: "Direktang link ng pag-download sa Android",
         apkStep1Title: "I-download ang APK",
@@ -200,6 +208,160 @@
           : 'fa-solid fa-moon text-sm text-slate-600 rotate-0';
       }
     }
+    // Interactive Citizen Guide Scrollytelling with Continuous Step Progress Bar
+    let activeWorkflowStep = -1;
+
+    function updateWorkflowUI(stepIndex, stepProgressPercent) {
+      const items = document.querySelectorAll('.workflow-item');
+      const screens = document.querySelectorAll('.workflow-screen');
+      const counter = document.getElementById('workflowCounter');
+      if (!items.length) return;
+
+      const clampedIndex = Math.max(0, Math.min(items.length - 1, stepIndex));
+      const clampedPercent = Math.max(0, Math.min(100, stepProgressPercent));
+
+      // 1. Always update the active step's progress bar width smoothly (0% -> 100%)
+      items.forEach((item, i) => {
+        const bar = item.querySelector('.workflow-bar');
+        if (!bar) return;
+
+        // Remove instant w-full / w-0 classes so inline width controls the fill
+        bar.classList.remove('w-full', 'w-0', 'transition-all', 'duration-300');
+
+        if (i === clampedIndex) {
+          bar.style.width = `${clampedPercent}%`;
+        } else {
+          bar.style.width = '0%';
+        }
+      });
+
+      // 2. Only toggle row expansion & phone screen when the active step index changes
+      if (clampedIndex === activeWorkflowStep) return;
+      activeWorkflowStep = clampedIndex;
+
+      items.forEach((item, i) => {
+        const isSelected = i === activeWorkflowStep;
+        const label = item.querySelector('.workflow-label');
+        const num = item.querySelector('.workflow-num');
+        const body = item.querySelector('.workflow-body');
+
+        item.dataset.active = String(isSelected);
+
+        if (label) {
+          label.classList.toggle('font-extrabold', isSelected);
+          label.classList.toggle('font-bold', !isSelected);
+          label.classList.toggle('text-[#0F172A]', isSelected);
+          label.classList.toggle('dark:text-[#F8FAFC]', isSelected);
+          label.classList.toggle('text-[#475569]', !isSelected);
+          label.classList.toggle('dark:text-[#94A3B8]', !isSelected);
+        }
+
+        if (num) {
+          num.classList.toggle('text-[#176B87]', isSelected);
+          num.classList.toggle('dark:text-[#38BDF8]', isSelected);
+          num.classList.toggle('text-[#94A3B8]', !isSelected);
+          num.classList.toggle('dark:text-[#64748B]', !isSelected);
+        }
+
+        if (body) {
+          body.classList.toggle('max-h-36', isSelected);
+          body.classList.toggle('max-h-0', !isSelected);
+        }
+      });
+
+      screens.forEach((screen, i) => {
+        const isSelected = i === activeWorkflowStep;
+        screen.classList.toggle('opacity-100', isSelected);
+        screen.classList.toggle('opacity-0', !isSelected);
+        screen.classList.toggle('pointer-events-none', !isSelected);
+      });
+
+      if (counter) {
+        counter.textContent = `${String(activeWorkflowStep + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+      }
+
+      const showcaseCard = document.getElementById('phoneShowcaseCard');
+      if (showcaseCard) {
+        showcaseCard.dataset.step = String(activeWorkflowStep);
+      }
+    }
+
+    function scrollToWorkflowStep(index) {
+      const section = document.getElementById('workflow');
+      const items = document.querySelectorAll('.workflow-item');
+      if (!section || !items.length) return;
+
+      const targetIndex = (index + items.length) % items.length;
+
+      if (window.innerWidth >= 1024) {
+        const sectionTop = section.offsetTop;
+        const scrollableDistance = section.offsetHeight - window.innerHeight;
+        if (scrollableDistance > 0) {
+          const stepSlice = scrollableDistance / items.length;
+          // Land right at the start of that step (5% into its slice) so its bar starts filling
+          const targetY = sectionTop + stepSlice * targetIndex + stepSlice * 0.05;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+          return;
+        }
+      }
+
+      // Mobile fallback (non-sticky): show full bar on tapped step
+      updateWorkflowUI(targetIndex, 100);
+    }
+
+    function handleWorkflowScroll() {
+      const section = document.getElementById('workflow');
+      const items = document.querySelectorAll('.workflow-item');
+      if (!section || !items.length) return;
+
+      if (window.innerWidth < 1024) {
+        if (activeWorkflowStep === -1) updateWorkflowUI(0, 100);
+        return;
+      }
+
+      const rect = section.getBoundingClientRect();
+      const scrollableDistance = section.offsetHeight - window.innerHeight;
+      if (scrollableDistance <= 0) return;
+
+      // Overall section progress: 0.0 -> 1.0
+      const scrolled = Math.max(0, Math.min(scrollableDistance, -rect.top));
+      const overallProgress = scrolled / scrollableDistance;
+
+      // Multiply by total steps (e.g., 0.0 -> 5.0)
+      const exactPosition = overallProgress * items.length;
+      const stepIndex = Math.min(items.length - 1, Math.floor(exactPosition));
+
+      // Fractional part (0.0 -> 1.0) is how far through the current step you've scrolled
+      const withinStepFraction =
+        overallProgress >= 1 ? 1 : exactPosition - stepIndex;
+
+      updateWorkflowUI(stepIndex, withinStepFraction * 100);
+    }
+
+    window.addEventListener('scroll', handleWorkflowScroll, { passive: true });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const items = document.querySelectorAll('.workflow-item');
+      items.forEach((item, index) => {
+        const trigger = item.querySelector('.workflow-trigger');
+        if (trigger) {
+          trigger.addEventListener('click', function() {
+            scrollToWorkflowStep(index);
+          });
+        }
+      });
+
+      const prevBtn = document.getElementById('workflowPrev');
+      const nextBtn = document.getElementById('workflowNext');
+      if (prevBtn) prevBtn.addEventListener('click', function() { scrollToWorkflowStep(activeWorkflowStep - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function() { scrollToWorkflowStep(activeWorkflowStep + 1); });
+
+      handleWorkflowScroll();
+    });
+
+    window.setWorkflowStep = function(index) {
+      scrollToWorkflowStep(index);
+    };
 
     function togglePublicTheme(e) {
       const applyTheme = function() {
@@ -311,3 +473,202 @@
 
     document.addEventListener('DOMContentLoaded', syncPublicThemeUI);
     syncPublicThemeUI();
+
+    // Theme-Aligned Waving 2D Dot-Matrix Canvas behind Citizen Guide Phone Frame
+    (function initPhoneDotMatrix() {
+      const canvas = document.getElementById('phoneMeshCanvas');
+      const card = document.getElementById('phoneShowcaseCard');
+      if (!canvas || !card) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const SPACING = 22;
+      const CURSOR_RADIUS = 120;
+      const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+      let width = 0;
+      let height = 0;
+      let cols = 0;
+      let rows = 0;
+      let offsetX = 0;
+      let offsetY = 0;
+      let rafId = 0;
+      let time = 0;
+      let lastNow = 0;
+      let isVisible = true;
+      const pointer = { x: 0, y: 0, active: false };
+
+      function getThemeDotRgb() {
+        const root = document.documentElement;
+        const body = document.body;
+        const isDark = root.classList.contains('dark')
+          || root.getAttribute('data-theme') === 'dark'
+          || (body && body.getAttribute('data-theme') === 'dark');
+        return isDark ? '56, 189, 248' : '2, 132, 199';
+      }
+
+      let dotRgb = getThemeDotRgb();
+
+      function resizeCanvas() {
+        const rect = card.getBoundingClientRect();
+        width = Math.max(1, Math.round(rect.width));
+        height = Math.max(1, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cols = Math.max(2, Math.floor(width / SPACING) + 1);
+        rows = Math.max(2, Math.floor(height / SPACING) + 1);
+        offsetX = (width - (cols - 1) * SPACING) * 0.5;
+        offsetY = (height - (rows - 1) * SPACING) * 0.5;
+      }
+
+      function drawFrame(now) {
+        const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0;
+        lastNow = now;
+
+        const animate = !(reducedMotionQuery && reducedMotionQuery.matches);
+        if (animate) time += dt * 1.45;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const invHalfW = 1 / Math.max(1, cx);
+        const invHalfH = 1 / Math.max(1, cy);
+
+        for (let r = 0; r < rows; r++) {
+          const baseY = offsetY + r * SPACING;
+          const ny = (baseY - cy) * invHalfH;
+
+          for (let c = 0; c < cols; c++) {
+            const baseX = offsetX + c * SPACING;
+            const nx = (baseX - cx) * invHalfW;
+
+            // Smooth outer edge vignette fade + gentle softening directly behind phone center
+            const edgeDist = Math.hypot(nx, ny);
+            const edgeFactor = Math.max(0, Math.min(1, 1 - Math.max(0, edgeDist - 0.52) / 0.56));
+            if (edgeFactor <= 0.01) continue;
+
+            const bezelDist = Math.hypot((baseX - cx) / 140, (baseY - cy) / 260);
+            const centerSoften = 0.52 + 0.48 * Math.min(1, Math.max(0, (bezelDist - 0.55) / 0.55));
+
+            // Layered diagonal sine/cosine waves
+            const waveX = Math.cos(r * 0.24 + time * 0.8);
+            const waveY = Math.sin(c * 0.28 + time);
+            const crest = (waveY + waveX + 2) * 0.25; // normalized [0..1]
+
+            let x = baseX + waveX * 3;
+            let y = baseY + waveY * 3;
+            let radius = 1.0 + crest * 1.3;            // 1.0px -> 2.3px
+            let alpha = 0.14 + crest * 0.54;           // 0.14 -> 0.68
+
+            // Subtle cursor ripple boost within 120px
+            if (pointer.active) {
+              const dx = x - pointer.x;
+              const dy = y - pointer.y;
+              const cDist = Math.hypot(dx, dy);
+              if (cDist < CURSOR_RADIUS) {
+                const influence = 1 - cDist / CURSOR_RADIUS;
+                const boost = influence * influence;
+                radius += boost * 0.9;
+                alpha = Math.min(0.85, alpha + boost * 0.24);
+                if (cDist > 0.5) {
+                  const push = Math.sin(influence * Math.PI) * 2.5 * boost;
+                  x += (dx / cDist) * push;
+                  y += (dy / cDist) * push;
+                }
+              }
+            }
+
+            const finalAlpha = alpha * edgeFactor * centerSoften;
+            if (finalAlpha <= 0.01) continue;
+
+            ctx.fillStyle = `rgba(${dotRgb}, ${finalAlpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function tick(now) {
+        rafId = 0;
+        if (!isVisible) return;
+        drawFrame(now);
+        if (!(reducedMotionQuery && reducedMotionQuery.matches)) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function startLoop() {
+        if (!isVisible) return;
+        if (reducedMotionQuery && reducedMotionQuery.matches) {
+          lastNow = 0;
+          drawFrame(performance.now());
+          return;
+        }
+        if (!rafId) {
+          lastNow = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function stopLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      function refreshTheme() {
+        dotRgb = getThemeDotRgb();
+        if (!rafId) drawFrame(performance.now());
+      }
+
+      card.addEventListener('mousemove', function(e) {
+        const rect = card.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+      }, { passive: true });
+
+      card.addEventListener('mouseleave', function() {
+        pointer.active = false;
+      });
+
+      const observerOpts = { attributes: true, attributeFilter: ['class', 'data-theme'] };
+      const themeObserver = new MutationObserver(refreshTheme);
+      themeObserver.observe(document.documentElement, observerOpts);
+      if (document.body) themeObserver.observe(document.body, observerOpts);
+      window.addEventListener('civentralThemeChanged', refreshTheme);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(function() {
+          resizeCanvas();
+          if (!rafId) drawFrame(performance.now());
+        }).observe(card);
+      } else {
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        new IntersectionObserver(function(entries) {
+          isVisible = entries.some(entry => entry.isIntersecting);
+          if (isVisible) startLoop();
+          else stopLoop();
+        }, { threshold: 0.05 }).observe(card);
+      }
+
+      if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', function() {
+          stopLoop();
+          startLoop();
+        });
+      }
+
+      resizeCanvas();
+      startLoop();
+    })();

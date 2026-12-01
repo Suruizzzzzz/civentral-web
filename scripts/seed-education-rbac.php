@@ -126,15 +126,9 @@ function seedEducationRbac(\Database $db): array
                     'actions' => ['View', 'Edit', 'Approve', 'Reject'],
                 ],
                 [
-                    'name' => 'Application Decision',
-                    'route' => '/pages/education-scholarship/scholarship-application/application-decision.php',
-                    'description' => 'Issue final approval or rejection decisions for evaluated applications.',
-                    'actions' => ['View', 'Approve', 'Reject'],
-                ],
-                [
                     'name' => 'Scholarship Certificate',
-                    'route' => '/pages/education-scholarship/scholarship-application/scholarship-certificate.php',
-                    'description' => 'Generate and export official scholarship award certificates.',
+                    'route' => '/pages/education-scholarship/scholarship-application/application-decision.php',
+                    'description' => 'Execute executive sign-off and issue official scholarship award certificates.',
                     'actions' => ['View', 'Export'],
                 ],
                 [
