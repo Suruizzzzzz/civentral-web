@@ -210,6 +210,18 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
       overflow: hidden;
       z-index: 1;
     }
+
+    /* Workflow screens - fill bezel, let bezel's border-radius clip corners */
+    .workflow-screen {
+      position: absolute;
+      inset: 0;
+    }
+    .workflow-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     html:not(.dark) #phoneBezel {
       box-shadow:
         0 0 0 6px #94a3b8,
@@ -643,28 +655,28 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
           <div class="relative z-20 w-24 h-4 bg-slate-800 dark:bg-[#334155] rounded-b-xl mx-auto"></div>
 
           <!-- Screen 01: Login / Welcome -->
-          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-100" data-screen="0">
-            <img src="assets/images/login.jpg" alt="Civentral App - Login Screen" class="w-full h-full object-cover rounded-[2rem]">
+          <div class="workflow-screen transition-opacity duration-300 opacity-100" data-screen="0">
+            <img src="assets/images/login.jpg" alt="Civentral App - Login Screen">
           </div>
 
           <!-- Screen 02: Verify Citizenship -->
-          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="1">
-            <img src="assets/images/verify.png" alt="Civentral App - Verify Citizenship" class="w-full h-full object-cover rounded-[2rem]">
+          <div class="workflow-screen transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="1">
+            <img src="assets/images/verify.png" alt="Civentral App - Verify Citizenship">
           </div>
 
           <!-- Screen 03: Browse & Apply for Services -->
-          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="2">
-            <img src="assets/images/services.jpg" alt="Civentral App - Municipal Services Directory" class="w-full h-full object-cover rounded-[2rem]">
+          <div class="workflow-screen transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="2">
+            <img src="assets/images/services.jpg" alt="Civentral App - Municipal Services Directory">
           </div>
 
           <!-- Screen 04: Track Real-Time Status -->
-          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="3">
-            <img src="assets/images/tracker.jpg" alt="Civentral App - Application Tracker" class="w-full h-full object-cover rounded-[2rem]">
+          <div class="workflow-screen transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="3">
+            <img src="assets/images/tracker.jpg" alt="Civentral App - Application Tracker">
           </div>
 
           <!-- Screen 05: Digital Citizen ID / QR Claim -->
-          <div class="workflow-screen absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="4">
-            <img src="assets/images/showcase.png" alt="Civentral App - Digital Citizen ID and QR Claim" class="w-full h-full object-cover rounded-[2rem]">
+          <div class="workflow-screen transition-opacity duration-300 opacity-0 pointer-events-none" data-screen="4">
+            <img src="assets/images/qr.png" alt="Civentral App - Digital Citizen ID and QR Claim">
           </div>
         </div>
 
