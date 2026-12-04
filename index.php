@@ -22,6 +22,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
   </style>
   <!-- fonts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/index.css">
   <style>
     html, body {
       overflow-x: clip;
@@ -226,7 +227,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
         0 0 0 7px rgba(255,255,255,.10),
         0 24px 60px rgba(0,0,0,.35),
         inset 0 1px 0 rgba(255,255,255,.18);
-      background: #0b1120;
+      background: #ffffff;
       overflow: hidden;
       z-index: 1;
     }
@@ -236,6 +237,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
       position: absolute;
       inset: 0;
       padding-top: 1.5rem; /* pt-6 equivalent — clears the notch */
+      background: #ffffff;
     }
     .workflow-screen img {
       width: 100%;
@@ -250,7 +252,6 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
         0 0 0 7px rgba(255,255,255,.65),
         0 24px 60px rgba(15,23,42,.18),
         inset 0 1px 0 rgba(255,255,255,.70);
-      background: #f8fafc;
     }
 
     /* Step controls pill — centered below phone */
@@ -553,6 +554,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
   </section>
 
   <section id="workflow" class="relative py-16 lg:py-0 lg:min-h-[260vh] bg-slate-100/80 dark:bg-[#0F172A] border-y border-[#E2E8F0] dark:border-[#1E293B] px-4 sm:px-6 transition-colors duration-200">
+  <canvas id="workflowPixelCanvas" aria-hidden="true"></canvas>
   <div class="max-w-7xl mx-auto lg:sticky lg:top-16 lg:min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center py-8 lg:py-12">
     
     <!-- Left Column: Header + Interactive Accordion (7 cols) -->
@@ -726,6 +728,8 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
 
   <!-- Services -->
   <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto space-y-12">
+    <!-- Organic pixel cluster canvas (light mode only) -->
+    <canvas id="featuresPixelCanvas" aria-hidden="true"></canvas>
     <div class="text-center space-y-3 max-w-2xl mx-auto">
       <span class="inline-block text-xs font-bold uppercase tracking-widest text-[#176B87] dark:text-[#38BDF8] bg-brand-light dark:bg-[#1E293B] px-3.5 py-1 rounded-full border border-[#E2E8F0] dark:border-[#334155]" id="servicesBadge">Municipal Departments</span>
       <h2 class="text-2xl sm:text-4xl font-black text-[#0F172A] dark:text-[#F8FAFC] tracking-tight" id="servicesTitle">City Government Services &amp; Offices</h2>
