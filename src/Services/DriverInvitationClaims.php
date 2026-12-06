@@ -90,7 +90,7 @@ final class DriverInvitationClaims
             if ($citizen!==null) {
                 $userQuery=$this->db->prepare('SELECT password,status,deleted_at FROM citizen_users WHERE citizen_user_id=:id FOR UPDATE');
                 $userQuery->execute(['id'=>$citizen]); $user=$userQuery->fetch(PDO::FETCH_ASSOC);
-                if (!$user || $user['deleted_at']!==null || !in_array($user['status'],['Active','Pending'],true) || !password_verify($password,$user['password'])) {
+                if (!$user || $user['deleted_at']!==null || !in_array($user['status'],['Active','Pending'],true) || empty($user['password']) || !password_verify($password,$user['password'])) {
                     throw new DriverInvitationError(401,'account_confirmation_failed','Confirm with the invited account’s current password.');
                 }
                 // Link contact proof plus existing password finishes a pending account without resetting credentials.

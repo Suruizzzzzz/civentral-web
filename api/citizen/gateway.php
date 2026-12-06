@@ -44,9 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+$autoloadPath = __DIR__ . '/../../vendor/autoload.php';
+if (file_exists($autoloadPath)) {
+    require_once $autoloadPath;
+}
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/mailer.php';
 require_once __DIR__ . '/../../config/sms.php';
+require_once __DIR__ . '/../../src/Services/GoogleTokenVerifier.php';
 
 /**
  * Standardized API Response Helper
@@ -108,6 +113,7 @@ function handleCitizenGateway(string $path = '', string $method = ''): void {
                 'version' => '1.0.0',
                 'endpoints' => [
                     'POST /api/citizen/auth/login' => 'Citizen login',
+                    'POST /api/citizen/auth/google' => 'Citizen Google Sign-In',
                     'POST /api/citizen/auth/register' => 'Citizen registration',
                     'POST /api/citizen/auth/verify-otp' => 'Verify OTP',
                     'POST /api/citizen/auth/resend-otp' => 'Resend OTP',
@@ -125,6 +131,12 @@ function handleCitizenGateway(string $path = '', string $method = ''): void {
         case ($path === '/auth/login' || $path === '/login' || $path === '/login.php'):
             if ($method !== 'POST') respond(['status' => 'error', 'message' => 'Method Not Allowed.'], 405);
             handleLogin($input, $db);
+            break;
+
+        // AUTH: GOOGLE SIGN-IN
+        case ($path === '/auth/google' || $path === '/google' || $path === '/google.php'):
+            if ($method !== 'POST') respond(['status' => 'error', 'message' => 'Method Not Allowed.'], 405);
+            handleGoogleLogin($input, $db);
             break;
 
         // AUTH: REGISTER
@@ -317,14 +329,32 @@ function handleLogin(array $input, $db): void {
             respond(['status' => 'error', 'message' => 'Account is locked due to excessive failed attempts. Please reset your password or contact support.'], 403);
         }
 
-        if ($user['status'] === 'Inactive' || $user['status'] === 'Archived') {
-            logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Account inactive');
+        if (!empty($user['deleted_at']) || in_array(($user['status'] ?? ''), ['Inactive', 'Archived', 'Suspended'], true)) {
+            logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Account inactive or suspended');
             respond(['status' => 'error', 'message' => 'Account is inactive. Please contact support.'], 403);
+        }
+
+        if (empty($user['password'])) {
+            logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Google-only account attempted password login');
+            respond([
+                'status' => 'error',
+                'message' => 'This account uses Google Sign-In. Please continue with Google or reset your password.'
+            ], 401);
+        }
+
+        $lockedUntilTs = !empty($user['locked_until']) ? strtotime($user['locked_until']) : false;
+        if ($lockedUntilTs !== false && $lockedUntilTs > time()) {
+            $waitMinutes = max(1, (int) ceil(($lockedUntilTs - time()) / 60));
+            logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Login temporarily throttled (locked_until)');
+            respond([
+                'status' => 'error',
+                'message' => "Too many failed attempts. Please wait {$waitMinutes} minute(s) before trying again, or tap Continue with Google."
+            ], 429);
         }
 
         if (password_verify($password, $user['password'])) {
             try {
-                $db->update('citizen_users', ['failed_attempts' => 0], ['citizen_user_id' => $citizenUserId]);
+                $db->update('citizen_users', ['failed_attempts' => 0, 'locked_until' => null], ['citizen_user_id' => $citizenUserId]);
             } catch (Throwable $e) {}
 
             if ($user['status'] === 'Pending') {
@@ -376,19 +406,179 @@ function handleLogin(array $input, $db): void {
             $updates = ['failed_attempts' => $failedAttempts];
 
             if ($failedAttempts >= 5) {
-                $updates['status'] = 'Locked';
+                $updates['locked_until'] = date('Y-m-d H:i:s', time() + 300);
                 $db->update('citizen_users', $updates, ['citizen_user_id' => $citizenUserId]);
-                logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', '5 consecutive failed password attempts - Account Locked');
-                respond(['status' => 'error', 'message' => 'Account locked due to 5 consecutive failed login attempts.'], 403);
+                logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', '5 consecutive failed password attempts - 5-minute cooldown');
+                respond([
+                    'status' => 'error',
+                    'message' => 'Too many failed attempts. Please wait 5 minute(s) before trying again, or tap Continue with Google.'
+                ], 429);
             } else {
                 $db->update('citizen_users', $updates, ['citizen_user_id' => $citizenUserId]);
                 logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Incorrect password');
                 $remaining = 5 - $failedAttempts;
-                respond(['status' => 'error', 'message' => "Invalid password. {$remaining} attempt(s) remaining before account lockout."], 401);
+                respond(['status' => 'error', 'message' => "Invalid password. {$remaining} attempt(s) remaining before temporary cooldown."], 401);
             }
         }
     } catch (Throwable $e) {
         error_log("Citizen Login Error: " . $e->getMessage());
+        respond(['status' => 'error', 'message' => 'An internal database server error occurred.'], 500);
+    }
+}
+
+function handleGoogleLogin(array $input, $db): void {
+    $idToken = trim((string)($input['id_token'] ?? $input['idToken'] ?? ''));
+    $platform = trim((string)($input['platform'] ?? 'Web'));
+    $deviceId = trim((string)($input['device_id'] ?? ''));
+    $pushToken = isset($input['push_token']) && trim((string)$input['push_token']) !== ''
+        ? trim((string)$input['push_token'])
+        : null;
+
+    if ($idToken === '') {
+        logCitizenLoginAttempt($db, null, null, 'Failed', 'Missing Google id_token');
+        respond(['status' => 'error', 'message' => 'Google ID token is required.'], 400);
+    }
+
+    try {
+        $verifier = new \App\Services\GoogleTokenVerifier();
+        $claims = $verifier->verifyIdToken($idToken);
+    } catch (\InvalidArgumentException $e) {
+        logCitizenLoginAttempt($db, null, null, 'Failed', 'Invalid Google token: ' . $e->getMessage());
+        respond(['status' => 'error', 'message' => $e->getMessage()], 401);
+    } catch (\RuntimeException $e) {
+        error_log("Citizen Google Auth Config/JWKS Error: " . $e->getMessage());
+        respond(['status' => 'error', 'message' => 'Google Sign-In is currently unavailable.'], 503);
+    }
+
+    $googleSub = $claims['sub'];
+    $email = $claims['email'];
+
+    try {
+        $users = $db->query(
+            "SELECT * FROM citizen_users WHERE google_sub = :sub LIMIT 1",
+            ['sub' => $googleSub]
+        );
+
+        if (empty($users)) {
+            $users = $db->query(
+                "SELECT * FROM citizen_users WHERE LOWER(email) = LOWER(:email) LIMIT 1",
+                ['email' => $email]
+            );
+        }
+
+        if (!empty($users)) {
+            $user = $users[0];
+            $citizenUserId = intval($user['citizen_user_id']);
+
+            if (($user['status'] ?? '') === 'Locked') {
+                logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Google login blocked: account locked');
+                respond(['status' => 'error', 'message' => 'Account is locked due to excessive failed attempts. Please reset your password or contact support.'], 403);
+            }
+
+            if (!empty($user['deleted_at']) || !in_array(($user['status'] ?? ''), ['Active', 'Pending'], true)) {
+                logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Google login blocked: account status ' . ($user['status'] ?? 'unknown'));
+                respond(['status' => 'error', 'message' => 'Account is inactive or suspended. Please contact support.'], 403);
+            }
+
+            if (!empty($user['google_sub']) && $user['google_sub'] !== $googleSub) {
+                logCitizenLoginAttempt($db, $citizenUserId, null, 'Failed', 'Google sub mismatch for existing email');
+                respond(['status' => 'error', 'message' => 'This email is already linked to a different Google account.'], 409);
+            }
+
+            $authProvider = !empty($user['password']) ? 'both' : 'google';
+            $now = date('Y-m-d H:i:s');
+
+            $updates = [
+                'google_sub' => $googleSub,
+                'auth_provider' => $authProvider,
+                'failed_attempts' => 0,
+                'locked_until' => null,
+                'last_login' => $now,
+                'updated_at' => $now,
+            ];
+
+            if (($user['status'] ?? '') === 'Pending') {
+                $updates['status'] = 'Active';
+            }
+
+            $db->update('citizen_users', $updates, ['citizen_user_id' => $citizenUserId]);
+
+            $refreshed = $db->query("SELECT * FROM citizen_users WHERE citizen_user_id = :id LIMIT 1", ['id' => $citizenUserId]);
+            if (!empty($refreshed)) {
+                $user = $refreshed[0];
+            }
+        } else {
+            $firstName = $claims['given_name'];
+            $lastName = $claims['family_name'];
+
+            if ($firstName === '' && $claims['name'] !== '') {
+                $parts = preg_split('/\s+/', $claims['name'], 2);
+                $firstName = $parts[0] ?? '';
+                if ($lastName === '' && isset($parts[1])) {
+                    $lastName = $parts[1];
+                }
+            }
+
+            if ($firstName === '') {
+                $firstName = strstr($email, '@', true) ?: 'Citizen';
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $citizenUserId = $db->insert('citizen_users', [
+                'first_name' => substr($firstName, 0, 100),
+                'middle_name' => null,
+                'has_no_middle_name' => 0,
+                'last_name' => substr($lastName, 0, 100),
+                'suffix' => null,
+                'email' => $email,
+                'mobile_number' => null,
+                'password' => null,
+                'google_sub' => $googleSub,
+                'auth_provider' => 'google',
+                'status' => 'Active',
+                'failed_attempts' => 0,
+                'last_login' => $now
+            ]);
+
+            if (!$citizenUserId) {
+                respond(['status' => 'error', 'message' => 'Failed to create citizen account.'], 500);
+            }
+
+            $users = $db->query("SELECT * FROM citizen_users WHERE citizen_user_id = :id LIMIT 1", ['id' => $citizenUserId]);
+            $user = $users[0];
+        }
+
+        $_SESSION['citizen_user_id'] = intval($user['citizen_user_id']);
+        unset($_SESSION['pending_citizen_user_id']);
+
+        $sessionInfo = createCitizenSession($db, intval($user['citizen_user_id']), $platform, $deviceId, $pushToken);
+        $sessionId = $sessionInfo['session_id'];
+
+        logCitizenLoginAttempt($db, intval($user['citizen_user_id']), $sessionId, 'Success');
+
+        $middlePart = !empty($user['middle_name']) ? trim($user['middle_name']) . ' ' : '';
+        $suffixPart = !empty($user['suffix']) ? ' ' . trim($user['suffix']) : '';
+        $fullName = trim(($user['first_name'] ?? '') . ' ' . $middlePart . ($user['last_name'] ?? '') . $suffixPart);
+
+        respond([
+            'status' => 'success',
+            'message' => 'Login successful.',
+            'user' => [
+                'citizen_user_id' => intval($user['citizen_user_id']),
+                'first_name' => $user['first_name'],
+                'last_name' => $user['last_name'],
+                'full_name' => $fullName,
+                'email' => $user['email'],
+                'mobile_number' => $user['mobile_number']
+            ],
+            'session' => [
+                'session_id' => $sessionId,
+                'refresh_token' => $sessionInfo['refresh_token'],
+                'expires_at' => $sessionInfo['expires_at']
+            ]
+        ]);
+    } catch (Throwable $e) {
+        error_log("Citizen Google Login Error: " . $e->getMessage());
         respond(['status' => 'error', 'message' => 'An internal database server error occurred.'], 500);
     }
 }
@@ -421,12 +611,14 @@ function handleRegister(array $input, $db): void {
         $citizenUserId = null;
 
         if (!empty($email)) {
-            $existingEmail = $db->query("SELECT citizen_user_id, status FROM citizen_users WHERE LOWER(email) = LOWER(:email) LIMIT 1", ['email' => $email]);
+            $existingEmail = $db->query("SELECT citizen_user_id, status, auth_provider, password FROM citizen_users WHERE LOWER(email) = LOWER(:email) LIMIT 1", ['email' => $email]);
             
             if (!empty($existingEmail)) {
                 $existing = $existingEmail[0];
                 if ($existing['status'] === 'Pending') {
                     $citizenUserId = intval($existing['citizen_user_id']);
+                } elseif (($existing['auth_provider'] ?? '') === 'google' && empty($existing['password'])) {
+                    respond(['status' => 'error', 'message' => 'This email is already registered via Google Sign-In. Please sign in with Google or reset your password.'], 409);
                 } else {
                     respond(['status' => 'error', 'message' => 'An account with this email address already exists. Please use a different email or sign in.'], 409);
                 }
@@ -1099,6 +1291,10 @@ function handleChangePassword(array $input, $db): void {
         $user = $users[0];
         $targetUserId = intval($user['citizen_user_id']);
 
+        if (empty($user['password'])) {
+            respond(['status' => 'error', 'message' => 'This account uses Google Sign-In and does not have a local password yet. Please use Forgot Password to set one.'], 400);
+        }
+
         if (!password_verify($currentPassword, $user['password'])) {
             respond(['status' => 'error', 'message' => 'Current password entered is incorrect.'], 400);
         }
@@ -1526,6 +1722,7 @@ function handleResetPassword(array $input, $db): void {
 
         $db->update('citizen_users', [
             'password' => $newPasswordHash,
+            'auth_provider' => !empty($user['google_sub']) ? 'both' : ($user['auth_provider'] ?? 'local'),
             'status' => 'Active',
             'failed_attempts' => 0,
             'updated_at' => date('Y-m-d H:i:s')

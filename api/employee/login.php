@@ -101,7 +101,7 @@ try {
         }
 
         // Strict Password Verification
-        $isPasswordValid = password_verify($password, $user['password']) || ($password === $user['password']);
+        $isPasswordValid = password_verify($password, $user['password']);
 
         if ($isPasswordValid) {
             // Reset failed attempts counter
