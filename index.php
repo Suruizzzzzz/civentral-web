@@ -22,7 +22,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
   </style>
   <!-- fonts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/index.css">
+  <link rel="stylesheet" href="assets/css/index.css?v=<?= filemtime(__DIR__ . '/assets/css/index.css') ?>">
   <style>
     html, body {
       overflow-x: clip;
@@ -1144,7 +1144,7 @@ $apkFilename = 'civentral-v1.0.0-preview.apk';
     </div>
   </footer>
 
-  <script src="assets/js/index.js"></script>
+  <script src="assets/js/index.js?v=<?= filemtime(__DIR__ . '/assets/js/index.js') ?>"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
   <script defer src="assets/js/three-mobile-bg.js"></script>
 </body>

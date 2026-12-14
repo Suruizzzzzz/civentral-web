@@ -1274,3 +1274,129 @@ workflowBadge: "GET STARTED AS A CITIZEN",
         // Keep header/theme and other page scripts isolated from canvas errors
       }
     })();
+
+    // Smooth Right-to-Left One-at-a-Time Scroll Transitions (Play-Once)
+    (function initRightToLeftScrollTransitions() {
+      if (typeof IntersectionObserver === 'undefined') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const selectors = [
+        '#leadership > .text-center',
+        '#leadership .grid > div',
+        '#leadership > .text-center.pt-2',
+        '#workflow .lg\\:col-span-7 > .space-y-3',
+        '#workflow #phoneShowcaseCard',
+        '#features > .text-center',
+        '#features .grid > a',
+        '#download-app .text-center.mb-10',
+        '#download-app .max-w-3xl.backdrop-blur-md',
+        '#download-app .grid.md\\:grid-cols-3 > div',
+        '#contacts-registry .space-y-2',
+        '#contacts-registry .grid > div',
+        'footer .grid > div',
+        'footer .flex.flex-col.md\\:flex-row'
+      ];
+
+      const targets = [];
+      selectors.forEach(function(sel) {
+        document.querySelectorAll(sel).forEach(function(el) {
+          if (!el.classList.contains('civ-rtl')) {
+            el.classList.add('civ-rtl');
+            targets.push(el);
+          }
+        });
+      });
+
+      if (!targets.length) return;
+
+      let reachedBottom = false;
+      const STAGGER_MS = 85;
+      const DURATION_MS = 780;
+      const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const activeAnimations = new Map();
+
+      function settleImmediately(el) {
+        observer.unobserve(el);
+        const running = activeAnimations.get(el);
+        if (running) {
+          running.cancel();
+          activeAnimations.delete(el);
+        }
+        el.classList.add('is-rtl-done');
+      }
+
+      function revealWithStagger(el, delayMs) {
+        observer.unobserve(el);
+        if (typeof el.animate !== 'function') {
+          el.classList.add('is-rtl-done');
+          return;
+        }
+
+        const anim = el.animate(
+          [
+            { opacity: 0, transform: 'translate3d(42px, 0, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          {
+            duration: DURATION_MS,
+            delay: delayMs,
+            easing: EASING,
+            fill: 'both'
+          }
+        );
+
+        activeAnimations.set(el, anim);
+        anim.onfinish = function() {
+          activeAnimations.delete(el);
+          el.classList.add('is-rtl-done');
+          anim.cancel();
+        };
+      }
+
+      const observer = new IntersectionObserver(function(entries) {
+        if (reachedBottom) return;
+
+        const visible = [];
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            visible.push(entry.target);
+          } else if (entry.boundingClientRect.top < 0) {
+            settleImmediately(entry.target);
+          }
+        });
+
+        visible.sort(function(a, b) {
+          return targets.indexOf(a) - targets.indexOf(b);
+        });
+
+        visible.forEach(function(el, idx) {
+          revealWithStagger(el, idx * STAGGER_MS);
+        });
+      }, {
+        threshold: 0.05,
+        rootMargin: '0px 0px -3% 0px'
+      });
+
+      targets.forEach(function(el) {
+        observer.observe(el);
+      });
+
+      function handleBottomReach() {
+        if (reachedBottom) return;
+        const scrollBottom = window.innerHeight + (window.scrollY || window.pageYOffset);
+        const docHeight = document.documentElement.scrollHeight;
+        if (scrollBottom >= docHeight - 6) {
+          reachedBottom = true;
+          targets.forEach(function(el) {
+            if (!el.classList.contains('is-rtl-done')) {
+              settleImmediately(el);
+            }
+          });
+          observer.disconnect();
+          window.removeEventListener('scroll', handleBottomReach);
+        }
+      }
+
+      window.addEventListener('scroll', handleBottomReach, { passive: true });
+      handleBottomReach();
+    })();

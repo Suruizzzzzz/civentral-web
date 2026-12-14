@@ -103,3 +103,25 @@ html.dark #features .grid > a {
     position: sticky;
   }
 }
+
+/* ==========================================================================
+   SMOOTH RIGHT-TO-LEFT SLIDE & FADE REVEAL (ONE-AT-A-TIME, PLAY-ONCE)
+   ========================================================================== */
+
+.civ-rtl {
+  opacity: 0;
+  transform: translate3d(42px, 0, 0);
+}
+
+.civ-rtl.is-rtl-done {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civ-rtl,
+  .civ-rtl.is-rtl-done {
+    opacity: 1;
+    transform: none;
+  }
+}
