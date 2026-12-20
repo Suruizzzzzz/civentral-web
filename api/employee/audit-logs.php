@@ -34,6 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../src/Services/AuditLogger.php';
+if (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
+    require_once __DIR__ . '/../../vendor/autoload.php';
+}
+if (file_exists(__DIR__ . '/../../src/Services/JwtService.php')) {
+    require_once __DIR__ . '/../../src/Services/JwtService.php';
+}
 
 // Response Helper
 function respond(array $payload, int $statusCode = 200): void {
@@ -42,45 +48,129 @@ function respond(array $payload, int $statusCode = 200): void {
     exit;
 }
 
+function getHeaderValue(string $headerName): ?string {
+    $headers = function_exists('getallheaders') ? getallheaders() : [];
+    foreach ($headers as $k => $v) {
+        if (is_string($k) && strcasecmp($k, $headerName) === 0 && is_string($v)) {
+            return trim($v);
+        }
+    }
+    $serverKey = 'HTTP_' . strtoupper(str_replace('-', '_', $headerName));
+    if (isset($_SERVER[$serverKey]) && is_string($_SERVER[$serverKey])) {
+        return trim($_SERVER[$serverKey]);
+    }
+    return null;
+}
+
+function resolveAuthenticatedStaffContext($db): ?array {
+    $userId = null;
+    $authHeader = getHeaderValue('Authorization');
+    if ($authHeader !== null && preg_match('/^Bearer\s+(.+)$/i', $authHeader, $matches)) {
+        $jwt = trim($matches[1]);
+        if ($jwt !== '' && class_exists('\App\Services\JwtService')) {
+            try {
+                $jwtSvc = new \App\Services\JwtService();
+                $claims = $jwtSvc->verifyToken($jwt);
+                if (is_array($claims) && !empty($claims['user_id'])) {
+                    $userId = (int)$claims['user_id'];
+                }
+            } catch (\Throwable $e) {
+                return null;
+            }
+        }
+        if (!$userId) {
+            return null;
+        }
+    } elseif (!empty($_SESSION['user_id'])) {
+        $userId = (int)$_SESSION['user_id'];
+    }
+
+    if (!$userId || $userId <= 0) {
+        return null;
+    }
+
+    $rows = $db->query(
+        "SELECT u.user_id, u.role_id, r.role_prefix, r.is_global_access, r.is_system_role, p.department_id
+         FROM users u
+         LEFT JOIN roles r ON u.role_id = r.role_id
+         LEFT JOIN positions p ON u.position_id = p.position_id
+         WHERE u.user_id = :user_id
+         LIMIT 1",
+        ['user_id' => $userId]
+    );
+
+    if (empty($rows) || !is_array($rows[0])) {
+        return null;
+    }
+
+    $row = $rows[0];
+    $rolePrefix = strtoupper(trim((string)($row['role_prefix'] ?? '')));
+    $isSuperadmin = !empty($row['is_global_access']) || in_array($rolePrefix, ['SA', 'SADM'], true);
+
+    return [
+        'user_id'          => (int)$row['user_id'],
+        'role_id'          => isset($row['role_id']) ? (int)$row['role_id'] : null,
+        'role_prefix'      => $rolePrefix,
+        'is_global_access' => !empty($row['is_global_access']),
+        'is_system_role'   => !empty($row['is_system_role']),
+        'is_superadmin'    => $isSuperadmin,
+        'department_id'    => !empty($row['department_id']) ? (int)$row['department_id'] : null,
+    ];
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 try {
-    // 2. Authentication & Authorization Check for POST operations
-    $userId = $_SESSION['user_id'] ?? null;
-    
-    if ($method !== 'GET') {
-        if (!$userId) {
+    // 4. GET Handler (Fetch system audit logs with server-enforced department scoping)
+    if ($method === 'GET') {
+        $authCtx = resolveAuthenticatedStaffContext($db);
+        if ($authCtx === null) {
             respond([
                 'status' => 'error',
-                'message' => 'Unauthorized session. Please sign in to manage audit logs.'
+                'message' => 'Unauthorized. Authentication required.'
             ], 401);
         }
 
-        $currentUserRoles = $db->select('roles', ['role_id' => $_SESSION['role_id'] ?? 0]);
-        $isAuthorized = false;
-
-        if (!empty($currentUserRoles)) {
-            $userRole = $currentUserRoles[0];
-            if (
-                !empty($userRole['is_global_access']) || 
-                strtoupper($userRole['role_prefix'] ?? '') === 'SA' || 
-                strtoupper($userRole['role_prefix'] ?? '') === 'SADM' ||
-                !empty($userRole['is_system_role'])
-            ) {
-                $isAuthorized = true;
-            }
-        }
-
-        if (!$isAuthorized) {
+        if (!$authCtx['is_superadmin'] && empty($authCtx['department_id'])) {
             respond([
                 'status' => 'error',
-                'message' => 'Forbidden. You do not have administrative privileges to manage system audit logs.'
+                'message' => 'Forbidden. No department scope assigned.'
             ], 403);
         }
-    }
 
-    // 4. GET Handler (Fetch system audit logs)
-    if ($method === 'GET') {
+        $whereClauses = [];
+        $bindings = [];
+
+        if ($authCtx['is_superadmin']) {
+            $reqDeptId = filter_var($_GET['department_id'] ?? null, FILTER_VALIDATE_INT);
+            if ($reqDeptId && $reqDeptId > 0) {
+                $whereClauses[] = 'al.department_id = :department_id';
+                $bindings['department_id'] = (int)$reqDeptId;
+            }
+        } else {
+            // Forcibly lock non-superadmin staff to their own department scope
+            $whereClauses[] = 'al.department_id = :department_id';
+            $bindings['department_id'] = (int)$authCtx['department_id'];
+        }
+
+        $reqModule = trim((string)($_GET['module'] ?? ''));
+        if ($reqModule !== '' && strtolower($reqModule) !== 'all') {
+            $whereClauses[] = '(m.module_name = :module_name OR al.target_table = :module_table)';
+            $bindings['module_name'] = $reqModule;
+            $bindings['module_table'] = $reqModule;
+        }
+
+        $reqAction = trim((string)($_GET['action'] ?? ''));
+        if ($reqAction !== '' && strtolower($reqAction) !== 'all') {
+            $whereClauses[] = 'al.action LIKE :action_filter';
+            $bindings['action_filter'] = '%' . $reqAction . '%';
+        }
+
+        $limit = filter_var($_GET['limit'] ?? 1000, FILTER_VALIDATE_INT);
+        $limit = ($limit && $limit > 0) ? min(1000, (int)$limit) : 1000;
+
+        $whereSql = !empty($whereClauses) ? ('WHERE ' . implode(' AND ', $whereClauses)) : '';
+
         $sqlLogs = "SELECT al.*, 
                            u.user_id, u.first_name, u.last_name, u.email, u.profile_picture,
                            r.role_name, r.role_prefix,
@@ -91,9 +181,10 @@ try {
                     LEFT JOIN roles r ON u.role_id = r.role_id
                     LEFT JOIN departments d ON al.department_id = d.department_id
                     LEFT JOIN modules m ON al.module_id = m.module_id
+                    {$whereSql}
                     ORDER BY al.created_at DESC
-                    LIMIT 1000";
-        $rawLogs = $db->query($sqlLogs) ?: [];
+                    LIMIT {$limit}";
+        $rawLogs = $db->query($sqlLogs, $bindings) ?: [];
 
         $logs = [];
         foreach ($rawLogs as $row) {
@@ -139,7 +230,14 @@ try {
             ];
         }
 
-        $departments = $db->query("SELECT department_id, department_code, department_name FROM departments ORDER BY department_name ASC");
+        if ($authCtx['is_superadmin']) {
+            $departments = $db->query("SELECT department_id, department_code, department_name FROM departments ORDER BY department_name ASC");
+        } else {
+            $departments = $db->query(
+                "SELECT department_id, department_code, department_name FROM departments WHERE department_id = :department_id ORDER BY department_name ASC",
+                ['department_id' => (int)$authCtx['department_id']]
+            );
+        }
         $modules = $db->query("SELECT module_id, module_name FROM modules ORDER BY module_name ASC");
 
         respond([
@@ -150,13 +248,57 @@ try {
         ]);
     }
 
-    // 5. POST Handler (Record audit event)
+    // 5. POST Handler (Record audit event via Superadmin session OR X-Internal-Service-Key)
     if ($method === 'POST') {
+        $submittedServiceKey = getHeaderValue('X-Internal-Service-Key');
+        $configuredServiceKey = trim((string)($_ENV['CIVENTRAL_INTERNAL_SERVICE_KEY'] ?? getenv('CIVENTRAL_INTERNAL_SERVICE_KEY') ?: ''));
+        $isInternalServiceCall = false;
+
+        if ($submittedServiceKey !== null) {
+            if ($configuredServiceKey === '' || !hash_equals($configuredServiceKey, $submittedServiceKey)) {
+                respond([
+                    'status' => 'error',
+                    'message' => 'Unauthorized internal service key.'
+                ], 401);
+            }
+            $isInternalServiceCall = true;
+        } else {
+            $sessionUserId = $_SESSION['user_id'] ?? null;
+            if (!$sessionUserId) {
+                respond([
+                    'status' => 'error',
+                    'message' => 'Unauthorized session. Please sign in to manage audit logs.'
+                ], 401);
+            }
+
+            $currentUserRoles = $db->select('roles', ['role_id' => $_SESSION['role_id'] ?? 0]);
+            $isAuthorized = false;
+            if (!empty($currentUserRoles)) {
+                $userRole = $currentUserRoles[0];
+                if (
+                    !empty($userRole['is_global_access']) ||
+                    strtoupper($userRole['role_prefix'] ?? '') === 'SA' ||
+                    strtoupper($userRole['role_prefix'] ?? '') === 'SADM' ||
+                    !empty($userRole['is_system_role'])
+                ) {
+                    $isAuthorized = true;
+                }
+            }
+            if (!$isAuthorized) {
+                respond([
+                    'status' => 'error',
+                    'message' => 'Forbidden. You do not have administrative privileges to manage system audit logs.'
+                ], 403);
+            }
+        }
+
         $rawInput = file_get_contents('php://input');
         $data = json_decode($rawInput, true) ?? $_POST;
 
-        // Prevent actor impersonation: actor_user_id MUST be the authenticated user ID
-        $actorUserId = $userId;
+        // Prevent actor impersonation for browser calls; allow explicit actor_user_id only on verified internal service calls
+        $actorUserId = $isInternalServiceCall
+            ? (filter_var($data['actor_user_id'] ?? null, FILTER_VALIDATE_INT) ?: null)
+            : (int)$_SESSION['user_id'];
         $action = trim($data['action'] ?? 'View');
         $description = trim($data['description'] ?? '');
         $departmentId = filter_var($data['department_id'] ?? null, FILTER_VALIDATE_INT) ?: null;
