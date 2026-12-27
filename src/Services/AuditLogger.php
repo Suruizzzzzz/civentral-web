@@ -68,7 +68,7 @@ class AuditLogger
             $resourceId = $params['resource_id'] ?? null;
 
             // 5. HTTP Request Context
-            $ipAddress = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+            $ipAddress = self::resolveClientIp();
             $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
             $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'POST';
             $requestUri = $_SERVER['REQUEST_URI'] ?? '';
@@ -200,6 +200,45 @@ class AuditLogger
         $params['context_json'] = $contextPayload;
 
         return self::log($params);
+    }
+
+    /**
+     * Resolve originating client IP safely by trusting proxy headers only when
+     * REMOTE_ADDR belongs to a private, loopback, or reserved proxy network.
+     */
+    public static function resolveClientIp(): string
+    {
+        $remoteAddr = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+        if ($remoteAddr === '' || filter_var($remoteAddr, FILTER_VALIDATE_IP) === false) {
+            return '127.0.0.1';
+        }
+
+        $isTrustedProxy = filter_var($remoteAddr, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        if (!$isTrustedProxy) {
+            return $remoteAddr;
+        }
+
+        $fallbackIp = null;
+        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $headerKey) {
+            $rawHeader = trim((string)($_SERVER[$headerKey] ?? ''));
+            if ($rawHeader === '') {
+                continue;
+            }
+            foreach (explode(',', $rawHeader) as $part) {
+                $candidate = trim($part);
+                if ($candidate === '' || filter_var($candidate, FILTER_VALIDATE_IP) === false) {
+                    continue;
+                }
+                if ($fallbackIp === null) {
+                    $fallbackIp = $candidate;
+                }
+                if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
+                    return $candidate;
+                }
+            }
+        }
+
+        return $fallbackIp ?? $remoteAddr;
     }
 
     /**
