@@ -35,6 +35,10 @@
     if (!document.getElementById('saveSettingsBtn')) return;
 
     try {
+      if (typeof initSettingsTabs === 'function') {
+        initSettingsTabs();
+      }
+
       if (typeof window.initLucideIcons === 'function') {
         window.initLucideIcons(document);
       }

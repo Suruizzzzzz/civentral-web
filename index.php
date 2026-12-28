@@ -446,10 +446,10 @@ $apkFilename = 'civentral-v1.1.0-preview.apk';
   <!-- HERO SEC -->
   <header id="city-showcase" class="relative bg-slate-900 min-h-[430px] h-[440px] sm:h-[480px] md:h-[560px] overflow-hidden">
     <div class="absolute inset-0 flex transition-transform duration-1000 ease-in-out" id="carouselTrack">
-      <div class="w-full h-full shrink-0 bg-cover bg-center relative bg-[url('assets/images/main-building.jpg')] bg-slate-800">
+      <div class="w-full h-full shrink-0 bg-cover bg-center relative bg-[url('../images/main-building.jpg')] bg-slate-800">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/50 to-slate-950/30"></div>
       </div>
-      <div class="w-full h-full shrink-0 bg-cover bg-center relative bg-[url('assets/images/park.jpg')] bg-slate-700">
+      <div class="w-full h-full shrink-0 bg-cover bg-center relative bg-[url('../images/park.jpg')] bg-slate-700">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/50 to-slate-950/30"></div>
       </div>
     </div>

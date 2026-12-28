@@ -12,6 +12,7 @@ $faVer = file_exists(__DIR__ . '/../../assets/vendor/fontawesome/css/all.min.css
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>403 Forbidden - Civentral</title>
+  <link rel="icon" type="image/png" href="<?php echo htmlspecialchars($basePath); ?>assets/images/logo.png">
   <link rel="stylesheet" href="<?php echo htmlspecialchars($basePath); ?>assets/css/tailwind.css?v=<?php echo $twVer; ?>">
   <link rel="stylesheet" href="<?php echo htmlspecialchars($basePath); ?>assets/vendor/fontawesome/css/all.min.css?v=<?php echo $faVer; ?>">
   <script>

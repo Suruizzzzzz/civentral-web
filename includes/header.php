@@ -140,66 +140,83 @@ foreach (['header', 'department', 'profile'] as $subDir) {
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-20 px-6 flex items-center justify-between sticky top-0 z-[90] shadow-xs shrink-0">
-    <div class="flex items-center space-x-4 text-brand-dark shrink-0">
+  <header id="civTopHeader" class="civ-top-header h-20 px-6 flex items-center justify-between sticky top-0 z-[90] shadow-xs shrink-0">
+    <div class="flex items-center space-x-4 text-[#1E3A8A] dark:text-white shrink-0">
       <div class="shrink-0 flex items-center justify-center">
         <img src="<?php echo $basePath ?? '../'; ?>assets/images/logo.png" alt="Logo" class="h-16 w-auto object-contain">
       </div>
       <div class="flex flex-col">
-        <span class="text-base font-black tracking-[0.15em] uppercase leading-none dark:text-white">CIVENTRAL</span>
-        <span class="text-[9px] font-bold text-brand-medium tracking-widest uppercase mt-1">City Government Portal</span>
+        <span class="text-base font-black tracking-[0.15em] uppercase leading-none text-[#1E3A8A] dark:text-white">CIVENTRAL</span>
+        <span class="text-[9px] font-bold text-[#1D4ED8]/80 dark:text-[#93C5FD]/85 tracking-widest uppercase mt-1">City Government Portal</span>
       </div>
     </div>
 
     <div class="flex items-center space-x-4">
       
-      <div class="hidden md:flex items-center space-x-2 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs font-semibold">
-        <i class="fa-solid fa-calendar-day text-brand-medium"></i>
+      <div class="hidden md:flex items-center space-x-2 text-slate-600 dark:text-slate-300 font-mono tabular-nums text-xs font-semibold">
+        <i class="fa-solid fa-calendar-day text-[#1E3A8A] dark:text-[#93C5FD]"></i>
         <span id="headerClock" aria-live="polite"><span class="inline-block h-3 w-36 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-none align-middle"></span></span>
       </div>
       
-      <div class="hidden md:block h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+      <div class="hidden md:block h-6 w-px bg-[#BFDBFE]/80 dark:bg-[#1E3A8A]/60"></div>
 
       <!-- Inactivity Countdown -->
-      <div class="hidden md:flex items-center space-x-2 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs font-semibold" title="Session Timeout">
-        <i class="fa-solid fa-hourglass-half text-brand-medium"></i>
+      <div class="hidden md:flex items-center space-x-2 text-slate-600 dark:text-slate-300 font-mono tabular-nums text-xs font-semibold" title="Session Timeout">
+        <i class="fa-solid fa-hourglass-half text-[#1E3A8A] dark:text-[#93C5FD]"></i>
         <span id="inactivityCountdown">05:00</span>
       </div>
       
-      <div class="hidden md:block h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+      <div class="hidden md:block h-6 w-px bg-[#BFDBFE]/80 dark:bg-[#1E3A8A]/60"></div>
 
-      <button id="themeToggleBtn" onclick="toggleAppTheme()" class="header-action-btn p-2 text-slate-400 hover:text-brand-dark dark:hover:text-amber-400 cursor-pointer" title="Toggle Light / Dark Mode">
+      <button id="themeToggleBtn" onclick="toggleAppTheme()" class="header-action-btn p-2 text-slate-500 hover:text-[#1E3A8A] dark:text-slate-400 dark:hover:text-amber-400 cursor-pointer" title="Toggle Light / Dark Mode">
         <i id="themeToggleIcon" class="fa-solid fa-moon text-lg"></i>
       </button>
 
       <!-- Notification Dropdown -->
       <div class="relative" id="notifDropdownContainer">
-        <button id="notifDropdownBtn" onclick="window.civNotif.toggle(event)" class="header-action-btn p-2 text-slate-400 hover:text-brand-dark dark:hover:text-brand-medium cursor-pointer relative" title="System Notifications">
-          <i class="fa-solid fa-bell text-lg"></i>
-          <span id="notifBadge" class="hidden absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-black leading-none text-white bg-rose-500 rounded-full ring-2 ring-white dark:ring-slate-900">0</span>
+        <button id="notifDropdownBtn" type="button" onclick="window.civNotif.toggle(event)" aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdownMenu" class="header-action-btn p-2 text-slate-500 hover:text-[#1E3A8A] dark:text-slate-400 dark:hover:text-[#93C5FD] cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A]/40 dark:focus-visible:ring-[#93C5FD]/40" title="System Notifications">
+          <i class="fa-solid fa-bell text-lg" aria-hidden="true"></i>
+          <span id="notifBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 text-[10px] font-bold leading-none text-white bg-rose-600 rounded-full tabular-nums text-center">0</span>
         </button>
         
         <!-- Notifications Dropdown Menu Card -->
-        <div id="notifDropdownMenu" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-[100] transition-all transform scale-95 origin-top-right overflow-hidden flex flex-col">
+        <div id="notifDropdownMenu" role="dialog" aria-labelledby="notifDropdownTitle" class="civ-notif-popover hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-none z-[100] origin-top-right overflow-hidden flex flex-col">
           <!-- Card Header -->
-          <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40 shrink-0">
-            <span class="font-black text-slate-800 dark:text-white uppercase tracking-wider text-xs">Notifications</span>
-            <button onclick="window.civNotif.markAllRead(event)" class="text-[10px] text-brand-medium hover:text-[#176B87] font-bold transition cursor-pointer">
+          <div class="civ-notif-header px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="notifDropdownTitle" class="font-bold text-[#1E3A8A] dark:text-[#93C5FD] uppercase tracking-wider text-[11px]">Notifications</span>
+              <span id="notifHeaderSummary" class="text-[10px] font-medium text-slate-600 dark:text-slate-300 tabular-nums truncate"></span>
+            </div>
+            <button type="button" id="notifMarkAllBtn" onclick="window.civNotif.markAllRead(event)" class="text-[11px] text-[#1E3A8A] dark:text-[#93C5FD] hover:underline font-semibold transition cursor-pointer shrink-0">
               Mark all read
             </button>
           </div>
 
           <!-- Notification Items (Scrollable List) -->
-          <div id="notifItemsContainer" class="max-h-[360px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 custom-scrollbar">
-            <div class="py-12 text-center text-slate-400 dark:text-slate-500">
-              <i class="fa-solid fa-rotate-notch fa-spin text-xl mb-1.5 text-brand-medium"></i>
-              <p class="text-xs font-bold">Syncing notifications...</p>
+          <div id="notifItemsContainer" class="max-h-[360px] overflow-y-auto">
+            <div class="py-8 text-center text-slate-400 dark:text-slate-500">
+              <i class="fa-solid fa-rotate-notch fa-spin text-base mb-1 text-[#1E3A8A] dark:text-[#93C5FD]"></i>
+              <p class="text-[11px] font-semibold">Syncing notifications...</p>
             </div>
+          </div>
+
+          <!-- Card Footer (Load more / cap indicator + Audit Logs link) -->
+          <div id="notifDropdownFooter" class="civ-notif-footer px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" id="notifLoadMoreBtn" onclick="window.civNotif.loadMore(event)" class="hidden civ-notif-load-more px-2 py-0.5 text-[10px] font-semibold rounded-none transition cursor-pointer tabular-nums shrink-0">
+                Load more
+              </button>
+              <span id="notifFooterMeta" class="hidden text-[10px] font-medium text-slate-500 dark:text-slate-400 tabular-nums truncate"></span>
+            </div>
+            <a id="notifViewAllAuditLink" href="<?php echo $hdrBase; ?>pages/audit/user-activities.php" class="ml-auto text-[11px] font-semibold text-[#1E3A8A] dark:text-[#93C5FD] hover:underline inline-flex items-center gap-1 transition shrink-0">
+              <span>View all in Audit Logs</span>
+              <i class="fa-solid fa-arrow-right text-[9px]" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
       </div>
       
-      <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+      <div class="h-6 w-px bg-[#BFDBFE]/80 dark:bg-[#1E3A8A]/60"></div>
  
        <!-- Interactive Profile Dropdown -->
        <div class="relative">
@@ -209,11 +226,11 @@ foreach (['header', 'department', 'profile'] as $subDir) {
                $headerAvatarSrc = ($basePath ?? '../') . ltrim($headerAvatarSrc, '/');
            }
          ?>
-         <button id="profileDropdownBtn" type="button" onclick="toggleProfileDropdown(event)" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdownMenu" class="flex items-center space-x-2.5 p-1.5 border-0 dark:border-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/70 rounded-none text-left select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A]/40 dark:focus-visible:ring-[#93C5FD]/40 transition">
+         <button id="profileDropdownBtn" type="button" onclick="toggleProfileDropdown(event)" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdownMenu" class="flex items-center space-x-2.5 p-1.5 border-0 dark:border-transparent hover:bg-[#EFF6FF]/75 dark:hover:bg-[#1E3A8A]/25 rounded-none text-left select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A]/40 dark:focus-visible:ring-[#93C5FD]/40 transition">
             <?php if (!empty($headerUser['profile_picture']) && $headerUser['profile_picture'] !== 'default-avatar.png'): ?>
-              <img src="<?php echo htmlspecialchars($headerAvatarSrc); ?>" alt="User Avatar" class="h-8 w-8 rounded-none object-cover border border-brand-border shrink-0">
+              <img src="<?php echo htmlspecialchars($headerAvatarSrc); ?>" alt="User Avatar" class="h-8 w-8 rounded-none object-cover border border-[#BFDBFE] dark:border-[#1E3A8A] shrink-0">
             <?php else: ?>
-              <div class="h-8 w-8 rounded-none bg-brand-light border border-brand-border flex items-center justify-center text-brand-dark font-extrabold text-xs shrink-0">
+              <div class="h-8 w-8 rounded-none bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 border border-[#BFDBFE] dark:border-[#1E3A8A] flex items-center justify-center text-[#1E3A8A] dark:text-[#93C5FD] font-extrabold text-xs shrink-0">
                 <?php echo htmlspecialchars($headerUser['initials']); ?>
               </div>
             <?php endif; ?>

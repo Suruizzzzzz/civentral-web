@@ -280,5 +280,20 @@ function initPasswordChecklistVisibility() {
   });
 }
 
+function initSettingsTabs() {
+  const params = new URLSearchParams(window.location.search);
+  const activeTab = params.get('tab') || (window.location.hash ? window.location.hash.replace('#', '') : 'account');
+  switchSettingsTab(activeTab);
+
+  if (!window.__settingsTabPopstateBound) {
+    window.__settingsTabPopstateBound = true;
+    window.addEventListener('popstate', function () {
+      const p = new URLSearchParams(window.location.search);
+      switchSettingsTab(p.get('tab') || 'account');
+    });
+  }
+}
+
 window.switchSettingsTab = switchSettingsTab;
+window.initSettingsTabs = initSettingsTabs;
 window.initPasswordChecklistVisibility = initPasswordChecklistVisibility;

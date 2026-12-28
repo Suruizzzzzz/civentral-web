@@ -1,15 +1,3 @@
-// CALENDAR/CLOCK FUNCTION
-function updateClock() {
-  const now = new Date();
-  const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-  const clockEl = document.getElementById('headerClock');
-  if (clockEl) {
-    clockEl.innerText = now.toLocaleDateString('en-US', options);
-  }
-}
-setInterval(updateClock, 1000);
-updateClock();
-
 // SIDEBAR STATE TRACKING & LOCALSTORAGE PERSISTENCE
 var isCollapsed = (typeof window.isCollapsed !== 'undefined')
   ? window.isCollapsed

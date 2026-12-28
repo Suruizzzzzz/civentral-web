@@ -145,7 +145,7 @@
     
     <!-- Left Architectural Panel (Fixed Light/Bright Style) -->
     <div id="loginLeftPanel" class="hidden lg:block lg:w-1/2 xl:w-3/5 bg-white relative overflow-hidden">
-      <div class="absolute inset-0 bg-[url(assets/images/building-bg.jpg)] bg-cover bg-left bg-no-repeat mix-blend-multiply"></div>
+      <div class="absolute inset-0 bg-[url('../images/building-bg.jpg')] bg-cover bg-left bg-no-repeat mix-blend-multiply"></div>
       <div class="absolute inset-0 bg-gradient-to-r from-[#176B87]/10 via-transparent to-white"></div>
       
       <!-- Decorative Enterprise Tagline Overlay -->

@@ -9,6 +9,9 @@ include '../../includes/sidebar.php';
 
 $settingsCssPath = __DIR__ . '/../../assets/css/profile/settings.css';
 $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : '1';
+$initialSettingsTab = in_array($_GET['tab'] ?? '', ['account', 'security', 'preferences'], true) ? $_GET['tab'] : 'account';
+$activeTabNavClass = 'settings-nav-item is-active w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 bg-[#EFF6FF] dark:bg-[#172554]/40 text-[#1E3A8A] dark:text-[#93C5FD] border-l-[#1E3A8A] dark:border-l-[#93C5FD] font-bold';
+$inactiveTabNavClass = 'settings-nav-item w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 border-l-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white';
 ?>
 
 <link rel="stylesheet" href="../../assets/css/profile/settings.css?v=<?php echo $settingsCssVer; ?>">
@@ -36,7 +39,7 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
 
         <!-- Tab Button 1: Account -->
         <button type="button" onclick="switchSettingsTab('account')" id="navTabAccount"
-          class="settings-nav-item is-active w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 bg-[#EFF6FF] dark:bg-[#172554]/40 text-[#1E3A8A] dark:text-[#93C5FD] border-l-[#1E3A8A] dark:border-l-[#93C5FD] font-bold">
+          class="<?php echo $initialSettingsTab === 'account' ? $activeTabNavClass : $inactiveTabNavClass; ?>">
           <i data-lucide="circle-user" stroke-width="1.75" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
           <div class="min-w-0">
             <p class="text-xs font-bold">Account</p>
@@ -46,7 +49,7 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
 
         <!-- Tab Button 2: Security -->
         <button type="button" onclick="switchSettingsTab('security')" id="navTabSecurity"
-          class="settings-nav-item w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 border-l-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white">
+          class="<?php echo $initialSettingsTab === 'security' ? $activeTabNavClass : $inactiveTabNavClass; ?>">
           <i data-lucide="lock" stroke-width="1.75" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
           <div class="min-w-0">
             <p class="text-xs font-bold">Security</p>
@@ -56,7 +59,7 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
 
         <!-- Tab Button 3: Preferences -->
         <button type="button" onclick="switchSettingsTab('preferences')" id="navTabPreferences"
-          class="settings-nav-item w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 border-l-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white">
+          class="<?php echo $initialSettingsTab === 'preferences' ? $activeTabNavClass : $inactiveTabNavClass; ?>">
           <i data-lucide="sliders-horizontal" stroke-width="1.75" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
           <div class="min-w-0">
             <p class="text-xs font-bold">Preferences</p>
@@ -73,7 +76,7 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
       <!-- ========================================================================= -->
       <!-- PANE 1: ACCOUNT (Profile Identity, Avatar, Contact Details)               -->
       <!-- ========================================================================= -->
-      <div id="tab-account" class="settings-tab-pane space-y-6">
+      <div id="tab-account" class="settings-tab-pane<?php echo $initialSettingsTab === 'account' ? '' : ' hidden'; ?> space-y-6">
         <!-- Account Skeleton State -->
         <div id="accountSkeletonState" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" aria-hidden="true">
           <div class="xl:col-span-4 space-y-5">
@@ -396,7 +399,7 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
       <!-- ========================================================================= -->
       <!-- PANE 2: SECURITY (Credentials, Password Update, Active Sessions)          -->
       <!-- ========================================================================= -->
-      <div id="tab-security" class="settings-tab-pane hidden space-y-6">
+      <div id="tab-security" class="settings-tab-pane<?php echo $initialSettingsTab === 'security' ? '' : ' hidden'; ?> space-y-6">
         <!-- Security Skeleton State -->
         <div id="securitySkeletonState" class="space-y-6" aria-hidden="true">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -680,7 +683,7 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
       <!-- ========================================================================= -->
       <!-- PANE 3: PREFERENCES (System Theme & Personalization)                      -->
       <!-- ========================================================================= -->
-      <div id="tab-preferences" class="settings-tab-pane hidden space-y-6">
+      <div id="tab-preferences" class="settings-tab-pane<?php echo $initialSettingsTab === 'preferences' ? '' : ' hidden'; ?> space-y-6">
         <!-- Preferences Skeleton State -->
         <div id="preferencesSkeletonState" class="space-y-6" aria-hidden="true">
           <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-none overflow-hidden">
@@ -837,55 +840,5 @@ $settingsCssVer = file_exists($settingsCssPath) ? filemtime($settingsCssPath) : 
   </div>
 
 </main>
-
-<script>
-// Fast-execution tab switcher for immediate click response
-function switchSettingsTab(tabName) {
-  const tabs = ['account', 'security', 'preferences'];
-  if (!tabs.includes(tabName)) tabName = 'account';
-
-  tabs.forEach(tab => {
-    const pane = document.getElementById('tab-' + tab);
-    const navBtn = document.getElementById('navTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
-
-    if (pane) {
-      if (tab === tabName) {
-        pane.classList.remove('hidden');
-      } else {
-        pane.classList.add('hidden');
-      }
-    }
-
-    if (navBtn) {
-      if (tab === tabName) {
-        navBtn.className = 'settings-nav-item is-active w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 bg-[#EFF6FF] dark:bg-[#172554]/40 text-[#1E3A8A] dark:text-[#93C5FD] border-l-[#1E3A8A] dark:border-l-[#93C5FD] font-bold';
-      } else {
-        navBtn.className = 'settings-nav-item w-full text-left px-4 py-3 flex items-start gap-3 transition cursor-pointer rounded-none border-l-2 border-l-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white';
-      }
-    }
-  });
-
-  if (typeof window.initLucideIcons === 'function') {
-    window.initLucideIcons(document);
-  }
-
-  try {
-    const url = new URL(window.location);
-    url.searchParams.set('tab', tabName);
-    window.history.replaceState({}, '', url);
-  } catch (e) {}
-}
-
-(function() {
-  const params = new URLSearchParams(window.location.search);
-  const activeTab = params.get('tab') || (window.location.hash ? window.location.hash.replace('#', '') : 'account');
-  switchSettingsTab(activeTab);
-
-  window.addEventListener('popstate', function() {
-    const p = new URLSearchParams(window.location.search);
-    switchSettingsTab(p.get('tab') || 'account');
-  });
-})();
-</script>
 
 <?php include '../../includes/footer.php'; ?>
