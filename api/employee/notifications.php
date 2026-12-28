@@ -34,6 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../src/Services/NotificationService.php';
+if (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
+    require_once __DIR__ . '/../../vendor/autoload.php';
+}
+if (file_exists(__DIR__ . '/../../src/Services/JwtService.php')) {
+    require_once __DIR__ . '/../../src/Services/JwtService.php';
+}
 
 // Response Helper
 function respond(array $payload, int $statusCode = 200): void {
@@ -42,11 +48,57 @@ function respond(array $payload, int $statusCode = 200): void {
     exit;
 }
 
+/**
+ * Resolve optional Authorization Bearer JWT header strictly as fallback when no PHP session user exists.
+ */
+function resolveBearerFallbackUserId(): ?int {
+    $authHeader = null;
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        $authHeader = (string)$_SERVER['HTTP_AUTHORIZATION'];
+    } elseif (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        $authHeader = (string)$_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    } elseif (function_exists('getallheaders')) {
+        foreach (getallheaders() as $k => $v) {
+            if (is_string($k) && strcasecmp($k, 'Authorization') === 0 && is_string($v)) {
+                $authHeader = $v;
+                break;
+            }
+        }
+    }
+
+    if ($authHeader === null || !preg_match('/^Bearer\s+(.+)$/i', trim($authHeader), $matches)) {
+        return null;
+    }
+
+    $jwt = trim($matches[1]);
+    if ($jwt === '' || !class_exists('\App\Services\JwtService')) {
+        return null;
+    }
+
+    try {
+        $claims = (new \App\Services\JwtService())->verifyToken($jwt);
+        if (is_array($claims) && !empty($claims['user_id'])) {
+            $uid = (int)$claims['user_id'];
+            return $uid > 0 ? $uid : null;
+        }
+    } catch (\Throwable $e) {
+        return null;
+    }
+
+    return null;
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 try {
-    // 2. Authentication Check
+    // 2. Authentication Check (Primary: PHP session; Additive fallback: Bearer JWT)
     $userId = $_SESSION['user_id'] ?? null;
+    if ($method === 'GET' && session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    if (!$userId) {
+        $userId = resolveBearerFallbackUserId();
+    }
     if (!$userId) {
         respond([
             'status' => 'error',

@@ -72,6 +72,7 @@ window.CivAuditExport = {
     win.document.open();
     win.document.write(html);
     win.document.close();
+    this._emitExportAudit('PDF Report Exported', 'audit_logs', `Exported ${rows.length} record(s) as PDF (${title}).`, { format: 'PDF', title, record_count: rows.length });
   },
 
   /**
@@ -115,6 +116,7 @@ window.CivAuditExport = {
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this._emitExportAudit('Excel Report Exported', 'audit_logs', `Exported ${rows.length} record(s) as Excel (${title}).`, { format: 'Excel', title, record_count: rows.length });
   },
 
   /**
@@ -134,6 +136,25 @@ window.CivAuditExport = {
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this._emitExportAudit('CSV Report Exported', 'audit_logs', `Exported ${rows.length} record(s) as CSV (${filename}).`, { format: 'CSV', filename, record_count: rows.length });
+  },
+
+  _emitExportAudit(action, targetTable, description, contextMeta) {
+    try {
+      fetch('../../api/employee/audit-logs.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        keepalive: true,
+        body: JSON.stringify({
+          action,
+          target_table: targetTable,
+          description,
+          status: 'Success',
+          context_json: Object.assign({ event_type: 'activity', no_change: true }, contextMeta || {})
+        })
+      }).catch(() => {});
+    } catch (_) {}
   },
 
   _esc(str) {

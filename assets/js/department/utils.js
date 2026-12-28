@@ -86,5 +86,21 @@ function exportDeptsCsv() {
   link.click();
   document.body.removeChild(link);
 
+  try {
+    fetch('../../api/employee/audit-logs.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      keepalive: true,
+      body: JSON.stringify({
+        action: 'CSV Report Exported',
+        target_table: 'departments',
+        description: `Exported ${filtered.length} department directory record(s) to CSV.`,
+        status: 'Success',
+        context_json: { event_type: 'activity', no_change: true, format: 'CSV', record_count: filtered.length }
+      })
+    }).catch(() => {});
+  } catch (_) {}
+
   showToast(`Successfully exported ${filtered.length} department records.`);
 }
