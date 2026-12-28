@@ -7,18 +7,20 @@ window.civAudit.loginHistory.api = {
   async fetchLoginHistory() {
     const tbody = document.getElementById('loginTableBody');
     if (tbody) {
-      tbody.innerHTML = `
-        <tr id="loadingRow">
-          <td colspan="6" class="py-12 text-center text-slate-400 font-semibold">
-            <i class="fa-solid fa-spinner fa-spin text-2xl mb-3 block text-[#0f172a]"></i>
-            Fetching real-time login history audit logs from database...
-          </td>
+      tbody.innerHTML = Array.from({ length: 4 }).map(() => `
+        <tr class="animate-pulse">
+          <td class="py-3.5 px-4"><div class="h-3.5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-4"><div class="h-3.5 w-32 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-4"><div class="h-3 w-28 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-4 text-center"><div class="h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded-none mx-auto"></div></td>
+          <td class="py-3.5 px-4"><div class="h-5 w-24 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-4 pr-5"><div class="h-3 w-28 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
         </tr>
-      `;
+      `).join('');
     }
 
     try {
-      const basePath = (typeof window.civentralBasePath !== 'undefined') ? window.civentralBasePath : '../../';
+      const basePath = typeof window.civentralBasePath !== 'undefined' ? window.civentralBasePath : '../../';
       const res = await fetch(basePath + 'api/employee/login-history.php');
       const json = await res.json();
       if (json.status === 'success') {
@@ -36,7 +38,10 @@ window.civAudit.loginHistory.api = {
           window.civAudit.loginHistory.ui.populateDepartments(json.departments);
         }
         if (json.data) {
-          this.allLoginLogs = json.data || [];
+          const raw = json.data || [];
+          this.allLoginLogs = typeof window.sortAuditLogsNewestFirst === 'function'
+            ? window.sortAuditLogsNewestFirst(raw, 'login_time', 'login_id')
+            : raw;
           if (window.civAudit.loginHistory.filters) {
             window.civAudit.loginHistory.filters.applyFilters();
           }

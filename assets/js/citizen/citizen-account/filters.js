@@ -1,10 +1,20 @@
-// CITIZEN ACCOUNT FILTERS
+// CITIZEN ACCOUNT FILTERS & KPI CARD SELECTION
+let currentControlCardFilter = 'All';
 
-// DYNAMIC ADVANCED FILTER CONTROLLER
-function filterControlTable() {
-  if (typeof window.resetControlPage === 'function') {
-    window.resetControlPage();
-  }
+function setControlKpiCardActive(statusVal) {
+  const map = {
+    Active: 'cardCtrlActive',
+    Inactive: 'cardCtrlInactive',
+    Locked: 'cardCtrlLocked',
+    Suspended: 'cardCtrlSuspended'
+  };
+  Object.keys(map).forEach((k) => {
+    const el = document.getElementById(map[k]);
+    if (el) el.classList.toggle('is-active', k === statusVal);
+  });
+}
+
+function getFilteredControlCitizens() {
   const searchInput = document.getElementById('ctrlSearchInput');
   const statusFilter = document.getElementById('ctrlStatusFilter');
   const flaggedFilter = document.getElementById('flaggedFilter');
@@ -13,28 +23,50 @@ function filterControlTable() {
   const statusVal = statusFilter ? statusFilter.value : 'All';
   const showFlagged = flaggedFilter ? flaggedFilter.checked : false;
 
-  const filtered = ctrlCitizens.filter(cit => {
-    const matchesSearch = cit.id.toLowerCase().includes(query) ||
-                          cit.name.toLowerCase().includes(query) ||
-                          cit.email.toLowerCase().includes(query);
+  const baseList = typeof window.sortCitizensNewestFirst === 'function'
+    ? window.sortCitizensNewestFirst(ctrlCitizens)
+    : ctrlCitizens;
 
-    let matchesStatus = true;
-    if (statusVal !== 'All') {
-      matchesStatus = cit.status === statusVal;
-    }
+  return baseList.filter((cit) => {
+    const matchesSearch = !query
+      || (cit.id || '').toLowerCase().includes(query)
+      || (cit.name || '').toLowerCase().includes(query)
+      || (cit.email || '').toLowerCase().includes(query);
 
-    let matchesFlagged = true;
-    if (showFlagged) {
-      matchesFlagged = cit.flagged === true;
-    }
+    const matchesStatus = statusVal === 'All' || cit.status === statusVal;
+    const matchesFlagged = !showFlagged || cit.flagged === true;
 
     return matchesSearch && matchesStatus && matchesFlagged;
   });
+}
 
+function filterControlTable(resetPage = true) {
+  if (resetPage && typeof window.resetControlPage === 'function') {
+    window.resetControlPage();
+  }
+  const statusFilter = document.getElementById('ctrlStatusFilter');
+  currentControlCardFilter = statusFilter ? statusFilter.value : 'All';
+  setControlKpiCardActive(currentControlCardFilter);
+
+  const filtered = getFilteredControlCitizens();
   if (typeof renderControlTable === 'function') renderControlTable(filtered);
 }
 
-// CLEAR FILTER PARAMS
+function filterControlCard(statusVal) {
+  const statusFilter = document.getElementById('ctrlStatusFilter');
+  const nextVal = currentControlCardFilter === statusVal ? 'All' : statusVal;
+  currentControlCardFilter = nextVal;
+  setControlKpiCardActive(nextVal);
+
+  if (statusFilter) {
+    statusFilter.value = nextVal;
+    if (typeof window.syncCitizenSelectUI === 'function') {
+      window.syncCitizenSelectUI('ctrlStatusFilter');
+    }
+  }
+  filterControlTable(true);
+}
+
 function resetControlFilters() {
   const searchInput = document.getElementById('ctrlSearchInput');
   const statusFilter = document.getElementById('ctrlStatusFilter');
@@ -44,6 +76,15 @@ function resetControlFilters() {
   if (statusFilter) statusFilter.value = 'All';
   if (flaggedFilter) flaggedFilter.checked = false;
 
-  filterControlTable();
-  if (typeof showToast === 'function') showToast("Filter parameters cleared.");
+  if (typeof window.syncCitizenSelectUI === 'function') {
+    window.syncCitizenSelectUI('ctrlStatusFilter');
+  }
+
+  filterControlTable(true);
+  if (typeof showToast === 'function') showToast('Filter parameters cleared.');
 }
+
+window.getFilteredControlCitizens = getFilteredControlCitizens;
+window.filterControlTable = filterControlTable;
+window.filterControlCard = filterControlCard;
+window.resetControlFilters = resetControlFilters;

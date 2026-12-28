@@ -8,14 +8,19 @@ window.civAudit.dataChanges.api = {
   async fetchMutationLogs() {
     const tbody = document.getElementById('mutationTableBody');
     if (tbody) {
-      tbody.innerHTML = `
-        <tr id="loadingRow">
-          <td colspan="9" class="py-12 text-center text-slate-400 font-semibold">
-            <i class="fa-solid fa-spinner fa-spin text-2xl mb-3 block text-[#0f172a]"></i>
-            Loading real-time data mutation audit logs from database...
-          </td>
+      tbody.innerHTML = Array.from({ length: 4 }).map(() => `
+        <tr class="animate-pulse">
+          <td class="py-3.5 px-3.5"><div class="h-3.5 w-14 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-3.5 w-28 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+          <td class="py-3.5 px-3.5"><div class="h-3 w-36 bg-slate-100 dark:bg-slate-800/70 rounded-none"></div></td>
+          <td class="py-3.5 px-4 pr-5 text-right"><div class="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none ml-auto"></div></td>
         </tr>
-      `;
+      `).join('');
     }
 
     try {
@@ -23,7 +28,10 @@ window.civAudit.dataChanges.api = {
       const result = await response.json();
 
       if (result.status === 'success' && Array.isArray(result.data)) {
-        this.auditLogsData = result.data;
+        const raw = result.data || [];
+        this.auditLogsData = typeof window.sortAuditLogsNewestFirst === 'function'
+          ? window.sortAuditLogsNewestFirst(raw, 'created_at', 'audit_id')
+          : raw;
         this.availableModules = result.modules || [];
 
         if (window.civAudit.dataChanges.ui) {

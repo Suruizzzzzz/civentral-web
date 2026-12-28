@@ -8,14 +8,14 @@ window.pendingActionUser = null;
 async function fetchAccountStatusUsers() {
   const tbody = document.getElementById('statusTableBody');
   if (tbody) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="4" class="px-6 py-12 text-center text-slate-400 font-semibold">
-          <i class="fa-solid fa-spinner fa-spin text-2xl mb-3 block text-brand-dark"></i>
-          Loading user security profiles from database...
-        </td>
+    tbody.innerHTML = Array.from({ length: 4 }).map(() => `
+      <tr class="animate-pulse">
+        <td class="py-3.5 px-4 flex items-center gap-3"><div class="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0"></div><div class="space-y-1.5"><div class="h-3.5 w-36 bg-slate-200 dark:bg-slate-800 rounded-none"></div><div class="h-2.5 w-28 bg-slate-100 dark:bg-slate-800/70 rounded-none"></div></div></td>
+        <td class="py-3.5 px-4"><div class="h-5 w-20 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+        <td class="py-3.5 px-4 space-y-1"><div class="h-3 w-28 bg-slate-200 dark:bg-slate-800 rounded-none"></div><div class="h-2.5 w-16 bg-slate-100 dark:bg-slate-800/70 rounded-none"></div></td>
+        <td class="py-3.5 px-4 text-right"><div class="flex justify-end gap-1.5"><div class="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none"></div><div class="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none"></div></div></td>
       </tr>
-    `;
+    `).join('');
   }
 
   try {
@@ -29,9 +29,12 @@ async function fetchAccountStatusUsers() {
         const name = `${firstName} ${lastName}`.trim() || u.email || 'System User';
         const initials = ((firstName[0] || '') + (lastName[0] || '')).toUpperCase() || 'SU';
         
-        const dept = u.positions?.departments?.department_name || 'General Services';
-        const position = u.positions?.position_name || 'Staff Member';
-        const role = u.roles?.role_name || 'Staff';
+        const normalizeLabel = typeof window.normalizeAccountLabel === 'function'
+          ? window.normalizeAccountLabel
+          : (v) => String(v ?? '').trim();
+        const dept = normalizeLabel(u.positions?.departments?.department_name || 'General Services') || 'General Services';
+        const position = normalizeLabel(u.positions?.position_name || 'Staff Member') || 'Staff Member';
+        const role = normalizeLabel(u.roles?.role_name || 'Staff') || 'Staff';
         
         let lastLogin = 'Never';
         if (Array.isArray(u.login_history) && u.login_history.length > 0) {
@@ -67,12 +70,13 @@ async function fetchAccountStatusUsers() {
       if (tbody) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="4" class="px-6 py-12 text-center text-rose-500 font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-3xl mb-3 block"></i>
+            <td colspan="4" class="px-6 py-12 text-center text-rose-600 dark:text-rose-400 font-semibold">
+              <i data-lucide="triangle-alert" stroke-width="1.75" class="w-7 h-7 mb-2.5 mx-auto block" aria-hidden="true"></i>
               Failed to load user accounts from database.
             </td>
           </tr>
         `;
+        if (window.initLucideIcons) window.initLucideIcons(tbody);
       }
     }
   } catch (error) {
@@ -80,12 +84,13 @@ async function fetchAccountStatusUsers() {
     if (tbody) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="4" class="px-6 py-12 text-center text-rose-500 font-semibold">
-            <i class="fa-solid fa-wifi text-3xl mb-3 block"></i>
+          <td colspan="4" class="px-6 py-12 text-center text-rose-600 dark:text-rose-400 font-semibold">
+            <i data-lucide="wifi-off" stroke-width="1.75" class="w-7 h-7 mb-2.5 mx-auto block" aria-hidden="true"></i>
             Connection error fetching user status records.
           </td>
         </tr>
       `;
+      if (window.initLucideIcons) window.initLucideIcons(tbody);
     }
   }
 }

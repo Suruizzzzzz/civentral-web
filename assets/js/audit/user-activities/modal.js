@@ -1,8 +1,22 @@
 window.civAudit = window.civAudit || {};
 window.civAudit.userActivities = window.civAudit.userActivities || {};
 
+function uaOpenModal(modalId = 'logDetailsModal', cardId = 'modalCard') {
+  if (typeof window.auOpenModal === 'function') window.auOpenModal(modalId, cardId);
+}
+
+function uaCloseModal(modalId = 'logDetailsModal', cardId = 'modalCard') {
+  if (typeof window.auCloseModal === 'function') window.auCloseModal(modalId, cardId);
+}
+
+window.uaOpenModal = uaOpenModal;
+window.uaCloseModal = uaCloseModal;
+
 window.civAudit.userActivities.modal = {
   openLogDetailsModal(row) {
+    if (!row) return;
+    const esc = typeof window.escapeAuditHtml === 'function' ? window.escapeAuditHtml : (s) => s;
+
     const id = row.getAttribute('data-id');
     const dateTime = row.getAttribute('data-date-time');
     const actor = row.getAttribute('data-actor');
@@ -35,7 +49,6 @@ window.civAudit.userActivities.modal = {
     if (elIp) elIp.innerText = ip;
     if (elDev) elDev.innerText = device;
 
-    // Pretty print JSON payload
     const payloadText = document.getElementById('modalPayloadText');
     if (payloadText) {
       try {
@@ -46,29 +59,36 @@ window.civAudit.userActivities.modal = {
       }
     }
 
-    // Setup Actor Badge Color
     const actorRoleDiv = document.getElementById('modalActorRole');
     if (actorRoleDiv) {
-      let actorBadgeClasses = "inline-flex items-center px-1.5 py-0.5 rounded-none text-[9px] font-black uppercase ";
-      if (roleColor === 'purple') actorBadgeClasses += "bg-purple-50 text-purple-700 ring-1 ring-purple-600/20";
-      else if (roleColor === 'blue') actorBadgeClasses += "bg-blue-50 text-blue-700 ring-1 ring-blue-600/20";
-      else actorBadgeClasses += "bg-slate-100 text-slate-600 ring-1 ring-slate-600/10";
-      actorRoleDiv.innerHTML = `<span class="${actorBadgeClasses}">${window.escapeHtml ? window.escapeHtml(role) : role}</span>`;
+      let actorBadgeClasses = 'inline-flex items-center px-1.5 py-0.5 rounded-none text-[10px] font-bold uppercase border ';
+      if (roleColor === 'purple') {
+        actorBadgeClasses += 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60';
+      } else if (roleColor === 'blue') {
+        actorBadgeClasses += 'bg-blue-50 text-[#1E3A8A] border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60';
+      } else {
+        actorBadgeClasses += 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      }
+      actorRoleDiv.innerHTML = `<span class="${actorBadgeClasses}">${esc(role)}</span>`;
     }
 
-    // Setup Action Badge
     const actionBadge = document.getElementById('modalActionBadge');
     if (actionBadge) {
       actionBadge.innerText = action;
-      actionBadge.className = "inline-flex items-center px-1.5 py-0.5 rounded-none text-[9px] font-black uppercase ";
-      if (action === 'Approve') actionBadge.className += "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20";
-      else if (action === 'Create') actionBadge.className += "bg-blue-50 text-blue-700 ring-1 ring-blue-600/20";
-      else if (action === 'Update' || action === 'Edit') actionBadge.className += "bg-amber-50 text-amber-800 ring-1 ring-amber-600/20";
-      else if (action === 'Reject' || action === 'Delete') actionBadge.className += "bg-rose-50 text-rose-700 ring-1 ring-rose-600/20";
-      else actionBadge.className += "bg-slate-50 text-slate-700 ring-1 ring-slate-600/20";
+      actionBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-none text-[10px] font-bold uppercase border ';
+      if (action === 'Approve') {
+        actionBadge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60';
+      } else if (action === 'Create') {
+        actionBadge.className += 'bg-blue-50 text-[#1E3A8A] border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60';
+      } else if (action === 'Update' || action === 'Edit') {
+        actionBadge.className += 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60';
+      } else if (action === 'Reject' || action === 'Delete') {
+        actionBadge.className += 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60';
+      } else {
+        actionBadge.className += 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      }
     }
 
-    // Setup Status Banner
     const statusBanner = document.getElementById('modalStatusBanner');
     const statusIconCont = document.getElementById('modalStatusIconContainer');
     const statusTitle = document.getElementById('modalStatusTitle');
@@ -76,42 +96,26 @@ window.civAudit.userActivities.modal = {
 
     if (statusBanner && statusIconCont && statusTitle && statusMsg) {
       if (status === 'Success') {
-        statusBanner.className = "p-4 rounded-none flex items-center gap-3 bg-emerald-50 border border-emerald-100 text-emerald-800";
-        statusIconCont.className = "h-8 w-8 rounded-none flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700";
-        statusIconCont.innerHTML = `<i class="fa-solid fa-circle-check text-base"></i>`;
-        statusTitle.innerText = "Transaction Success";
-        statusMsg.innerText = "The operations were processed, audited, and committed successfully within Civentral LGU security layers.";
-        statusMsg.className = "text-[10px] leading-relaxed font-semibold text-emerald-600 mt-0.5";
+        statusBanner.className = 'p-4 rounded-none flex items-center gap-3 bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200';
+        statusIconCont.className = 'h-8 w-8 rounded-none flex items-center justify-center shrink-0 bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300';
+        statusIconCont.innerHTML = '<i data-lucide="check-circle-2" stroke-width="1.75" class="w-4 h-4"></i>';
+        statusTitle.innerText = 'Transaction Success';
+        statusMsg.innerText = 'The operations were processed, audited, and committed successfully within Civentral LGU security layers.';
+        statusMsg.className = 'text-[11px] leading-relaxed font-medium text-emerald-700 dark:text-emerald-300 mt-0.5';
       } else {
-        statusBanner.className = "p-4 rounded-none flex items-center gap-3 bg-rose-50 border border-rose-100 text-rose-800";
-        statusIconCont.className = "h-8 w-8 rounded-none flex items-center justify-center shrink-0 bg-rose-100 text-rose-700";
-        statusIconCont.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-base"></i>`;
-        statusTitle.innerText = "Transaction Blocked / Failed";
-        statusMsg.innerText = "The request failed validation checks, permission triggers, or policy locks and was blocked.";
-        statusMsg.className = "text-[10px] leading-relaxed font-semibold text-rose-600 mt-0.5";
+        statusBanner.className = 'p-4 rounded-none flex items-center gap-3 bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200';
+        statusIconCont.className = 'h-8 w-8 rounded-none flex items-center justify-center shrink-0 bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300';
+        statusIconCont.innerHTML = '<i data-lucide="alert-triangle" stroke-width="1.75" class="w-4 h-4"></i>';
+        statusTitle.innerText = 'Transaction Blocked / Failed';
+        statusMsg.innerText = 'The request failed validation checks, permission triggers, or policy locks and was blocked.';
+        statusMsg.className = 'text-[11px] leading-relaxed font-medium text-rose-700 dark:text-rose-300 mt-0.5';
       }
     }
 
-    const modal = document.getElementById('logDetailsModal');
-    const card = document.getElementById('modalCard');
-    if (modal && card) {
-      modal.classList.remove('hidden');
-      setTimeout(() => {
-        card.classList.remove('scale-95', 'opacity-0');
-        card.classList.add('scale-100', 'opacity-100');
-      }, 10);
-    }
+    uaOpenModal('logDetailsModal', 'modalCard');
   },
 
   closeLogDetailsModal() {
-    const modal = document.getElementById('logDetailsModal');
-    const card = document.getElementById('modalCard');
-    if (modal && card) {
-      card.classList.remove('scale-100', 'opacity-100');
-      card.classList.add('scale-95', 'opacity-0');
-      setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 150);
-    }
+    uaCloseModal('logDetailsModal', 'modalCard');
   }
 };

@@ -66,7 +66,9 @@ window.CivAuditExport = {
 
     const win = window.open('', '_blank', 'width=1100,height=750,scrollbars=yes');
     if (!win) {
-      alert('Please allow popups for this site to use PDF export.');
+      if (typeof window.showToast === 'function') {
+        window.showToast('Please allow popups for this site to use PDF export.', 'warning', 'Popup Blocked');
+      }
       return;
     }
     win.document.open();

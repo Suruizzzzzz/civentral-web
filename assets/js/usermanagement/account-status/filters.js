@@ -33,14 +33,41 @@ function filterAndSearch() {
   if (typeof renderTable === 'function') renderTable(filtered);
 }
 
-// TAB SWITCH EVENT HANDLER
+// TAB / KPI CARD SWITCH EVENT HANDLER
 function switchTab(btn, tabType) {
-  document.querySelectorAll('.status-tab').forEach(tab => {
-    tab.className = "status-tab border-b-2 border-transparent hover:text-slate-800 pb-3 px-1 flex items-center gap-2 cursor-pointer transition";
+  const ringClasses = [
+    'ring-2',
+    'ring-[#1E3A8A]',
+    'dark:ring-[#93C5FD]',
+    'ring-emerald-500',
+    'ring-rose-500',
+    'ring-amber-500',
+    'ring-slate-500',
+    'border-slate-500'
+  ];
+
+  document.querySelectorAll('.status-tab-card, .status-tab-pill').forEach(el => {
+    el.classList.remove(...ringClasses);
   });
 
-  btn.className = "status-tab border-b-2 border-brand-dark text-brand-dark pb-3 px-1 flex items-center gap-2 cursor-pointer transition";
+  const targetEl = btn || document.querySelector(`[data-status-tab="${tabType}"]`);
+  if (targetEl) {
+    if (tabType === 'all') {
+      targetEl.classList.add('ring-2', 'ring-[#1E3A8A]', 'dark:ring-[#93C5FD]');
+    } else if (tabType === 'Active') {
+      targetEl.classList.add('ring-2', 'ring-emerald-500');
+    } else if (tabType === 'Locked') {
+      targetEl.classList.add('ring-2', 'ring-rose-500');
+    } else if (tabType === 'Archived') {
+      targetEl.classList.add('ring-2', 'ring-amber-500');
+    } else if (tabType === 'Deactivated') {
+      targetEl.classList.add('ring-2', 'ring-slate-500', 'border-slate-500');
+    }
+  }
+
   window.activeStatusTab = tabType;
-  
   filterAndSearch();
 }
+
+window.filterAndSearch = filterAndSearch;
+window.switchTab = switchTab;

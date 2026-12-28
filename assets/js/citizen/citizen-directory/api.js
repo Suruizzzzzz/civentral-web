@@ -1,8 +1,6 @@
 // CITIZEN DIRECTORY API
 
 var mockCitizens = [];
-
-// STATE MANAGEMENT
 window.pendingCitizenId = null;
 
 async function fetchCitizens() {
@@ -30,63 +28,56 @@ async function fetchCitizens() {
 
     const result = await response.json();
     if (result.status === 'success') {
-      mockCitizens = result.data;
-      if (typeof renderCitizens === 'function') {
+      const raw = result.data || [];
+      mockCitizens = typeof window.sortCitizensNewestFirst === 'function'
+        ? window.sortCitizensNewestFirst(raw)
+        : raw;
+
+      if (typeof filterCitizenTable === 'function') {
+        filterCitizenTable(false);
+      } else if (typeof renderCitizens === 'function') {
         renderCitizens(mockCitizens);
       }
     } else {
+      if (typeof filterCitizenTable === 'function') filterCitizenTable(false);
       if (typeof showToast === 'function') showToast(result.message || 'Failed to fetch citizens.', true);
     }
   } catch (error) {
     console.error('Error fetching citizens:', error);
+    if (typeof filterCitizenTable === 'function') filterCitizenTable(false);
     if (typeof showToast === 'function') showToast('An error occurred while fetching citizens.', true);
   }
 }
 
 function exportCitizensCsv() {
-  const citizenSearchInput = document.getElementById('citizenSearch');
-  const statusFilterSelect = document.getElementById('statusFilter');
-  const barangayFilterSelect = document.getElementById('barangayFilter');
-  const dateFilterInput = document.getElementById('dateFilter');
+  if (typeof window.hideCitizenPopovers === 'function') window.hideCitizenPopovers();
 
-  const query = citizenSearchInput ? citizenSearchInput.value.toLowerCase().trim() : '';
-  const filterStatus = statusFilterSelect ? statusFilterSelect.value : 'All';
-  const filterBarangay = barangayFilterSelect ? barangayFilterSelect.value : 'All';
-  const filterDate = dateFilterInput ? dateFilterInput.value : '';
+  const filtered = typeof window.getFilteredCitizens === 'function'
+    ? window.getFilteredCitizens()
+    : (Array.isArray(mockCitizens) ? mockCitizens : []);
 
-  let csvContent = "data:text/csv;charset=utf-8,";
-  csvContent += "Citizen ID,Full Name,Email Address,Barangay,Account Status,Reg Date,Last Login\r\n";
+  let csvContent = 'data:text/csv;charset=utf-8,';
+  csvContent += 'Citizen ID,Full Name,Email Address,Barangay,Account Status,Reg Date,Last Login\r\n';
 
-  const filtered = mockCitizens.filter(cit => {
-    const matchesSearch = cit.id.toLowerCase().includes(query) ||
-                          cit.name.toLowerCase().includes(query) ||
-                          cit.email.toLowerCase().includes(query);
-    let matchesStatus = true;
-    if (filterStatus !== 'All') {
-      matchesStatus = cit.status === filterStatus;
-    }
-    let matchesBarangay = true;
-    if (filterBarangay !== 'All') {
-      matchesBarangay = cit.barangay === filterBarangay;
-    }
-    let matchesDate = true;
-    if (filterDate !== '') {
-      matchesDate = cit.regDate === filterDate;
-    }
-    return matchesSearch && matchesStatus && matchesBarangay && matchesDate;
-  });
-
-  filtered.forEach(cit => {
-    const row = `"${cit.id}","${cit.name}","${cit.email}","${cit.barangay}","${cit.status}","${cit.regDate}","${cit.lastLogin}"`;
-    csvContent += row + "\r\n";
+  filtered.forEach((cit) => {
+    const norm = typeof window.normalizeCitizenLabel === 'function' ? window.normalizeCitizenLabel : (s) => s;
+    const row = [
+      cit.id || '',
+      norm(cit.name || ''),
+      cit.email || '',
+      norm(cit.barangay || ''),
+      cit.status || '',
+      cit.regDate || '',
+      cit.lastLogin || ''
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    csvContent += row + '\r\n';
   });
 
   const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute("download", `CIVENTRAL_Citizen_Directory_Export_${new Date().toISOString().split('T')[0]}.csv`);
+  const link = document.createElement('a');
+  link.setAttribute('href', encodedUri);
+  link.setAttribute('download', `CIVENTRAL_Citizen_Directory_Export_${new Date().toISOString().split('T')[0]}.csv`);
   document.body.appendChild(link);
-  
   link.click();
   document.body.removeChild(link);
 
@@ -108,3 +99,4 @@ function exportCitizensCsv() {
 
   if (typeof showToast === 'function') showToast(`Successfully compiled and exported ${filtered.length} citizen profiles.`);
 }
+window.exportCitizensCsv = exportCitizensCsv;

@@ -219,7 +219,15 @@ $canDelete = $isSuperAdmin || in_array('DELETE', $grantedActions) || in_array('R
           </tr>
         </thead>
         <tbody id="scholarshipTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-medium">
-          <!-- Dynamically Populated by Vanilla JS -->
+          <?php for ($sk = 0; $sk < 4; $sk++): ?>
+          <tr class="animate-pulse">
+            <td class="py-3.5 px-4"><div class="h-3.5 w-24 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-4 space-y-1.5"><div class="h-3.5 w-48 bg-slate-200 dark:bg-slate-800 rounded-none"></div><div class="h-2.5 w-64 bg-slate-100 dark:bg-slate-800/70 rounded-none"></div></td>
+            <td class="py-3.5 px-4"><div class="h-5 w-28 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-4 text-center"><div class="h-5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none mx-auto"></div></td>
+            <td class="py-3.5 px-4 text-right"><div class="flex justify-end gap-1.5"><div class="h-7 w-7 bg-slate-200 dark:bg-slate-800 rounded-none"></div><div class="h-7 w-7 bg-slate-200 dark:bg-slate-800 rounded-none"></div></div></td>
+          </tr>
+          <?php endfor; ?>
         </tbody>
       </table>
     </div>
@@ -885,59 +893,16 @@ function handleSaveProgram(event) {
   filterPrograms();
 }
 
-// TOAST NOTIFICATIONS & SEMANTIC TITLE ENGINE
-function deriveModalTitle(msgStr, isErr, isWarn) {
-  if (isErr) {
-    if (/conflict|already exist|duplicate/i.test(msgStr)) return 'Conflict Detected';
-    if (/invalid|required|missing|provide/i.test(msgStr)) return 'Validation Error';
-    if (/unauthorized|forbidden|denied|permission/i.test(msgStr)) return 'Access Denied';
-    if (/not found/i.test(msgStr)) return 'Record Not Found';
-    return 'Action Failed';
-  }
-
-  if (isWarn) return 'Attention Required';
-
-  // Contextual Success Titles based on action verb
-  if (/created|registered|added/i.test(msgStr)) return 'Successfully Created';
-  if (/updated|modified|saved|changes/i.test(msgStr)) return 'Successfully Updated';
-  if (/deleted|removed|purged|archived/i.test(msgStr)) return 'Successfully Removed';
-  if (/status|activated|deactivated|enabled|disabled|locked|unlocked/i.test(msgStr)) return 'Status Updated';
-  if (/password|credential|reset/i.test(msgStr)) return 'Security Updated';
-  if (/imported|exported|downloaded/i.test(msgStr)) return 'Data Transfer Complete';
-
-  return 'Action Completed';
+// TOAST NOTIFICATIONS (delegates to unified ToastUtils without clobbering)
+if (typeof window.showToast !== 'function') {
+  window.showToast = function (msg) {
+    if (window.ToastUtils && typeof window.ToastUtils.showToast === 'function') {
+      return window.ToastUtils.showToast.apply(window.ToastUtils, arguments);
+    }
+    console.warn('[CiventralToast]', msg);
+    return null;
+  };
 }
-
-function showToast(message, isError = false) {
-  const msgStr = String(message || '');
-  const isErr = isError === true || isError === 'error' || isError === 'danger' || 
-                /error|failed|invalid|required|denied|conflict|exist|already/i.test(msgStr);
-  const isWarn = isError === 'warning';
-  const modalTitle = deriveModalTitle(msgStr, isErr, isWarn);
-
-  if (window.Swal) {
-    Swal.fire({
-      icon: isErr ? 'error' : (isWarn ? 'warning' : 'success'),
-      title: modalTitle,
-      text: msgStr,
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#0D9488', // Vibrant Teal
-      customClass: {
-        confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none'
-      }
-    });
-  } else if (typeof window.swal === 'function') {
-    window.swal({
-      title: modalTitle,
-      text: msgStr,
-      icon: isErr ? 'error' : 'success',
-      button: 'OK'
-    });
-  } else {
-    alert(modalTitle + ': ' + msgStr);
-  }
-}
-window.showToast = showToast;
 
 // BACKDROP & ESCAPE KEY MODAL DISMISS
 document.querySelectorAll('#scholarshipModal, #viewModal, #archiveConfirmModal').forEach(modal => {

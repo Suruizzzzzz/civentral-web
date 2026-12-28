@@ -5,17 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Civentral — Employee Access</title>
   <link rel="icon" type="image/png" href="assets/images/logo.png">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @custom-variant dark (&:where(.dark, .dark *));
-    @theme {
-      --color-brand-light: #EEF5FF;
-      --color-brand-border: #B4D4FF;
-      --color-brand-medium: #86B6F6;
-      --color-brand-dark: #176B87;
-    }
-  </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css?v=<?= filemtime(__DIR__ . '/assets/css/tailwind.css') ?>">
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=<?= filemtime(__DIR__ . '/assets/vendor/fontawesome/css/all.min.css') ?>">
   <style>
     html, body {
       overflow-x: hidden;
@@ -549,6 +540,6 @@
     </div>
   </div>
 
-  <script src="assets/js/login.js"></script>
+  <script src="assets/js/login.js?v=<?= filemtime(__DIR__ . '/assets/js/login.js') ?>"></script>
 </body>
 </html>

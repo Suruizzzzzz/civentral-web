@@ -2,6 +2,7 @@
 
 async function handleSaveResource(event) {
   event.preventDefault();
+  if (typeof window.closeAllResourcesDropdowns === 'function') window.closeAllResourcesDropdowns();
 
   const idVal = document.getElementById('formResourceId').value;
   const moduleId = document.getElementById('resourceParentModule').value;
@@ -11,10 +12,10 @@ async function handleSaveResource(event) {
   const desc = document.getElementById('resourceDesc').value.trim();
 
   const actionCheckboxes = document.querySelectorAll('.resource-action-checkbox:checked');
-  const selectedActionIds = Array.from(actionCheckboxes).map(cb => parseInt(cb.value)).filter(val => !isNaN(val));
+  const selectedActionIds = Array.from(actionCheckboxes).map(cb => parseInt(cb.value, 10)).filter(val => !Number.isNaN(val));
 
   const payload = {
-    module_id: parseInt(moduleId),
+    module_id: parseInt(moduleId, 10),
     resource_name: name,
     resource_route: route,
     description: desc,
@@ -23,7 +24,7 @@ async function handleSaveResource(event) {
   };
 
   if (idVal !== '') {
-    payload.resource_id = parseInt(idVal);
+    payload.resource_id = parseInt(idVal, 10);
   }
 
   const method = idVal === '' ? 'POST' : 'PUT';
@@ -45,35 +46,29 @@ async function handleSaveResource(event) {
         const parentModuleFilter = document.getElementById('parentModuleFilter');
         const statusFilterSelect = document.getElementById('statusFilterSelect');
         if (searchInput) searchInput.value = '';
-        if (parentModuleFilter) parentModuleFilter.value = 'ALL';
-        if (statusFilterSelect) statusFilterSelect.value = 'ALL';
+        if (parentModuleFilter) {
+          parentModuleFilter.value = 'ALL';
+          if (typeof window.syncResourcesSelect === 'function') window.syncResourcesSelect(parentModuleFilter);
+        }
+        if (statusFilterSelect) {
+          statusFilterSelect.value = 'ALL';
+          if (typeof window.syncResourcesSelect === 'function') window.syncResourcesSelect(statusFilterSelect);
+        }
+        if (typeof window.setActiveResourceMetricCard === 'function') window.setActiveResourceMetricCard('cardTotalResources');
         if (typeof switchResourceTab === 'function') switchResourceTab('active');
       }
 
       if (typeof fetchResources === 'function') await fetchResources();
+      if (window.civNotif && typeof window.civNotif.fetchCount === 'function') {
+        window.civNotif.fetchCount();
+      }
     } else {
-      if (typeof showToast === 'function') showToast(result.message || 'Failed to save resource.');
+      if (typeof showToast === 'function') showToast(result.message || 'Failed to save resource.', true);
     }
   } catch (err) {
     console.error('Error saving resource:', err);
-    if (typeof showToast === 'function') showToast('Failed to save resource TO DATABASE.');
+    if (typeof showToast === 'function') showToast('Failed to save resource TO DATABASE.', true);
   }
 }
 
 window.handleSaveResource = handleSaveResource;
-
-// DISMISS MODALS ON BACKDROP CLICK & ESCAPE KEY
-document.addEventListener('click', (e) => {
-  if (e.target.id === 'resourceModal' && typeof closeResourceModal === 'function') closeResourceModal();
-  if (e.target.id === 'archiveModal' && typeof closeArchiveModal === 'function') closeArchiveModal();
-  if (e.target.id === 'deleteConfirmModal' && typeof closeDeleteConfirmModal === 'function') closeDeleteConfirmModal();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (typeof closeResourceModal === 'function') closeResourceModal();
-    if (typeof closeArchiveModal === 'function') closeArchiveModal();
-    if (typeof closeDeleteConfirmModal === 'function') closeDeleteConfirmModal();
-  }
-});
-

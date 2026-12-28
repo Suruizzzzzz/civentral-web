@@ -1,81 +1,101 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
 ?>
+<?php
+$hdrBase = $basePath ?? '../';
+$hdrVer = function (string $relPath): string {
+  $full = __DIR__ . '/../' . ltrim($relPath, '/');
+  return file_exists($full) ? (string) filemtime($full) : '1';
+};
+$civAssetVersions = [];
+foreach (['header', 'department', 'profile'] as $subDir) {
+  $dirPath = __DIR__ . '/../assets/js/' . $subDir;
+  if (is_dir($dirPath)) {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dirPath, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $file) {
+      if ($file->isFile() && strtolower($file->getExtension()) === 'js') {
+        $rel = str_replace('\\', '/', substr($file->getPathname(), strlen(realpath(__DIR__ . '/..')) + 1));
+        $civAssetVersions[$rel] = (string) $file->getMTime();
+      }
+    }
+  }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Civentral</title>
-  <link rel="icon" type="image/png" href="<?php echo $basePath ?? '../'; ?>assets/images/logo.png">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @custom-variant dark (&:where(.dark, .dark *));
-    @theme {
-      --color-brand-light: #EEF5FF;
-      --color-brand-border: #B4D4FF;
-      --color-brand-medium: #86B6F6;
-      --color-brand-dark: #176B87;
-    }
-  </style>
-  <link rel="stylesheet" href="<?php echo $basePath ?? '../'; ?>assets/css/header.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- SweetAlert2 -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="icon" type="image/png" href="<?php echo $hdrBase; ?>assets/images/logo.png">
+  <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/css/tailwind.css?v=<?php echo $hdrVer('assets/css/tailwind.css'); ?>">
+  <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/css/header.css?v=<?php echo $hdrVer('assets/css/header.css'); ?>">
+  <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/css/common/civ-toast.css?v=<?php echo $hdrVer('assets/css/common/civ-toast.css'); ?>">
+  <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/vendor/fontawesome/css/all.min.css?v=<?php echo $hdrVer('assets/vendor/fontawesome/css/all.min.css'); ?>">
+  <!-- Lucide Icons -->
+  <script src="<?php echo $hdrBase; ?>assets/vendor/lucide/lucide.min.js?v=<?php echo $hdrVer('assets/vendor/lucide/lucide.min.js'); ?>"></script>
   <script>
-    function deriveModalTitle(msgStr, isErr, isWarn) {
-      if (isErr) {
-        if (/conflict|already exist|duplicate/i.test(msgStr)) return 'Conflict Detected';
-        if (/invalid|required|missing|provide/i.test(msgStr)) return 'Validation Error';
-        if (/unauthorized|forbidden|denied|permission/i.test(msgStr)) return 'Access Denied';
-        if (/not found/i.test(msgStr)) return 'Record Not Found';
-        return 'Action Failed';
+    window.initLucideIcons = function (root) {
+      if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+      if (window._lucideRendering) return;
+      window._lucideRendering = true;
+      try {
+        var target = root || document;
+        if (target && target !== document && typeof target.querySelectorAll === 'function') {
+          var nodes = target.querySelectorAll('i[data-lucide]');
+          if (!nodes.length) return;
+        }
+        window.lucide.createIcons();
+      } catch (e) {
+        // Ignore transient DOM mutation errors
+      } finally {
+        window._lucideRendering = false;
       }
+    };
 
-      if (isWarn) return 'Attention Required';
-
-      // Contextual Success Titles based on action verb
-      if (/created|registered|added/i.test(msgStr)) return 'Successfully Created';
-      if (/updated|modified|saved|changes/i.test(msgStr)) return 'Successfully Updated';
-      if (/deleted|removed|purged|archived/i.test(msgStr)) return 'Successfully Removed';
-      if (/status|activated|deactivated|enabled|disabled|locked|unlocked/i.test(msgStr)) return 'Status Updated';
-      if (/password|credential|reset/i.test(msgStr)) return 'Security Updated';
-      if (/imported|exported|downloaded/i.test(msgStr)) return 'Data Transfer Complete';
-
-      return 'Action Completed';
-    }
-
-    function showToast(message, isError = false) {
-      const msgStr = String(message || '');
-      const isErr = isError === true || isError === 'error' || isError === 'danger' || 
-                    /error|failed|invalid|required|denied|conflict|exist|already/i.test(msgStr);
-      const isWarn = isError === 'warning';
-      const modalTitle = deriveModalTitle(msgStr, isErr, isWarn);
-
-      if (window.Swal) {
-        Swal.fire({
-          icon: isErr ? 'error' : (isWarn ? 'warning' : 'success'),
-          title: modalTitle,
-          text: msgStr,
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#0D9488', // Vibrant Teal
-          customClass: {
-            confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none'
+    (function () {
+      var timer = null;
+      var observerStarted = false;
+      function startLucideObserver() {
+        if (observerStarted || typeof MutationObserver !== 'function' || !document.body) return;
+        observerStarted = true;
+        var obs = new MutationObserver(function (mutations) {
+          if (window._lucideRendering) return;
+          var hasNewLucide = false;
+          for (var i = 0; i < mutations.length; i++) {
+            var added = mutations[i].addedNodes;
+            for (var j = 0; j < added.length; j++) {
+              var n = added[j];
+              if (n.nodeType === 1 && ((n.tagName === 'I' && n.hasAttribute && n.hasAttribute('data-lucide')) || (n.querySelector && n.querySelector('i[data-lucide]')))) {
+                hasNewLucide = true;
+                break;
+              }
+            }
+            if (hasNewLucide) break;
           }
+          if (!hasNewLucide) return;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function () {
+            window.initLucideIcons(document);
+          }, 16);
         });
-      } else if (typeof window.swal === 'function') {
-        window.swal({
-          title: modalTitle,
-          text: msgStr,
-          icon: isErr ? 'error' : 'success',
-          button: 'OK'
+        obs.observe(document.body, { childList: true, subtree: true });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          window.initLucideIcons(document);
+          startLucideObserver();
         });
       } else {
-        alert(modalTitle + ': ' + msgStr);
+        window.initLucideIcons(document);
+        startLucideObserver();
       }
-    }
-    window.showToast = showToast;
-
+    })();
+  </script>
+  <!-- SweetAlert2 & Unified Civentral Toast System -->
+  <script src="<?php echo $hdrBase; ?>assets/vendor/sweetalert2/sweetalert2.all.min.js?v=<?php echo $hdrVer('assets/vendor/sweetalert2/sweetalert2.all.min.js'); ?>"></script>
+  <script src="<?php echo $hdrBase; ?>assets/js/common/toast-utils.js?v=<?php echo $hdrVer('assets/js/common/toast-utils.js'); ?>"></script>
+  <script>
     // Compatibility mapping if scripts call swal() directly
     window.swal = function(arg1, arg2, arg3) {
       if (typeof arg1 === 'object') {
@@ -83,26 +103,31 @@ require_once __DIR__ . '/../src/bootstrap.php';
         const isErr = iconType === 'error';
         const isWarn = iconType === 'warning';
         const textMsg = arg1.text || '';
-        const derivedTitle = arg1.title || deriveModalTitle(textMsg, isErr, isWarn);
+        const derivedTitle = arg1.title || (window.ToastUtils ? window.ToastUtils.deriveModalTitle(textMsg, isErr, isWarn) : '');
         if (window.Swal) {
           Swal.fire({
             title: derivedTitle,
             text: textMsg,
             icon: iconType,
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#0D9488',
+            confirmButtonText: arg1.confirmButtonText || 'OK',
+            confirmButtonColor: '#1E3A8A',
             customClass: {
-              confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none'
+              popup: 'rounded-none dark:bg-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-2xl',
+              confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none bg-[#1E3A8A] text-white',
+              cancelButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
             }
           });
         }
-      } else {
+      } else if (typeof window.showToast === 'function') {
         window.showToast(arg2 || arg1, arg3 || false);
       }
     };
   </script>
   <script>
-    window.civentralBasePath = '<?php echo $basePath ?? '../'; ?>';
+    window.civentralBasePath = '<?php echo $hdrBase; ?>';
+    window.CIVENTRAL_ASSET_VERSIONS = <?php echo json_encode($civAssetVersions, JSON_UNESCAPED_SLASHES); ?>;
+    window.CIVENTRAL_CACHE_BUSTER = '<?php echo $hdrVer('assets/js/app.js'); ?>';
+    window.CIVENTRAL_SESSION_IDLE_EXPIRED = <?php echo !empty($_SESSION['SESSION_IDLE_EXPIRED']) ? 'true' : 'false'; ?>;
     (function() {
       const savedTheme = localStorage.getItem('civentral_theme');
       if (savedTheme === 'dark') {
@@ -113,30 +138,30 @@ require_once __DIR__ . '/../src/bootstrap.php';
     })();
   </script>
 </head>
-<body class="bg-slate-50 font-sans antialiased text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 min-h-screen flex flex-col">
 
   <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-20 px-6 flex items-center justify-between sticky top-0 z-[90] shadow-xs shrink-0">
-    <div class="flex items-center space-x-4 text-brand-dark">
-        <div class="shrink-0 flex items-center justify-center">
-          <img src="<?php echo $basePath ?? '../'; ?>assets/images/logo.png" alt="Logo" class="h-16 w-auto object-contain">
-        </div>
-    <div class="flex flex-col">
-      <span class="text-base font-black tracking-[0.15em] uppercase leading-none dark:text-white">CIVENTRAL</span>
-      <span class="text-[9px] font-bold text-brand-medium tracking-widest uppercase mt-1">City Government Portal</span>
+    <div class="flex items-center space-x-4 text-brand-dark shrink-0">
+      <div class="shrink-0 flex items-center justify-center">
+        <img src="<?php echo $basePath ?? '../'; ?>assets/images/logo.png" alt="Logo" class="h-16 w-auto object-contain">
+      </div>
+      <div class="flex flex-col">
+        <span class="text-base font-black tracking-[0.15em] uppercase leading-none dark:text-white">CIVENTRAL</span>
+        <span class="text-[9px] font-bold text-brand-medium tracking-widest uppercase mt-1">City Government Portal</span>
+      </div>
     </div>
-  </div>
 
     <div class="flex items-center space-x-4">
       
-      <div class="hidden md:flex items-center space-x-2 text-slate-500 dark:text-slate-400 font-mono text-xs font-semibold">
+      <div class="hidden md:flex items-center space-x-2 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs font-semibold">
         <i class="fa-solid fa-calendar-day text-brand-medium"></i>
-        <span id="headerClock">Loading System Time...</span>
+        <span id="headerClock" aria-live="polite"><span class="inline-block h-3 w-36 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-none align-middle"></span></span>
       </div>
       
       <div class="hidden md:block h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
 
       <!-- Inactivity Countdown -->
-      <div class="hidden md:flex items-center space-x-2 text-slate-500 dark:text-slate-400 font-mono text-xs font-semibold" title="Session Timeout">
+      <div class="hidden md:flex items-center space-x-2 text-slate-500 dark:text-slate-400 font-mono tabular-nums text-xs font-semibold" title="Session Timeout">
         <i class="fa-solid fa-hourglass-half text-brand-medium"></i>
         <span id="inactivityCountdown">05:00</span>
       </div>
@@ -260,6 +285,9 @@ require_once __DIR__ . '/../src/bootstrap.php';
       </div>
     </div>
 
-  <script src="<?php echo $basePath ?? '../'; ?>assets/js/app.js"></script>
+    <!-- Session Timeout Warning & Resume Modal -->
+    <?php include __DIR__ . '/session-timeout-modal.php'; ?>
+
+  <script src="<?php echo $hdrBase; ?>assets/js/app.js?v=<?php echo $hdrVer('assets/js/app.js'); ?>"></script>
 
   <div class="flex-1 flex relative">

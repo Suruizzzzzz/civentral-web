@@ -25,7 +25,8 @@
   async function resolveThree() {
     if (typeof window.THREE !== 'undefined') return window.THREE;
     try {
-      const mod = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+      const base = typeof window.civentralBasePath !== 'undefined' ? window.civentralBasePath : '';
+      const mod = await import(base + './assets/vendor/three/three.module.min.js');
       return mod;
     } catch (err) {
       return null;

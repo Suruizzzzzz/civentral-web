@@ -1,26 +1,27 @@
-/* --- Explicit Light Mode Sidebar Styles (Default) --- */
+/* --- Explicit Light Mode Sidebar Styles (Default, matching Education Portal) --- */
 html:not(.dark) aside#sidebar {
-  background-color: #EEF5FF !important;
-  border-color: rgba(180, 212, 255, 0.6) !important;
+  background-color: #EFF6FF !important;
+  border-color: rgba(191, 219, 254, 0.7) !important;
   color: #475569 !important;
+  box-shadow: none !important;
 }
 
 html:not(.dark) aside#sidebar .sidebar-collapse-btn {
   background-color: #ffffff !important;
-  border-color: #B4D4FF !important;
-  color: #176B87 !important;
+  border-color: #BFDBFE !important;
+  color: #1E3A8A !important;
 }
 html:not(.dark) aside#sidebar .sidebar-collapse-btn:hover {
   background-color: #f8fafc !important;
 }
 
 html:not(.dark) aside#sidebar .sidebar-divider {
-  border-color: rgba(180, 212, 255, 0.4) !important;
+  border-color: rgba(191, 219, 254, 0.5) !important;
 }
 
 html:not(.dark) aside#sidebar .sidebar-footer {
   background-color: rgba(255, 255, 255, 0.5) !important;
-  border-color: rgba(180, 212, 255, 0.4) !important;
+  border-color: rgba(191, 219, 254, 0.5) !important;
 }
 
 html:not(.dark) aside#sidebar .sidebar-logout-btn {
@@ -30,6 +31,95 @@ html:not(.dark) aside#sidebar .sidebar-logout-btn {
 html:not(.dark) aside#sidebar .sidebar-logout-btn:hover {
   background-color: #fef2f2 !important;
   color: #dc2626 !important;
+}
+
+html:not(.dark) aside#sidebar nav > a.civ-nav-active,
+html:not(.dark) aside#sidebar button.dropdown-btn.civ-nav-active {
+  background-color: #ffffff !important;
+  border-color: rgba(191, 219, 254, 0.85) !important;
+  color: #1E3A8A !important;
+}
+
+html:not(.dark) aside#sidebar nav > a:hover,
+html:not(.dark) aside#sidebar button.dropdown-btn:hover {
+  background-color: #ffffff !important;
+  color: #1E3A8A !important;
+  border-color: rgba(191, 219, 254, 0.75) !important;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.08) !important;
+}
+
+html:not(.dark) aside#sidebar nav > a:hover svg,
+html:not(.dark) aside#sidebar button.dropdown-btn:hover svg {
+  color: #1E3A8A !important;
+}
+
+html:not(.dark) aside#sidebar .sidebar-submenu a:hover {
+  background-color: rgba(30, 58, 138, 0.045) !important;
+  color: #1E3A8A !important;
+}
+
+html:not(.dark) aside#sidebar .sidebar-submenu a.civ-subnav-active {
+  background-color: rgba(30, 58, 138, 0.07) !important;
+  border-left-color: #1E3A8A !important;
+  color: #1E3A8A !important;
+}
+
+/* Sidebar Scrollbar & Submenu Motion */
+#sidebar .custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+html.dark #sidebar .custom-scrollbar {
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+#sidebar .custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+#sidebar .custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+#sidebar .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+html.dark #sidebar .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+#toggleArrow {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#sidebar .sidebar-submenu {
+  opacity: 0;
+  transform: translateY(-4px);
+  overflow: hidden;
+  transition: max-height 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out, transform 200ms ease-out;
+  will-change: max-height, opacity, transform;
+}
+
+#sidebar .sidebar-submenu.is-open,
+#sidebar .sidebar-submenu:not(.hidden) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sidebar .sidebar-submenu,
+  #toggleArrow {
+    transition: none;
+  }
+}
+
+aside#sidebar.w-20 nav > a,
+aside#sidebar.w-20 .sidebar-footer a {
+  justify-content: center;
+}
+
+aside#sidebar.w-20 nav > a > svg,
+aside#sidebar.w-20 .sidebar-footer a > svg {
+  margin-right: 0 !important;
+  margin-inline-end: 0 !important;
 }
 
 
@@ -119,12 +209,13 @@ html.dark aside#sidebar {
   background-color: #0f172a !important;
   border-color: #1e293b !important;
   color: #94a3b8 !important;
+  box-shadow: none !important;
 }
 
 html.dark aside#sidebar .sidebar-collapse-btn {
   background-color: #1e293b !important;
   border-color: #334155 !important;
-  color: #86B6F6 !important;
+  color: #93C5FD !important;
 }
 html.dark aside#sidebar .sidebar-collapse-btn:hover {
   background-color: #334155 !important;
@@ -146,6 +237,40 @@ html.dark aside#sidebar .sidebar-logout-btn {
 html.dark aside#sidebar .sidebar-logout-btn:hover {
   background-color: rgba(136, 19, 55, 0.4) !important;
   color: #fda4af !important;
+}
+html.dark aside#sidebar .sidebar-logout-btn:hover svg,
+html.dark aside#sidebar .sidebar-logout-btn:hover i {
+  color: #fda4af !important;
+}
+
+html.dark aside#sidebar nav > a.civ-nav-active,
+html.dark aside#sidebar button.dropdown-btn.civ-nav-active {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #93C5FD !important;
+}
+
+html.dark aside#sidebar nav > a:hover,
+html.dark aside#sidebar button.dropdown-btn:hover {
+  background-color: rgba(30, 41, 59, 0.8) !important;
+  color: #93C5FD !important;
+  border-color: rgba(51, 65, 85, 0.6) !important;
+}
+
+html.dark aside#sidebar nav > a:hover svg,
+html.dark aside#sidebar button.dropdown-btn:hover svg {
+  color: #93C5FD !important;
+}
+
+html.dark aside#sidebar .sidebar-submenu a:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #ffffff !important;
+}
+
+html.dark aside#sidebar .sidebar-submenu a.civ-subnav-active {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  border-left-color: #93C5FD !important;
+  color: #ffffff !important;
 }
 
 
@@ -315,6 +440,45 @@ html.dark a:hover i {
   transform: scale(1.15);
 }
 
+/* View Transitions circular reveal helpers */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Session Timeout Modal Dark Mode Overrides */
+html.dark #sessionTimeoutModalCard {
+  background-color: #131C2E !important;
+  border-color: #1E293B !important;
+  color: #F8FAFC !important;
+}
+
+html.dark #sessionTimeoutModal .civ-modal-secondary {
+  background-color: rgba(30, 41, 59, 0.8) !important;
+  border-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark #sessionTimeoutModal .civ-modal-secondary:hover {
+  background-color: #1E293B !important;
+}
+
 /* --- PRINT STYLES FOR DATA ONLY PRINTING --- */
 @media print {
   header,
@@ -379,4 +543,10 @@ html.dark a:hover i {
   td button, td a {
     display: none !important;
   }
+}
+
+
+/* Ensure SweetAlert2 confirmation modals stay above z-[9999] overlay modals */
+div.swal2-container {
+  z-index: 100100 !important;
 }

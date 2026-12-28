@@ -32,6 +32,7 @@ if (ini_get("session.use_cookies")) {
 session_destroy();
 
 // Redirect to login page
-header("Location: ../login.php");
+$reason = !empty($_GET['reason']) ? '?reason=' . urlencode((string) $_GET['reason']) : '';
+header("Location: ../login.php" . $reason);
 exit;
 ?>

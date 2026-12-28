@@ -2,6 +2,7 @@
 
 async function handleSaveModule(event) {
   event.preventDefault();
+  if (typeof window.closeAllModulesDropdowns === 'function') window.closeAllModulesDropdowns();
 
   const idVal = document.getElementById('formModuleId').value;
   const name = document.getElementById('moduleName').value.trim();
@@ -15,7 +16,7 @@ async function handleSaveModule(event) {
   };
 
   if (idVal !== '') {
-    payload.module_id = parseInt(idVal);
+    payload.module_id = parseInt(idVal, 10);
   }
 
   const method = idVal === '' ? 'POST' : 'PUT';
@@ -36,34 +37,25 @@ async function handleSaveModule(event) {
         const searchInput = document.getElementById('moduleSearchInput');
         const statusFilterSelect = document.getElementById('statusFilterSelect');
         if (searchInput) searchInput.value = '';
-        if (statusFilterSelect) statusFilterSelect.value = 'ALL';
+        if (statusFilterSelect) {
+          statusFilterSelect.value = 'ALL';
+          if (typeof window.syncModulesSelect === 'function') window.syncModulesSelect(statusFilterSelect);
+        }
+        if (typeof window.setActiveModuleMetricCard === 'function') window.setActiveModuleMetricCard('cardTotalModules');
         if (typeof switchModuleTab === 'function') switchModuleTab('active');
       }
 
       if (typeof fetchModules === 'function') await fetchModules();
+      if (window.civNotif && typeof window.civNotif.fetchCount === 'function') {
+        window.civNotif.fetchCount();
+      }
     } else {
-      if (typeof showToast === 'function') showToast(result.message || 'Failed to save module.');
+      if (typeof showToast === 'function') showToast(result.message || 'Failed to save module.', true);
     }
   } catch (err) {
     console.error('Error saving module:', err);
-    if (typeof showToast === 'function') showToast('Failed to save module TO DATABASE.');
+    if (typeof showToast === 'function') showToast('Failed to save module TO DATABASE.', true);
   }
 }
 
 window.handleSaveModule = handleSaveModule;
-
-// DISMISS MODALS ON BACKDROP CLICK & ESCAPE KEY
-document.addEventListener('click', (e) => {
-  if (e.target.id === 'moduleModal' && typeof closeModuleModal === 'function') closeModuleModal();
-  if (e.target.id === 'archiveModal' && typeof closeArchiveModal === 'function') closeArchiveModal();
-  if (e.target.id === 'deleteConfirmModal' && typeof closeDeleteConfirmModal === 'function') closeDeleteConfirmModal();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (typeof closeModuleModal === 'function') closeModuleModal();
-    if (typeof closeArchiveModal === 'function') closeArchiveModal();
-    if (typeof closeDeleteConfirmModal === 'function') closeDeleteConfirmModal();
-  }
-});
-

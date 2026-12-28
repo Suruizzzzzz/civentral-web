@@ -1,33 +1,99 @@
 // Settings Sub-module Bootstrap
 // Responsible for loading all settings-related scripts and initializing them
 
-window.loadCiventralScript('assets/js/profile/shared/toast.js');
-window.loadCiventralScript('assets/js/profile/shared/profile-api.js');
-window.loadCiventralScript('assets/js/profile/settings/api.js');
-window.loadCiventralScript('assets/js/profile/settings/ui.js');
-window.loadCiventralScript('assets/js/profile/settings/avatar.js');
-window.loadCiventralScript('assets/js/profile/settings/theme.js', () => {
+(function () {
+  if (window.__civentralSettingsModuleLoaded) {
+    return;
+  }
+  window.__civentralSettingsModuleLoaded = true;
 
-    function initSettingsModule() {
-        // Guard clause: Only execute if we are on the settings page
-        if (!document.getElementById('saveSettingsBtn')) return;
+  const scripts = [
+    'assets/js/profile/shared/toast.js',
+    'assets/js/profile/shared/profile-api.js',
+    'assets/js/profile/settings/api.js',
+    'assets/js/profile/settings/ui.js',
+    'assets/js/profile/settings/avatar.js',
+    'assets/js/profile/settings/theme.js',
+    'assets/js/profile/settings/popover.js'
+  ];
 
-        // Initialize UI Module
-        if (typeof fetchProfileData === 'function') fetchProfileData();
+  function forceRevealSettingsFallback() {
+    if (typeof revealSettingsPanels === 'function') {
+      revealSettingsPanels();
+      return;
+    }
+    ['account', 'security', 'preferences'].forEach(function (name) {
+      const sk = document.getElementById(name + 'SkeletonState');
+      const real = document.getElementById(name + 'RealContent');
+      if (sk) sk.classList.add('hidden');
+      if (real) real.classList.remove('hidden');
+    });
+  }
 
-        // Initialize Theme Module
-        if (typeof syncThemeCardsUI === 'function') syncThemeCardsUI();
+  async function initSettingsModule() {
+    // Guard clause: Only execute if we are on the settings page
+    if (!document.getElementById('saveSettingsBtn')) return;
 
-        // Register Events
-        window.addEventListener('civentralThemeChanged', syncThemeCardsUI);
-        
-        // Note: Avatar module relies on HTML events, no programmatic init needed
+    try {
+      if (typeof window.initLucideIcons === 'function') {
+        window.initLucideIcons(document);
+      }
+
+      if (typeof syncThemeCardsUI === 'function') {
+        syncThemeCardsUI();
+      }
+
+      if (typeof initSettingsPopovers === 'function') {
+        initSettingsPopovers();
+      }
+
+      if (typeof initPasswordChecklistVisibility === 'function') {
+        initPasswordChecklistVisibility();
+      }
+
+      if (typeof bindThemeCardKeyboard === 'function') {
+        bindThemeCardKeyboard();
+      }
+
+      window.removeEventListener('civentralThemeChanged', syncThemeCardsUI);
+      window.addEventListener('civentralThemeChanged', syncThemeCardsUI);
+
+      if (typeof fetchProfileData === 'function') {
+        await fetchProfileData();
+      }
+    } catch (err) {
+      console.error('Error initializing settings module:', err);
+      if (typeof handleSettingsFetchError === 'function') {
+        handleSettingsFetchError();
+      }
+    } finally {
+      forceRevealSettingsFallback();
+    }
+  }
+
+  function runBootstrap() {
+    if (typeof window.loadCiventralScript !== 'function') {
+      console.error('loadCiventralScript not found.');
+      forceRevealSettingsFallback();
+      return;
     }
 
-    // Wait for DOMContentLoaded
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initSettingsModule);
-    } else {
-        initSettingsModule();
-    }
-});
+    Promise.all(scripts.map(function (src) { return window.loadCiventralScript(src); }))
+      .then(function () {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initSettingsModule);
+        } else {
+          initSettingsModule();
+        }
+      })
+      .catch(function (err) {
+        console.error('Error loading settings dependencies:', err);
+        if (typeof handleSettingsFetchError === 'function') {
+          handleSettingsFetchError();
+        }
+        forceRevealSettingsFallback();
+      });
+  }
+
+  runBootstrap();
+})();

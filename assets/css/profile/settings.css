@@ -1,0 +1,85 @@
+/* Profile Settings Skeletons, Transitions & Floating Popover */
+
+@keyframes settingsSkeletonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.settings-skeleton {
+  background-color: #e2e8f0;
+  animation: settingsSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+html.dark .settings-skeleton {
+  background-color: #1e293b;
+}
+
+.settings-skeleton-navy {
+  background-color: #dbeafe;
+  animation: settingsSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+html.dark .settings-skeleton-navy {
+  background-color: rgba(30, 58, 138, 0.35);
+}
+
+#settingsFloatingPopover {
+  will-change: opacity, transform;
+}
+
+/* Smooth collapse/expand for Live Validation Checks box */
+.live-checks-panel {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: max-height 0.22s ease, opacity 0.18s ease, padding-top 0.22s ease, padding-bottom 0.22s ease, margin-top 0.22s ease, border-width 0.15s ease;
+}
+
+.live-checks-panel.is-expanded {
+  max-height: 260px;
+  opacity: 1;
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-width: 1px;
+  pointer-events: auto;
+}
+
+/* Keep empty strength bars slate-800 in dark mode even after JS resets to bg-slate-100 */
+html.dark [id^="strengthBar"].bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+/* Ensure active Settings nav item stays crisp royal navy in dark mode despite global .bg-white/.bg-slate-50 overrides */
+html.dark aside .settings-nav-item.is-active {
+  background-color: rgba(23, 37, 84, 0.45) !important;
+  color: #93c5fd !important;
+  border-left-color: #93c5fd !important;
+}
+
+html:not(.dark) aside .settings-nav-item.is-active {
+  background-color: #eff6ff !important;
+  color: #1e3a8a !important;
+  border-left-color: #1e3a8a !important;
+}
+
+/* Light/dark parity for Preferences theme cards */
+html.dark #themeCardLight,
+html.dark #themeCardDark {
+  color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-skeleton,
+  .settings-skeleton-navy,
+  .live-checks-panel,
+  #settingsFloatingPopover {
+    animation: none !important;
+    transition: none !important;
+  }
+}

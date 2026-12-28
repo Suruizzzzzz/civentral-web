@@ -19,13 +19,16 @@ function autoGenerateRolePrefix(nameVal) {
 
 async function handleSaveRole(e) {
   e.preventDefault();
-  
+  if (typeof window.closeAllRolesDropdowns === 'function') window.closeAllRolesDropdowns();
+
   const idRef = document.getElementById('roleIdRef').value;
   const name = document.getElementById('roleName').value.trim();
   const prefix = document.getElementById('rolePrefix').value.trim().toUpperCase();
-  const isGlobal = document.getElementById('roleIsGlobalAccess').checked;
+  const globalEl = document.getElementById('roleIsGlobalAccess');
+  const isGlobal = globalEl ? !!globalEl.checked : false;
   const desc = document.getElementById('roleDesc').value.trim();
-  const status = document.getElementById('roleStatus').value;
+  const statusEl = document.getElementById('roleStatus');
+  const status = statusEl ? statusEl.value : 'Active';
 
   const payload = {
     role_name: name,
@@ -36,7 +39,7 @@ async function handleSaveRole(e) {
   };
 
   if (idRef !== '') {
-    payload.role_id = parseInt(idRef);
+    payload.role_id = parseInt(idRef, 10);
   }
 
   const method = idRef === '' ? 'POST' : 'PUT';

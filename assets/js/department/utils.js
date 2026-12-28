@@ -1,87 +1,95 @@
-// DOM Elements
+// Department Utilities, Label Normalization, Ordering & CSV Export
 const deptsTbody = document.getElementById('deptsTableBody');
 const searchInput = document.getElementById('deptSearchInput');
 
-// Toast Popup & Semantic Title Derivation
-function deriveModalTitle(msgStr, isErr, isWarn) {
-  if (isErr) {
-    if (/conflict|already exist|duplicate/i.test(msgStr)) return 'Conflict Detected';
-    if (/invalid|required|missing|provide/i.test(msgStr)) return 'Validation Error';
-    if (/unauthorized|forbidden|denied|permission/i.test(msgStr)) return 'Access Denied';
-    if (/not found/i.test(msgStr)) return 'Record Not Found';
-    return 'Action Failed';
-  }
-
-  if (isWarn) return 'Attention Required';
-
-  // Contextual Success Titles based on action verb
-  if (/created|registered|added/i.test(msgStr)) return 'Successfully Created';
-  if (/updated|modified|saved|changes/i.test(msgStr)) return 'Successfully Updated';
-  if (/deleted|removed|purged|archived/i.test(msgStr)) return 'Successfully Removed';
-  if (/status|activated|deactivated|enabled|disabled|locked|unlocked/i.test(msgStr)) return 'Status Updated';
-  if (/password|credential|reset/i.test(msgStr)) return 'Security Updated';
-  if (/imported|exported|downloaded/i.test(msgStr)) return 'Data Transfer Complete';
-
-  return 'Action Completed';
+function escapeDeptHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function showToast(message, isError = false) {
-  const msgStr = String(message || '');
-  const isErr = isError === true || isError === 'error' || isError === 'danger' || 
-                /error|failed|invalid|required|denied|conflict|exist|already/i.test(msgStr);
-  const isWarn = isError === 'warning';
-  const modalTitle = deriveModalTitle(msgStr, isErr, isWarn);
+function normalizeDeptLabel(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/\bEuducation\b/gi, 'Education')
+    .replace(/\bEudcation\b/gi, 'Education')
+    .replace(/\bSchoolarship\b/gi, 'Scholarship')
+    .replace(/\bAdminmistrator\b/gi, 'Administrator')
+    .replace(/\bAdiministrator\b/gi, 'Administrator');
+}
 
-  if (window.Swal) {
-    Swal.fire({
-      icon: isErr ? 'error' : (isWarn ? 'warning' : 'success'),
-      title: modalTitle,
-      text: msgStr,
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#0D9488', // Vibrant Teal
-      customClass: {
-        confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none'
-      }
-    });
-  } else if (typeof window.swal === 'function') {
-    window.swal({
-      title: modalTitle,
-      text: msgStr,
-      icon: isErr ? 'error' : 'success',
-      button: 'OK'
-    });
-  } else {
-    alert(modalTitle + ': ' + msgStr);
+function sortDeptsNewestFirst(list) {
+  if (!Array.isArray(list)) return [];
+  return [...list].sort((a, b) => {
+    const timeA = a && a.created_at ? Date.parse(String(a.created_at).replace(' ', 'T')) : NaN;
+    const timeB = b && b.created_at ? Date.parse(String(b.created_at).replace(' ', 'T')) : NaN;
+    const hasA = !Number.isNaN(timeA);
+    const hasB = !Number.isNaN(timeB);
+    if (hasA && hasB && timeA !== timeB) return timeB - timeA;
+    if (hasB !== hasA) return hasB ? 1 : -1;
+    return (Number(b?.department_id) || 0) - (Number(a?.department_id) || 0);
+  });
+}
+
+function initDeptLucideIcons(root) {
+  const target = root || document;
+  if (typeof window.initLucideIcons === 'function') {
+    window.initLucideIcons(target);
+  } else if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons(root ? { nodes: [root] } : undefined);
   }
 }
-window.showToast = showToast;
+
+window.escapeDeptHtml = escapeDeptHtml;
+window.normalizeDeptLabel = normalizeDeptLabel;
+window.sortDeptsNewestFirst = sortDeptsNewestFirst;
+window.initDeptLucideIcons = initDeptLucideIcons;
+
+// Toast Delegate — Preserve unified window.ToastUtils without clobbering
+if (typeof window.showToast !== 'function') {
+  window.showToast = function (msg) {
+    if (window.ToastUtils && typeof window.ToastUtils.showToast === 'function') {
+      return window.ToastUtils.showToast.apply(window.ToastUtils, arguments);
+    }
+    console.warn('[CiventralToast]', msg);
+    return null;
+  };
+}
 
 // Export CSV
 function exportDeptsCsv() {
-  const query = searchInput.value.toLowerCase().trim();
+  if (typeof window.hideDepartmentPopover === 'function') window.hideDepartmentPopover();
 
-  let csvContent = "data:text/csv;charset=utf-8,";
-  csvContent += "Dept Code,Department Name,Department Administrator,Status,Created At\r\n";
+  const list = typeof window.getFilteredDepts === 'function'
+    ? window.getFilteredDepts()
+    : (Array.isArray(departmentsData) ? departmentsData : []);
 
-  const filtered = departmentsData.filter(dept => {
+  let csvContent = 'data:text/csv;charset=utf-8,';
+  csvContent += 'Dept Code,Department Name,Department Administrator,Status,Created At\r\n';
+
+  list.forEach((dept) => {
     const adminObj = dept.users || null;
-    const adminName = adminObj ? `${adminObj.first_name} ${adminObj.last_name}`.toLowerCase() : '';
-    return dept.department_name.toLowerCase().includes(query) ||
-           dept.department_code.toLowerCase().includes(query) ||
-           adminName.includes(query);
-  });
-
-  filtered.forEach(dept => {
-    const adminObj = dept.users || null;
-    const adminName = adminObj ? `${adminObj.first_name} ${adminObj.last_name}` : 'Unassigned';
-    const createdAt = dept.created_at ? dept.created_at.replace('T', ' ').substring(0, 19) : '';
-    csvContent += `"${dept.department_code}","${dept.department_name}","${adminName}","${dept.status}","${createdAt}"\r\n`;
+    const adminName = adminObj
+      ? normalizeDeptLabel(`${adminObj.first_name || ''} ${adminObj.last_name || ''}`.trim())
+      : 'Unassigned';
+    const deptName = normalizeDeptLabel(dept.department_name || '');
+    const deptCode = dept.department_code || '';
+    const status = dept.status || 'Inactive';
+    const createdAt = dept.created_at ? String(dept.created_at).replace('T', ' ').substring(0, 19) : '';
+    const row = [deptCode, deptName, adminName, status, createdAt]
+      .map((val) => `"${String(val).replace(/"/g, '""')}"`)
+      .join(',');
+    csvContent += row + '\r\n';
   });
 
   const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute("download", `Civentral_Department_Directory_${new Date().toISOString().split('T')[0]}.csv`);
+  const link = document.createElement('a');
+  link.setAttribute('href', encodedUri);
+  link.setAttribute('download', `Civentral_Department_Directory_${new Date().toISOString().split('T')[0]}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -95,12 +103,13 @@ function exportDeptsCsv() {
       body: JSON.stringify({
         action: 'CSV Report Exported',
         target_table: 'departments',
-        description: `Exported ${filtered.length} department directory record(s) to CSV.`,
+        description: `Exported ${list.length} department directory record(s) to CSV.`,
         status: 'Success',
-        context_json: { event_type: 'activity', no_change: true, format: 'CSV', record_count: filtered.length }
+        context_json: { event_type: 'activity', no_change: true, format: 'CSV', record_count: list.length }
       })
     }).catch(() => {});
   } catch (_) {}
 
-  showToast(`Successfully exported ${filtered.length} department records.`);
+  showToast(`Successfully exported ${list.length} department records.`);
 }
+window.exportDeptsCsv = exportDeptsCsv;

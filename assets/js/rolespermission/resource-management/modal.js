@@ -1,45 +1,109 @@
-// MODAL CONTROLS - CREATE / EDIT / ARCHIVE
-function showModalOverlay(modalId, cardId) {
+// MODAL CONTROLS - CREATE / EDIT / ARCHIVE / DELETE
+// Collision-safe rsOpenModal / rsCloseModal helpers
+
+function dismissAllResourcePopovers() {
+  if (typeof window.hideResourceManagementPopover === 'function') window.hideResourceManagementPopover();
+  if (typeof window.hideActionManagementPopover === 'function') window.hideActionManagementPopover();
+  if (typeof window.hideModuleManagementPopover === 'function') window.hideModuleManagementPopover();
+  if (typeof window.hideRolesManagementPopover === 'function') window.hideRolesManagementPopover();
+  if (typeof window.hideUserDirectoryPopover === 'function') window.hideUserDirectoryPopover();
+  if (typeof window.hideAccountStatusPopover === 'function') window.hideAccountStatusPopover();
+  ['rsActionFloatingPopover', 'amActionFloatingPopover', 'mmActionFloatingPopover', 'rmActionFloatingPopover', 'udActionFloatingPopover', 'asActionFloatingPopover'].forEach((pid) => {
+    const popEl = document.getElementById(pid);
+    if (popEl && popEl.classList) {
+      popEl.classList.remove('opacity-100', 'translate-y-0');
+      popEl.classList.add('opacity-0', 'translate-y-1', 'hidden');
+    }
+  });
+}
+
+function resolveResourceCardId(modalId, explicitCardId) {
+  if (explicitCardId) return explicitCardId;
+  if (modalId === 'resourceModal') return 'resourceModalCard';
+  if (modalId === 'archiveModal') return 'archiveModalCard';
+  if (modalId === 'deleteConfirmModal') return 'deleteConfirmModalCard';
+  return null;
+}
+
+function rsOpenModal(modalId, cardId = null) {
+  if (!modalId || typeof modalId !== 'string') return;
+  dismissAllResourcePopovers();
+  if (typeof window.closeAllResourcesDropdowns === 'function') window.closeAllResourcesDropdowns();
+
   const modal = document.getElementById(modalId);
-  const card = document.getElementById(cardId);
-  if (!modal) return;
+  if (!modal || !modal.classList) return;
+  const resolvedCardId = resolveResourceCardId(modalId, cardId);
+  const card = resolvedCardId ? document.getElementById(resolvedCardId) : modal.querySelector('.transform');
 
   modal.classList.remove('opacity-0', 'pointer-events-none');
   modal.classList.add('opacity-100', 'pointer-events-auto');
 
-  if (card) {
+  if (card && card.classList) {
     card.classList.remove('scale-95', 'opacity-0');
     card.classList.add('scale-100', 'opacity-100');
   }
+
+  if (window.initLucideIcons) window.initLucideIcons(modal);
+  else if (window.lucide?.createIcons) window.lucide.createIcons({ nodes: [modal] });
 }
 
-function hideModalOverlay(modalId, cardId) {
+function rsCloseModal(modalId, cardId = null) {
+  if (!modalId || typeof modalId !== 'string') return;
+  if (typeof window.closeAllResourcesDropdowns === 'function') window.closeAllResourcesDropdowns();
+
   const modal = document.getElementById(modalId);
-  const card = document.getElementById(cardId);
-  if (!modal) return;
+  if (!modal || !modal.classList) return;
+  const resolvedCardId = resolveResourceCardId(modalId, cardId);
+  const card = resolvedCardId ? document.getElementById(resolvedCardId) : modal.querySelector('.transform');
 
   modal.classList.remove('opacity-100', 'pointer-events-auto');
   modal.classList.add('opacity-0', 'pointer-events-none');
 
-  if (card) {
+  if (card && card.classList) {
     card.classList.remove('scale-100', 'opacity-100');
     card.classList.add('scale-95', 'opacity-0');
   }
 }
 
+window.rsOpenModal = rsOpenModal;
+window.rsCloseModal = rsCloseModal;
+window.openModal = rsOpenModal;
+window.closeModal = rsCloseModal;
+
+function showModalOverlay(modalId, cardId) {
+  rsOpenModal(modalId, cardId);
+}
+
+function hideModalOverlay(modalId, cardId) {
+  rsCloseModal(modalId, cardId);
+}
+
+function setResourceModalIcon(iconName) {
+  const iconBox = document.getElementById('resourceModalIconBox');
+  if (!iconBox) return;
+  iconBox.innerHTML = `<i id="resourceModalIcon" data-lucide="${iconName}" stroke-width="1.75" class="w-4.5 h-4.5" aria-hidden="true"></i>`;
+  if (window.initLucideIcons) window.initLucideIcons(iconBox);
+  else if (window.lucide?.createIcons) window.lucide.createIcons({ nodes: [iconBox] });
+}
+
 function openCreateResourceModal() {
+  dismissAllResourcePopovers();
   const isSuperAdmin = currentUserScope ? !!currentUserScope.is_superadmin : false;
-  const grantedActions = currentUserScope ? (currentUserScope.granted_actions || []) : [];
+  const grantedActions = currentUserScope
+    ? (currentUserScope.granted_actions || []).map(a => String(a).toUpperCase())
+    : [];
   const canCreate = isSuperAdmin || grantedActions.includes('CREATE');
 
   if (!canCreate) {
-    if (typeof showToast === 'function') showToast('Forbidden. View-only access level cannot create system resources.');
+    if (typeof showToast === 'function') showToast('Forbidden. View-only access level cannot create system resources.', true);
     return;
   }
 
   const formResourceId = document.getElementById('formResourceId');
   const resourceForm = document.getElementById('resourceForm');
   const modalHeaderTitle = document.getElementById('modalHeaderTitle');
+  const modalHeaderSubtitle = document.getElementById('modalHeaderSubtitle');
+  const resourceParentModule = document.getElementById('resourceParentModule');
   const resourceStatus = document.getElementById('resourceStatus');
   const resourceCreatedAt = document.getElementById('resourceCreatedAt');
   const resourceName = document.getElementById('resourceName');
@@ -52,25 +116,36 @@ function openCreateResourceModal() {
   if (resourceRoute) resourceRoute.value = '';
   if (resourceDesc) resourceDesc.value = '';
   if (modalHeaderTitle) modalHeaderTitle.textContent = 'Add New System Resource';
-  if (resourceStatus) resourceStatus.value = 'Active';
+  if (modalHeaderSubtitle) modalHeaderSubtitle.textContent = 'Configure resource attributes, parent module mapping, and assigned action privileges.';
+  if (resourceParentModule && resourceParentModule.options.length > 0 && typeof window.syncResourcesSelect === 'function') {
+    window.syncResourcesSelect(resourceParentModule);
+  }
+  if (resourceStatus) {
+    resourceStatus.value = 'Active';
+    if (typeof window.syncResourcesSelect === 'function') window.syncResourcesSelect(resourceStatus);
+  }
   if (resourceCreatedAt) resourceCreatedAt.value = 'Auto-generated on save';
-  
+  setResourceModalIcon('folder-tree');
+
   renderActionCheckboxes(null);
 
-  showModalOverlay('resourceModal', 'resourceModalCard');
+  rsOpenModal('resourceModal', 'resourceModalCard');
 }
 
 function openEditResourceModal(id) {
+  dismissAllResourcePopovers();
   const isSuperAdmin = currentUserScope ? !!currentUserScope.is_superadmin : false;
-  const grantedActions = currentUserScope ? (currentUserScope.granted_actions || []) : [];
+  const grantedActions = currentUserScope
+    ? (currentUserScope.granted_actions || []).map(a => String(a).toUpperCase())
+    : [];
   const canEdit = isSuperAdmin || grantedActions.includes('EDIT');
 
   if (!canEdit) {
-    if (typeof showToast === 'function') showToast('Forbidden. View-only access level cannot modify system resources.');
+    if (typeof showToast === 'function') showToast('Forbidden. View-only access level cannot modify system resources.', true);
     return;
   }
 
-  const res = systemResources.find(r => r.id === id);
+  const res = systemResources.find(r => Number(r.id) === Number(id));
   if (!res) return;
 
   const formResourceId = document.getElementById('formResourceId');
@@ -81,20 +156,34 @@ function openEditResourceModal(id) {
   const resourceRoute = document.getElementById('resourceRoute');
   const resourceDesc = document.getElementById('resourceDesc');
   const modalHeaderTitle = document.getElementById('modalHeaderTitle');
+  const modalHeaderSubtitle = document.getElementById('modalHeaderSubtitle');
+
+  const normName = typeof window.normalizeResourceLabel === 'function'
+    ? window.normalizeResourceLabel(res.name || '')
+    : (res.name || '');
 
   if (formResourceId) formResourceId.value = res.id;
-  if (resourceParentModule) resourceParentModule.value = res.module_id || '';
+  if (resourceParentModule) {
+    resourceParentModule.value = String(res.module_id || '');
+    if (typeof window.syncResourcesSelect === 'function') window.syncResourcesSelect(resourceParentModule);
+  }
   if (resourceName) resourceName.value = res.name || '';
-  if (resourceStatus) resourceStatus.value = res.status || 'Active';
+  if (resourceStatus) {
+    const rawStatus = String(res.status || 'Active').trim().toLowerCase();
+    resourceStatus.value = rawStatus === 'inactive' ? 'Inactive' : 'Active';
+    if (typeof window.syncResourcesSelect === 'function') window.syncResourcesSelect(resourceStatus);
+  }
   if (resourceCreatedAt) resourceCreatedAt.value = res.created_at || '';
   if (resourceRoute) resourceRoute.value = res.route || '';
   if (resourceDesc) resourceDesc.value = res.desc || '';
 
-  if (modalHeaderTitle) modalHeaderTitle.textContent = `Edit Resource: ${res.name}`;
+  if (modalHeaderTitle) modalHeaderTitle.textContent = `Edit Resource: ${normName}`;
+  if (modalHeaderSubtitle) modalHeaderSubtitle.textContent = 'Update resource routing, module assignment, status, or action verbs.';
+  setResourceModalIcon('square-pen');
 
   renderActionCheckboxes(res.action_ids || []);
 
-  showModalOverlay('resourceModal', 'resourceModalCard');
+  rsOpenModal('resourceModal', 'resourceModalCard');
 }
 
 function renderActionCheckboxes(selectedActionIds = null) {
@@ -104,57 +193,65 @@ function renderActionCheckboxes(selectedActionIds = null) {
   const actions = window.systemActionVerbsList || [];
 
   if (actions.length === 0) {
-    container.innerHTML = `
-      <div class="col-span-2 p-4 text-center text-xs text-slate-400 font-semibold italic">
-        Loading action verbs...
+    container.innerHTML = Array.from({ length: 4 }).map(() => `
+      <div class="animate-pulse border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-none p-3 flex items-center gap-2.5">
+        <div class="h-4 w-4 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0"></div>
+        <div class="space-y-1 flex-1">
+          <div class="h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded-none"></div>
+          <div class="h-2.5 w-32 bg-slate-100 dark:bg-slate-800/70 rounded-none"></div>
+        </div>
       </div>
-    `;
+    `).join('');
     return;
   }
 
   const isDefaultNew = selectedActionIds === null;
   const crudNames = ['VIEW', 'CREATE', 'EDIT', 'DELETE'];
+  const esc = typeof window.escapeRsHtml === 'function' ? window.escapeRsHtml : (s) => String(s ?? '');
+  const norm = typeof window.normalizeResourceLabel === 'function' ? window.normalizeResourceLabel : (s) => String(s ?? '');
 
   let html = '';
   actions.forEach(act => {
-    const actId = parseInt(act.action_id);
+    const actId = parseInt(act.action_id, 10);
     const actNameUpper = (act.action_name || '').toUpperCase().trim();
-    
+    const actLabel = norm(act.action_name || '');
+    const actDesc = norm(act.description || '');
+
     let isChecked = false;
     if (isDefaultNew) {
       isChecked = crudNames.includes(actNameUpper);
     } else if (Array.isArray(selectedActionIds)) {
-      isChecked = selectedActionIds.includes(actId);
+      isChecked = selectedActionIds.map(v => Number(v)).includes(actId);
     }
 
     const badgeColorMap = {
-      'VIEW': 'bg-blue-50 text-blue-700 border-blue-200',
-      'CREATE': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      'EDIT': 'bg-amber-50 text-amber-700 border-amber-200',
-      'DELETE': 'bg-rose-50 text-rose-700 border-rose-200',
-      'EXPORT': 'bg-purple-50 text-purple-700 border-purple-200',
-      'APPROVE': 'bg-teal-50 text-teal-700 border-teal-200'
+      VIEW: 'bg-[#EFF6FF] text-[#1E3A8A] border-[#1E3A8A]/20 dark:bg-sky-950/60 dark:text-[#93C5FD] dark:border-sky-800/70',
+      CREATE: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
+      EDIT: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
+      DELETE: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70',
+      EXPORT: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70',
+      APPROVE: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/70'
     };
 
-    const badgeStyle = badgeColorMap[actNameUpper] || 'bg-slate-100 text-slate-700 border-slate-200';
+    const badgeStyle = badgeColorMap[actNameUpper] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
 
     html += `
-      <label class="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-none hover:border-brand-medium/50 hover:shadow-2xs transition cursor-pointer select-none group">
+      <label class="flex items-center justify-between p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-none hover:border-[#1E3A8A]/45 dark:hover:border-[#93C5FD]/45 transition cursor-pointer select-none group">
         <div class="flex items-center gap-2.5 min-w-0 pr-1">
-          <input 
-            type="checkbox" 
-            value="${actId}" 
-            data-action-name="${actNameUpper}" 
-            ${isChecked ? 'checked' : ''} 
-            class="resource-action-checkbox h-4 w-4 rounded border-slate-300 text-brand-dark focus:ring-brand-dark/20 cursor-pointer"
+          <input
+            type="checkbox"
+            value="${actId}"
+            data-action-name="${esc(actNameUpper)}"
+            ${isChecked ? 'checked' : ''}
+            class="resource-action-checkbox h-4 w-4 rounded-none border-slate-300 dark:border-slate-600 text-[#1E3A8A] accent-[#1E3A8A] focus:ring-[#1E3A8A]/25 cursor-pointer shrink-0"
           >
           <div class="min-w-0">
-            <span class="text-xs font-bold text-slate-800 tracking-tight block truncate">${act.action_name}</span>
-            ${act.description ? `<span class="text-[9.5px] text-slate-400 font-medium block truncate" title="${act.description}">${act.description}</span>` : ''}
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight block truncate">${esc(actLabel)}</span>
+            ${actDesc ? `<span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate" title="${esc(actDesc)}">${esc(actDesc)}</span>` : ''}
           </div>
         </div>
-        <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-none border ${badgeStyle} shrink-0">
-          ${actNameUpper}
+        <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-none border ${badgeStyle} shrink-0">
+          ${esc(actNameUpper)}
         </span>
       </label>
     `;
@@ -183,23 +280,27 @@ function applyActionHelper(type) {
 }
 
 function closeResourceModal() {
-  hideModalOverlay('resourceModal', 'resourceModalCard');
+  rsCloseModal('resourceModal', 'resourceModalCard');
 }
 
 function openArchiveResourceModal(id) {
-  const res = systemResources.find(r => r.id === id);
+  dismissAllResourcePopovers();
+  const res = systemResources.find(r => Number(r.id) === Number(id));
   if (!res) return;
 
-  archiveTargetResourceId = id;
+  archiveTargetResourceId = Number(res.id);
+  const normName = typeof window.normalizeResourceLabel === 'function'
+    ? window.normalizeResourceLabel(res.name || '')
+    : (res.name || '');
   const targetNameEl = document.getElementById('archiveTargetName');
-  if (targetNameEl) targetNameEl.textContent = `Resource: ${res.name}`;
+  if (targetNameEl) targetNameEl.textContent = `Resource: ${normName}`;
 
-  showModalOverlay('archiveModal', 'archiveModalCard');
+  rsOpenModal('archiveModal', 'archiveModalCard');
 }
 
 function closeArchiveModal() {
   archiveTargetResourceId = null;
-  hideModalOverlay('archiveModal', 'archiveModalCard');
+  rsCloseModal('archiveModal', 'archiveModalCard');
 }
 
 async function confirmArchiveResource() {
@@ -211,50 +312,56 @@ async function confirmArchiveResource() {
 }
 
 async function toggleResourceStatus(id) {
-  const res = systemResources.find(r => r.id === id);
+  const res = systemResources.find(r => Number(r.id) === Number(id));
   if (!res) return;
 
-  const nextStatus = res.status === 'Active' ? 'Inactive' : 'Active';
+  const nextStatus = String(res.status || '').trim().toLowerCase() === 'active' ? 'Inactive' : 'Active';
   if (typeof updateResourceStatusInDb === 'function') await updateResourceStatusInDb(id, nextStatus);
 }
 
 function openDeleteConfirmModal(id = null) {
+  dismissAllResourcePopovers();
   const isSuperAdmin = currentUserScope ? !!currentUserScope.is_superadmin : false;
-  const grantedActions = currentUserScope ? (currentUserScope.granted_actions || []) : [];
+  const grantedActions = currentUserScope
+    ? (currentUserScope.granted_actions || []).map(a => String(a).toUpperCase())
+    : [];
   const canDelete = isSuperAdmin || grantedActions.includes('DELETE');
 
   if (!canDelete) {
-    if (typeof showToast === 'function') showToast('Forbidden. View-only access level cannot delete system resources.');
+    if (typeof showToast === 'function') showToast('Forbidden. View-only access level cannot delete system resources.', true);
     return;
   }
 
   const targetInfoEl = document.getElementById('deleteTargetInfo');
 
   if (id) {
-    window.singleDeleteTargetResourceId = id;
-    const res = (window.systemResources || []).find(r => r.id === id);
-    if (targetInfoEl) targetInfoEl.textContent = res ? `Resource: ${res.name}` : `Resource ID #${id}`;
+    window.singleDeleteTargetResourceId = Number(id);
+    const res = (window.systemResources || []).find(r => Number(r.id) === Number(id));
+    const normName = res && typeof window.normalizeResourceLabel === 'function'
+      ? window.normalizeResourceLabel(res.name || '')
+      : (res ? res.name : '');
+    if (targetInfoEl) targetInfoEl.textContent = res ? `Resource: ${normName}` : `Resource ID #${id}`;
   } else {
     window.singleDeleteTargetResourceId = null;
     const count = (window.selectedArchivedResourceIds || []).length;
     if (count === 0) {
-      if (typeof showToast === 'function') showToast('No archived resources selected.');
+      if (typeof showToast === 'function') showToast('No archived resources selected.', true);
       return;
     }
     if (targetInfoEl) targetInfoEl.textContent = `${count} selected archived resource(s)`;
   }
 
-  showModalOverlay('deleteConfirmModal', 'deleteConfirmModalCard');
+  rsOpenModal('deleteConfirmModal', 'deleteConfirmModalCard');
 }
 
 function closeDeleteConfirmModal() {
   window.singleDeleteTargetResourceId = null;
-  hideModalOverlay('deleteConfirmModal', 'deleteConfirmModalCard');
+  rsCloseModal('deleteConfirmModal', 'deleteConfirmModalCard');
 }
 
 async function confirmPermanentDelete() {
   const targetIds = window.singleDeleteTargetResourceId ? [window.singleDeleteTargetResourceId] : (window.selectedArchivedResourceIds || []);
-  
+
   closeDeleteConfirmModal();
 
   if (targetIds.length === 0) return;
@@ -276,4 +383,3 @@ window.toggleResourceStatus = toggleResourceStatus;
 window.openDeleteConfirmModal = openDeleteConfirmModal;
 window.closeDeleteConfirmModal = closeDeleteConfirmModal;
 window.confirmPermanentDelete = confirmPermanentDelete;
-

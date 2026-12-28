@@ -8,7 +8,7 @@ function checkPasswordStrength() {
   const val = inputEl.value;
   let score = 0;
 
-  rules.forEach(function(rule) {
+  rules.forEach(function (rule) {
     const met = rule.regex.test(val);
     const iconEl = document.getElementById('icon-' + rule.id);
     const ruleEl = document.getElementById('rule-' + rule.id);
@@ -18,19 +18,23 @@ function checkPasswordStrength() {
     if (met) {
       score++;
       iconEl.className = 'h-4 w-4 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 transition-all duration-200';
-      iconEl.innerHTML = '<i class="fa-solid fa-check text-[7px] text-white"></i>';
+      iconEl.innerHTML = '<i data-lucide="check" stroke-width="2.5" class="w-2.5 h-2.5 text-white" aria-hidden="true"></i>';
       ruleEl.classList.remove('text-slate-400', 'text-rose-500');
       ruleEl.classList.add('text-emerald-600');
     } else if (val.length > 0) {
-      iconEl.className = 'h-4 w-4 rounded-full bg-rose-100 flex items-center justify-center shrink-0 transition-all duration-200';
-      iconEl.innerHTML = '<i class="fa-solid fa-xmark text-[7px] text-rose-500"></i>';
+      iconEl.className = 'h-4 w-4 rounded-full bg-rose-100 dark:bg-rose-950/60 flex items-center justify-center shrink-0 transition-all duration-200';
+      iconEl.innerHTML = '<i data-lucide="x" stroke-width="2.5" class="w-2.5 h-2.5 text-rose-500" aria-hidden="true"></i>';
       ruleEl.classList.remove('text-slate-400', 'text-emerald-600');
       ruleEl.classList.add('text-rose-500');
     } else {
-      iconEl.className = 'h-4 w-4 rounded-full bg-slate-200 flex items-center justify-center shrink-0 transition-all duration-200';
-      iconEl.innerHTML = '<i class="fa-solid fa-minus text-[7px] text-slate-400"></i>';
+      iconEl.className = 'h-4 w-4 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 transition-all duration-200';
+      iconEl.innerHTML = '<i data-lucide="minus" stroke-width="2" class="w-2.5 h-2.5 text-slate-400" aria-hidden="true"></i>';
       ruleEl.classList.remove('text-emerald-600', 'text-rose-500');
       ruleEl.classList.add('text-slate-400');
+    }
+
+    if (typeof window.initLucideIcons === 'function') {
+      window.initLucideIcons(iconEl);
     }
   });
 
@@ -55,7 +59,7 @@ function updateStrengthBar(score, length) {
   if (label) {
     if (length === 0) {
       label.textContent = 'Enter a password to evaluate strength';
-      label.className = 'text-[10px] font-bold text-slate-300 leading-none tracking-wide';
+      label.className = 'text-[10px] font-bold text-slate-300 dark:text-slate-600 leading-none tracking-wide';
     } else {
       label.textContent = barLabels[score - 1] || 'Too Weak';
       label.className = 'text-[10px] font-bold leading-none tracking-wide ' + (labelColors[score - 1] || 'text-rose-500');

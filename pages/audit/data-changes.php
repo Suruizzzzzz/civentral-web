@@ -7,15 +7,29 @@ require_once __DIR__ . '/../../src/bootstrap.php';
 
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
+
+$auditCssVer = @filemtime(__DIR__ . '/../../assets/css/audit/audit.css') ?: time();
+$auditExportVer = @filemtime(__DIR__ . '/../../assets/js/audit/audit-export.js') ?: time();
+$auditUtilsVer = @filemtime(__DIR__ . '/../../assets/js/audit/shared/utils.js') ?: time();
+$auditToastVer = @filemtime(__DIR__ . '/../../assets/js/audit/shared/toast.js') ?: time();
+$auditEnhancersVer = @filemtime(__DIR__ . '/../../assets/js/audit/shared/ui-enhancers.js') ?: time();
+$dcApiVer = @filemtime(__DIR__ . '/../../assets/js/audit/data-changes/api.js') ?: time();
+$dcUiVer = @filemtime(__DIR__ . '/../../assets/js/audit/data-changes/ui.js') ?: time();
+$dcFiltersVer = @filemtime(__DIR__ . '/../../assets/js/audit/data-changes/filters.js') ?: time();
+$dcModalVer = @filemtime(__DIR__ . '/../../assets/js/audit/data-changes/modal.js') ?: time();
+$dcEventsVer = @filemtime(__DIR__ . '/../../assets/js/audit/data-changes/events.js') ?: time();
+$dcAppVer = @filemtime(__DIR__ . '/../../assets/js/audit/data-changes/app.js') ?: time();
 ?>
 
-<main class="flex-1 p-6 md:p-8 w-full space-y-6 overflow-y-auto bg-slate-50">
+<link rel="stylesheet" href="<?= $basePath ?>assets/css/audit/audit.css?v=<?= $auditCssVer ?>">
+
+<main class="flex-1 p-6 md:p-8 w-full space-y-6 overflow-y-auto">
 
   <!-- Page Header -->
-  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
     <div class="space-y-1">
       <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-        Data Mutation & Records Audit
+        Data Mutation &amp; Records Audit
       </h1>
       <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-normal max-w-3xl leading-relaxed">
         Track structural row edits, history changes, and delta record mutations to maximize data accountability.
@@ -24,31 +38,34 @@ include '../../includes/sidebar.php';
 
     <!-- Non-Destructive Action Controls -->
     <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
-      <button onclick="refreshLogs()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 border border-[#B4D4FF] text-[#176B87] bg-[#EEF5FF] hover:bg-[#86B6F6]/20 font-bold rounded-none text-xs tracking-wide transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#86B6F6]/40 shadow-sm dark:bg-slate-800 dark:border-slate-600 dark:text-[#86B6F6] dark:hover:bg-slate-700">
-        <i class="fa-solid fa-rotate text-[#86B6F6] dark:text-[#86B6F6]"></i>
+      <button type="button" onclick="refreshLogs()"
+              data-popover-title="Refresh Mutation Logs"
+              data-popover-sub="Fetch latest deltas"
+              class="au-action-popover-trigger inline-flex items-center justify-center gap-2 px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-none text-xs tracking-wide transition cursor-pointer">
+        <i data-lucide="refresh-cw" stroke-width="1.75" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"></i>
         <span>Refresh Log</span>
       </button>
 
-      <!-- Export Dropdown -->
       <div class="relative inline-block text-left" id="exportDropdownContainer">
-        <button id="exportDropdownBtn" onclick="toggleExportDropdown(event)"
-          class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-none text-xs tracking-wide transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400/50 shadow-sm">
-          <i class="fa-solid fa-file-export"></i>
+        <button type="button" id="exportDropdownBtn" onclick="toggleExportDropdown(event)"
+                aria-haspopup="true" aria-expanded="false"
+                class="au-navy-btn inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] border border-[#1E3A8A] text-white font-semibold rounded-none text-xs tracking-wide transition cursor-pointer">
+          <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
           <span>Export Logs</span>
-          <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-3.5 h-3.5 au-export-chevron opacity-85"></i>
         </button>
-        <!-- Dropdown Card -->
-        <div id="exportDropdownMenu" class="hidden absolute right-0 mt-2 w-52 bg-white border border-[#B4D4FF] rounded-none shadow-xl py-1.5 z-50 text-xs text-slate-600 transition-all transform scale-95 origin-top-right dark:bg-slate-800 dark:border-slate-600">
-          <a href="#" onclick="exportLogs('PDF', event)" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EEF5FF] text-slate-700 transition font-bold rounded-none mx-1 dark:text-slate-200 dark:hover:bg-slate-700">
-            <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
+
+        <div id="exportDropdownMenu" class="hidden absolute right-0 mt-1.5 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-none shadow-xl py-1.5 z-50 text-xs text-slate-700 dark:text-slate-200 transition-all duration-150 transform scale-95 opacity-0 origin-top-right">
+          <a href="#" onclick="exportLogs('PDF', event)" class="flex items-center gap-2.5 px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition font-semibold">
+            <i data-lucide="file-text" stroke-width="1.75" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
             <span>Export to PDF</span>
           </a>
-          <a href="#" onclick="exportLogs('Excel', event)" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EEF5FF] text-slate-700 transition font-bold rounded-none mx-1 dark:text-slate-200 dark:hover:bg-slate-700">
-            <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i>
+          <a href="#" onclick="exportLogs('Excel', event)" class="flex items-center gap-2.5 px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition font-semibold">
+            <i data-lucide="file-spreadsheet" stroke-width="1.75" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
             <span>Export to Excel</span>
           </a>
-          <a href="#" onclick="exportLogs('CSV', event)" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EEF5FF] text-slate-700 transition font-bold rounded-none mx-1 dark:text-slate-200 dark:hover:bg-slate-700">
-            <i class="fa-solid fa-file-csv text-emerald-500 text-sm"></i>
+          <a href="#" onclick="exportLogs('CSV', event)" class="flex items-center gap-2.5 px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition font-semibold">
+            <i data-lucide="file-down" stroke-width="1.75" class="w-4 h-4 text-[#1E3A8A] dark:text-blue-300"></i>
             <span>Download CSV</span>
           </a>
         </div>
@@ -57,241 +74,232 @@ include '../../includes/sidebar.php';
   </div>
 
   <!-- Policy Information Banner -->
-  <div class="bg-blue-50 border border-blue-200 rounded-none p-4 flex items-start gap-3.5 text-xs text-blue-900 leading-relaxed font-semibold">
-    <div class="h-6 w-6 rounded-none bg-blue-100 flex items-center justify-center shrink-0 text-blue-700">
-      <i class="fa-solid fa-circle-info"></i>
+  <div class="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 rounded-none p-4 flex items-start gap-3.5 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+    <div class="h-7 w-7 rounded-none bg-blue-100/80 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center shrink-0 text-[#1E3A8A] dark:text-blue-300 mt-0.5">
+      <i data-lucide="info" stroke-width="1.75" class="w-4 h-4"></i>
     </div>
     <div>
-      <h4 class="font-bold text-blue-950">Read-Only Immutable Mutation Trail</h4>
-      <p class="text-[10px] text-blue-800 mt-0.5">
+      <h4 class="font-bold text-slate-900 dark:text-white">Read-Only Immutable Mutation Trail</h4>
+      <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
         To maintain absolute municipal portal compliance and trust parameters, the log record database is permanently protected against administrative deletes, structural updates, or edits.
       </p>
     </div>
   </div>
 
   <!-- Search & Filter Controls -->
-  <div class="bg-white border border-slate-200 rounded-none shadow-xs p-5 md:p-6 space-y-4">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <div class="flex items-center gap-2 text-slate-900">
-        <i class="fa-solid fa-sliders text-xs text-slate-400"></i>
-        <h3 class="text-xs font-bold uppercase tracking-wider">Search & Filter Controls</h3>
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 md:p-6 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800 pb-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sliders-horizontal" stroke-width="1.75" class="w-3.5 h-3.5 text-[#1E3A8A] dark:text-blue-300"></i>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Search &amp; Filter Controls</h3>
       </div>
-      <button onclick="resetFilters()" class="text-xs font-bold text-[#0f172a] hover:text-[#1e3a8a] transition flex items-center gap-1.5 focus:outline-none cursor-pointer">
-        <i class="fa-solid fa-rotate-right text-[10px]"></i>
-        Reset Filters
+      <button type="button" onclick="resetFilters()"
+              class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition flex items-center gap-1.5 cursor-pointer">
+        <i data-lucide="rotate-ccw" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+        <span>Reset Filters</span>
       </button>
     </div>
 
-    <!-- Filters Fields Grid -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- Search Query -->
       <div class="space-y-1.5">
-        <label class="text-[10px] font-black uppercase tracking-wider text-slate-400 block" for="filterSearch">Search Query</label>
+        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block" for="filterSearch">Search Query</label>
         <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <i class="fa-solid fa-magnifying-glass text-xs"></i>
-          </span>
+          <i data-lucide="search" stroke-width="1.75" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none"></i>
           <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="e.g. Record ID, User, Action, Description..."
-            class="w-full bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-none pl-10 pr-4 py-2.5 focus:outline-none focus:border-[#0f172a] focus:ring-2 focus:ring-[#0f172a]/10 transition placeholder-slate-400">
+                 class="w-full bg-slate-50/60 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-medium text-xs rounded-none pl-9 pr-3 py-2 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-[#1E3A8A] dark:focus:border-blue-400 transition">
         </div>
       </div>
 
-      <!-- Date Range Picker -->
       <div class="space-y-1.5">
-        <label class="text-[10px] font-black uppercase tracking-wider text-slate-400 block" for="filterDate">Date Picker</label>
+        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block" for="filterDate">Date Picker</label>
         <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <i class="fa-solid fa-calendar text-xs"></i>
-          </span>
+          <i data-lucide="calendar" stroke-width="1.75" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none"></i>
           <input type="date" id="filterDate" onchange="applyFilters()"
-            class="w-full bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-none pl-10 pr-4 py-2.5 focus:outline-none focus:border-[#0f172a] focus:ring-2 focus:ring-[#0f172a]/10 transition">
+                 class="w-full bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-none pl-9 pr-3 py-2 focus:outline-none focus:border-[#1E3A8A] dark:focus:border-blue-400 transition tabular-nums">
         </div>
       </div>
 
-      <!-- Affected Module Selector -->
       <div class="space-y-1.5">
-        <label class="text-[10px] font-black uppercase tracking-wider text-slate-400 block" for="filterModule">Affected Module</label>
-        <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <i class="fa-solid fa-cubes text-xs"></i>
-          </span>
-          <select id="filterModule" onchange="applyFilters()"
-            class="w-full bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-none pl-10 pr-4 py-2.5 appearance-none focus:outline-none focus:border-[#0f172a] focus:ring-2 focus:ring-[#0f172a]/10 transition cursor-pointer">
-            <option value="All">All Modules</option>
-          </select>
-          <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
-            <i class="fa-solid fa-chevron-down text-[9px]"></i>
-          </span>
-        </div>
+        <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block" for="filterModule">Affected Module</label>
+        <select id="filterModule" onchange="applyFilters()" class="w-full">
+          <option value="All">All Modules</option>
+        </select>
       </div>
     </div>
   </div>
 
   <!-- Data Mutation Trail Table Card -->
-  <div class="bg-white border border-slate-200 rounded-none shadow-xs overflow-hidden flex flex-col">
-    <div class="overflow-x-auto overflow-y-auto max-h-[600px] w-full custom-scrollbar">
-      <table class="w-full text-left border-collapse min-w-[1200px]">
-        <thead class="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-          <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            <th class="py-3 px-4">Change ID</th>
-            <th class="py-3 px-4">Timestamp</th>
-            <th class="py-3 px-4">Actor</th>
-            <th class="py-3 px-4">Coordinates</th>
-            <th class="py-3 px-4">Action / Field</th>
-            <th class="py-3 px-4">Target Entity</th>
-            <th class="py-3 px-4">Result Status</th>
-            <th class="py-3 px-4">Description / Justification</th>
-            <th class="py-3 px-4 text-center">Action</th>
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none overflow-hidden flex flex-col">
+    <div class="au-table-scroll overflow-x-auto overflow-y-auto max-h-[600px] w-full custom-scrollbar">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 z-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900">
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Change ID</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Timestamp</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Actor</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Coordinates</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Action / Field</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Target Entity</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20 whitespace-nowrap">Result Status</th>
+            <th class="py-3 px-3.5 bg-white dark:bg-slate-900 sticky top-0 z-20">Description / Justification</th>
+            <th class="py-3 px-4 pr-5 bg-white dark:bg-slate-900 sticky top-0 z-20 text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
-        <tbody id="mutationTableBody" class="divide-y divide-slate-100 text-xs">
-          <!-- Dynamically populated from MySQL Database -->
+        <tbody id="mutationTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
+          <?php for ($sk = 0; $sk < 4; $sk++): ?>
+          <tr class="animate-pulse">
+            <td class="py-3.5 px-3.5"><div class="h-3.5 w-14 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-3.5 w-28 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none"></div></td>
+            <td class="py-3.5 px-3.5"><div class="h-3 w-36 bg-slate-100 dark:bg-slate-800/70 rounded-none"></div></td>
+            <td class="py-3.5 px-4 pr-5 text-right"><div class="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none ml-auto"></div></td>
+          </tr>
+          <?php endfor; ?>
         </tbody>
       </table>
     </div>
 
-    <!-- Pagination Footer Container (50 per page) -->
+    <!-- Pagination Footer -->
     <div id="paginationFooter" class="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <!-- Left Side: Record Counter -->
-      <div id="paginationInfo" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+      <div id="paginationInfo" class="text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
         Showing <span id="paginationStart" class="font-semibold text-slate-700 dark:text-slate-200">0</span> to <span id="paginationEnd" class="font-semibold text-slate-700 dark:text-slate-200">0</span> of <span id="paginationTotal" class="font-semibold text-slate-700 dark:text-slate-200">0</span> records
       </div>
 
-      <!-- Right Side: Segmented Numbered Pagination Bar -->
-      <nav class="inline-flex -space-x-px border border-slate-200 dark:border-slate-700 rounded-none shadow-xs" aria-label="Pagination" id="paginationControls">
-        <!-- Previous Button -->
-        <button type="button" class="px-3 py-1.5 text-xs font-medium text-slate-300 dark:text-slate-600 bg-slate-50/50 dark:bg-slate-800/30 cursor-not-allowed" disabled>
-          <i class="fa-solid fa-chevron-left text-[10px]"></i>
+      <nav class="inline-flex -space-x-px border border-slate-200 dark:border-slate-700 rounded-none" aria-label="Pagination" id="paginationControls">
+        <button type="button" class="px-3 py-1.5 text-xs font-medium text-slate-300 dark:text-slate-600 bg-slate-50/50 dark:bg-slate-800/30 cursor-not-allowed" disabled aria-label="Previous Page">
+          <i data-lucide="chevron-left" stroke-width="2" class="w-3.5 h-3.5"></i>
         </button>
-
-        <!-- Page Number Sequence -->
-        <button type="button" class="px-3.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50/80 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-600/60 z-10 cursor-default">1</button>
-
-        <!-- Next Button -->
-        <button type="button" class="px-3 py-1.5 text-xs font-medium text-slate-300 dark:text-slate-600 bg-slate-50/50 dark:bg-slate-800/30 cursor-not-allowed border-l border-slate-200 dark:border-slate-700" disabled>
-          <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <button type="button" class="px-3.5 py-1.5 text-xs font-bold text-[#1E3A8A] dark:text-blue-300 bg-blue-50/80 dark:bg-blue-950/40 border border-[#1E3A8A]/30 dark:border-blue-500/40 z-10 cursor-default">1</button>
+        <button type="button" class="px-3 py-1.5 text-xs font-medium text-slate-300 dark:text-slate-600 bg-slate-50/50 dark:bg-slate-800/30 cursor-not-allowed border-l border-slate-200 dark:border-slate-700" disabled aria-label="Next Page">
+          <i data-lucide="chevron-right" stroke-width="2" class="w-3.5 h-3.5"></i>
         </button>
       </nav>
     </div>
   </div>
 
   <!-- Snapshot Inspection Modal -->
-  <div id="mutationDetailsModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[9999] overflow-y-auto p-4 sm:p-6 flex items-center justify-center transition-all duration-300">
-    <div id="modalCard" class="bg-white border border-slate-200 shadow-2xl rounded-none w-full max-w-3xl max-h-[85vh] my-auto overflow-hidden flex flex-col transform scale-95 opacity-0 transition-all duration-300">
-      
+  <div id="mutationDetailsModal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-[9999] overflow-y-auto p-4 sm:p-6 flex items-center justify-center transition-all duration-200">
+    <div id="modalCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-none w-full max-w-3xl max-h-[85vh] my-auto overflow-hidden flex flex-col transform scale-95 opacity-0 transition-all duration-200">
+
       <!-- Modal Header -->
-      <div class="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200/80 bg-slate-50 flex items-center justify-between shrink-0">
+      <div class="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
-          <div class="h-9 w-9 rounded-none bg-slate-900 flex items-center justify-center text-white text-sm shadow-sm">
-            <i class="fa-solid fa-code-compare"></i>
+          <div class="h-8 w-8 rounded-none bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-[#1E3A8A] dark:text-blue-300 shrink-0">
+            <i data-lucide="git-compare" stroke-width="1.75" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-sm font-black text-slate-900">Record Delta Visualizer</h3>
-            <span id="modalMutId" class="font-mono text-[10px] font-black text-slate-400 uppercase">—</span>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Record Delta Visualizer</h3>
+            <span id="modalMutId" class="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tabular-nums">—</span>
           </div>
         </div>
+        <button type="button" onclick="closeMutationModal()" aria-label="Close modal"
+                class="h-8 w-8 rounded-none flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <i data-lucide="x" stroke-width="1.75" class="w-4 h-4"></i>
+        </button>
       </div>
 
       <!-- Modal Body -->
       <div class="p-4 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar text-xs flex-1">
-        
-        <!-- Summary Context Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 border border-slate-200/60 p-4 rounded-none">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 rounded-none">
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Audit Actor</span>
-            <span id="modalActor" class="font-bold text-slate-800">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">Audit Actor</span>
+            <span id="modalActor" class="font-semibold text-slate-900 dark:text-white">—</span>
           </div>
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Timestamp (Asia/Manila)</span>
-            <span id="modalTime" class="font-bold text-slate-800 font-mono">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">Timestamp (Asia/Manila)</span>
+            <span id="modalTime" class="font-semibold text-slate-900 dark:text-white font-mono tabular-nums">—</span>
           </div>
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Affected Module</span>
-            <span id="modalModule" class="font-bold text-slate-800">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">Affected Module</span>
+            <span id="modalModule" class="font-semibold text-slate-900 dark:text-white">—</span>
           </div>
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Record Identifier</span>
-            <span id="modalRecord" class="font-bold text-slate-800 font-mono">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">Record Identifier</span>
+            <span id="modalRecord" class="font-semibold text-slate-900 dark:text-white font-mono tabular-nums">—</span>
           </div>
         </div>
 
-        <!-- Audit Metadata & Network Context -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-100/70 border border-slate-200/80 p-3.5 rounded-none font-mono text-[10px]">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3.5 rounded-none font-mono text-[11px]">
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Client IP Address</span>
-            <span id="modalIp" class="font-bold text-slate-700">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5 font-sans">Client IP Address</span>
+            <span id="modalIp" class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">—</span>
           </div>
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Request Method</span>
-            <span id="modalMethod" class="font-bold text-slate-700">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5 font-sans">Request Method</span>
+            <span id="modalMethod" class="font-semibold text-slate-700 dark:text-slate-200">—</span>
           </div>
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">API Endpoint</span>
-            <span id="modalUri" class="font-bold text-slate-700 truncate block" title="—">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5 font-sans">API Endpoint</span>
+            <span id="modalUri" class="font-semibold text-slate-700 dark:text-slate-200 truncate block" title="—">—</span>
           </div>
           <div>
-            <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">User Agent / OS</span>
-            <span id="modalBrowser" class="font-bold text-slate-700 truncate block" title="—">—</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5 font-sans">User Agent / OS</span>
+            <span id="modalBrowser" class="font-semibold text-slate-700 dark:text-slate-200 truncate block font-sans" title="—">—</span>
           </div>
         </div>
 
-        <!-- Delta comparison visualizer boxes -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Old Value block -->
-          <div class="bg-rose-50/50 border border-rose-200/60 rounded-none p-4 space-y-1.5">
-            <span class="text-[8px] font-black uppercase tracking-wider text-rose-600 block">Original Parameter State</span>
-            <div class="flex items-baseline gap-2">
-              <span id="modalFieldOldLabel" class="text-[10px] font-bold text-slate-500">Action:</span>
-              <span id="modalOldValue" class="text-xs font-bold text-rose-700 line-through bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-none">—</span>
+          <div class="bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-800/60 rounded-none p-4 space-y-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300 block">Original Parameter State</span>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="modalFieldOldLabel" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Action:</span>
+              <span id="modalOldValue" class="text-xs font-semibold text-rose-700 dark:text-rose-300 line-through bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 px-2 py-0.5 rounded-none">—</span>
             </div>
           </div>
-          
-          <!-- New Value block -->
-          <div class="bg-emerald-50/50 border border-emerald-200 rounded-none p-4 space-y-1.5">
-            <span class="text-[8px] font-black uppercase tracking-wider text-emerald-700 block">Committed Mutation State</span>
-            <div class="flex items-baseline gap-2">
-              <span id="modalFieldNewLabel" class="text-[10px] font-bold text-slate-500">Action:</span>
-              <span id="modalNewValue" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-none">—</span>
+
+          <div class="bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/60 rounded-none p-4 space-y-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">Committed Mutation State</span>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="modalFieldNewLabel" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Action:</span>
+              <span id="modalNewValue" class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-none">—</span>
             </div>
           </div>
         </div>
 
-        <!-- Split Screen Code Comparison -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Left side: Original JSON -->
           <div class="space-y-1.5">
-            <span class="text-[9px] font-black uppercase tracking-wider text-slate-400">Original Record Snapshot</span>
-            <pre class="bg-slate-900 text-slate-200 p-4 rounded-none text-[10px] font-mono overflow-x-auto border border-slate-800 shadow-inner max-h-48 custom-scrollbar"><code id="modalOldJson">{}</code></pre>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">Original Record Snapshot</span>
+            <pre class="bg-slate-950 text-slate-200 p-4 rounded-none text-[11px] font-mono overflow-x-auto border border-slate-800 max-h-48 custom-scrollbar"><code id="modalOldJson">{}</code></pre>
           </div>
 
-          <!-- Right side: Modified JSON -->
           <div class="space-y-1.5">
-            <span class="text-[9px] font-black uppercase tracking-wider text-slate-400">Committed Audit Context Snapshot</span>
-            <pre class="bg-slate-900 text-slate-200 p-4 rounded-none text-[10px] font-mono overflow-x-auto border border-slate-800 shadow-inner max-h-48 custom-scrollbar"><code id="modalNewJson">{}</code></pre>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">Committed Audit Context Snapshot</span>
+            <pre class="bg-slate-950 text-slate-200 p-4 rounded-none text-[11px] font-mono overflow-x-auto border border-slate-800 max-h-48 custom-scrollbar"><code id="modalNewJson">{}</code></pre>
           </div>
         </div>
 
-        <!-- Justification Description -->
-        <div class="bg-slate-50 border border-slate-200/60 p-4 rounded-none space-y-1">
-          <span class="text-[8px] font-black uppercase tracking-wider text-slate-400 block">Mutation Justification</span>
-          <p id="modalReason" class="text-[11px] font-bold text-slate-700 leading-relaxed">—</p>
+        <div class="bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 rounded-none space-y-1">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">Mutation Justification</span>
+          <p id="modalReason" class="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">—</p>
         </div>
       </div>
 
       <!-- Modal Footer -->
-      <div class="px-6 py-4 border-t border-slate-200/80 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
-        <button onclick="closeMutationModal()" class="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold rounded-none text-xs tracking-wide transition cursor-pointer focus:outline-none">
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeMutationModal()"
+                class="px-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold rounded-none text-xs transition cursor-pointer">
           Close Details
         </button>
       </div>
-
     </div>
   </div>
 
-
 </main>
 
-<script src="../../assets/js/audit/audit-export.js"></script>
-<script src="../../assets/js/audit/data-changes.js"></script>
+<script>window.__dcDirectScriptsLoaded = true;</script>
+<script src="<?= $basePath ?>assets/js/audit/audit-export.js?v=<?= $auditExportVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/shared/utils.js?v=<?= $auditUtilsVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/shared/toast.js?v=<?= $auditToastVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/shared/ui-enhancers.js?v=<?= $auditEnhancersVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/data-changes/api.js?v=<?= $dcApiVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/data-changes/ui.js?v=<?= $dcUiVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/data-changes/filters.js?v=<?= $dcFiltersVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/data-changes/modal.js?v=<?= $dcModalVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/data-changes/events.js?v=<?= $dcEventsVer ?>"></script>
+<script src="<?= $basePath ?>assets/js/audit/data-changes/app.js?v=<?= $dcAppVer ?>"></script>
 
 <?php include '../../includes/footer.php'; ?>

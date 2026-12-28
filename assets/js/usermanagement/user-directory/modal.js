@@ -1,29 +1,51 @@
 // USER DIRECTORY MODALS
 
+function dismissAllUserDirectoryPopovers() {
+  if (typeof window.hideUserDirectoryPopover === 'function') window.hideUserDirectoryPopover();
+  ['udActionFloatingPopover', 'mmActionFloatingPopover', 'rmActionFloatingPopover', 'asActionFloatingPopover'].forEach((pid) => {
+    const popEl = document.getElementById(pid);
+    if (popEl && popEl.classList) {
+      popEl.classList.remove('opacity-100', 'translate-y-0');
+      popEl.classList.add('opacity-0', 'translate-y-1', 'hidden');
+    }
+  });
+}
+
 // MODAL CONTROL HELPERS
 function openModal(id) {
+  if (!id || typeof id !== 'string') return;
+  dismissAllUserDirectoryPopovers();
   const modal = document.getElementById(id);
-  if (!modal) return;
+  if (!modal || !modal.classList) return;
   modal.classList.remove('opacity-0', 'pointer-events-none');
   modal.classList.add('opacity-100', 'pointer-events-auto');
-  const card = modal.querySelector('.transform');
-  if (card) {
+  const card = typeof modal.querySelector === 'function' ? modal.querySelector('.transform') : null;
+  if (card && card.classList) {
     card.classList.remove('scale-95');
     card.classList.add('scale-100');
   }
 }
 
 function closeModal(id) {
+  if (typeof window.closeAllUserDirectoryDropdowns === 'function') {
+    window.closeAllUserDirectoryDropdowns();
+  }
+  if (!id || typeof id !== 'string') return;
   const modal = document.getElementById(id);
-  if (!modal) return;
+  if (!modal || !modal.classList) return;
   modal.classList.remove('opacity-100', 'pointer-events-auto');
   modal.classList.add('opacity-0', 'pointer-events-none');
-  const card = modal.querySelector('.transform');
-  if (card) {
+  const card = typeof modal.querySelector === 'function' ? modal.querySelector('.transform') : null;
+  if (card && card.classList) {
     card.classList.remove('scale-100');
     card.classList.add('scale-95');
   }
 }
+
+window.udOpenModal = openModal;
+window.udCloseModal = closeModal;
+window.openModal = openModal;
+window.closeModal = closeModal;
 
 // VIEW PROFILE MODAL
 function openViewModal(userId) {
@@ -34,11 +56,20 @@ function openViewModal(userId) {
   const fullName = (rawFullName && rawFullName.trim()) ? rawFullName.trim() : '—';
   const rawInitials = typeof getUserInitials === 'function' ? getUserInitials(user) : '';
   const initials = (rawInitials && rawInitials.trim()) ? rawInitials.trim() : '—';
-  const roleName = (user.roles && user.roles.role_name) ? user.roles.role_name : (user.role || 'Staff');
-  const posName = (user.positions && user.positions.position_name) ? user.positions.position_name : 'Unassigned';
-  const deptName = (user.positions && user.positions.departments && user.positions.departments.department_name)
+  const rawRoleName = (user.roles && user.roles.role_name) ? user.roles.role_name : (user.role || 'Staff');
+  const roleName = (typeof window.normalizeUserRoleLabel === 'function')
+    ? (window.normalizeUserRoleLabel(rawRoleName) || 'Staff')
+    : rawRoleName;
+  const rawPosName = (user.positions && user.positions.position_name) ? user.positions.position_name : 'Unassigned';
+  const posName = (typeof window.normalizeUserRoleLabel === 'function')
+    ? (window.normalizeUserRoleLabel(rawPosName) || 'Unassigned')
+    : rawPosName;
+  const rawDeptName = (user.positions && user.positions.departments && user.positions.departments.department_name)
     ? user.positions.departments.department_name
     : (user.department_name || 'Unassigned');
+  const deptName = (typeof window.normalizeUserRoleLabel === 'function')
+    ? (window.normalizeUserRoleLabel(rawDeptName) || 'Unassigned')
+    : rawDeptName;
 
   const elName = document.getElementById('viewName');
   const elEmail = document.getElementById('viewEmail');
@@ -61,7 +92,12 @@ function openViewModal(userId) {
 
   if (user.profile_picture && user.profile_picture !== 'default-avatar.png') {
     if (imgEl && textEl) {
-      imgEl.src = user.profile_picture;
+      let pic = user.profile_picture;
+      if (!pic.startsWith('http') && !pic.startsWith('data:')) {
+        const bPath = window.civentralBasePath || '../../';
+        pic = bPath + pic.replace(/^\/+/, '');
+      }
+      imgEl.src = pic;
       imgEl.classList.remove('hidden');
       textEl.classList.add('hidden');
     }
@@ -76,33 +112,55 @@ function openViewModal(userId) {
   const roleBadge = document.getElementById('viewRoleBadge');
   if (roleBadge) {
     roleBadge.innerText = roleName;
-    roleBadge.className = "text-[9px] font-black uppercase px-2 py-0.5 rounded-none border ";
-    if (roleName === 'Super Admin' || roleName === 'Superadmin') roleBadge.classList.add('bg-purple-50', 'text-purple-700', 'border-purple-100', 'dark:bg-purple-950/40', 'dark:text-purple-300', 'dark:border-purple-800/60');
-    else if (roleName.includes('Admin')) roleBadge.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-100', 'dark:bg-blue-950/40', 'dark:text-blue-300', 'dark:border-blue-800/60');
+    roleBadge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded-none border ";
+    if (roleName === 'Super Admin' || roleName === 'Super Administrator' || roleName === 'Superadmin') roleBadge.classList.add('bg-purple-50', 'text-purple-700', 'border-purple-200', 'dark:bg-purple-950/40', 'dark:text-purple-300', 'dark:border-purple-800/60');
+    else if (roleName.includes('Admin')) roleBadge.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200', 'dark:bg-blue-950/40', 'dark:text-blue-300', 'dark:border-blue-800/60');
     else roleBadge.classList.add('bg-slate-50', 'text-slate-600', 'border-slate-200', 'dark:bg-slate-800', 'dark:text-slate-300', 'dark:border-slate-700');
   }
 
   const statusBadge = document.getElementById('viewStatusBadge');
   if (statusBadge) {
-    statusBadge.innerText = user.status || 'Active';
-    statusBadge.className = "text-[9px] font-black uppercase px-2 py-0.5 rounded-none border ";
-    if (user.status === 'Active') statusBadge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-100', 'dark:bg-emerald-950/40', 'dark:text-emerald-300', 'dark:border-emerald-800/60');
-    else statusBadge.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-100', 'dark:bg-rose-950/40', 'dark:text-rose-300', 'dark:border-rose-800/60');
+    const statusText = user.status || 'Active';
+    statusBadge.innerText = statusText;
+    statusBadge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded-none border ";
+    if (statusText === 'Active') {
+      statusBadge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-950/50', 'dark:text-emerald-300', 'dark:border-emerald-800/60');
+    } else if (statusText === 'Pending' || statusText === 'Locked') {
+      statusBadge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200', 'dark:bg-amber-950/50', 'dark:text-amber-300', 'dark:border-amber-800/60');
+    } else {
+      statusBadge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200', 'dark:bg-rose-950/50', 'dark:text-rose-300', 'dark:border-rose-800/60');
+    }
+  }
+
+  const scopeSummaryEl = document.getElementById('viewScopeSummary');
+  const scopePrefixEl = document.getElementById('viewScopePrefix');
+  const isGlobal = !!(user.roles && user.roles.is_global_access);
+  if (scopeSummaryEl) {
+    scopeSummaryEl.innerText = isGlobal
+      ? 'Global Cross-Department Access'
+      : `Scoped to ${deptName}`;
+  }
+  if (scopePrefixEl) {
+    scopePrefixEl.innerText = (user.roles && user.roles.role_prefix) ? user.roles.role_prefix : 'STF';
   }
 
   const permList = document.getElementById('viewPermissionsList');
   if (permList) {
     permList.innerHTML = `
       <div class="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800/50 p-2 border border-slate-100 dark:border-slate-700/60 rounded-none">
-        <i class="fa-solid fa-circle-check text-emerald-500 shrink-0 text-[10px]"></i>
+        <i data-lucide="check-circle-2" stroke-width="1.75" class="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true"></i>
         <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Employee Role Access Granted</span>
       </div>
       <div class="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800/50 p-2 border border-slate-100 dark:border-slate-700/60 rounded-none">
-        <i class="fa-solid fa-circle-check text-emerald-500 shrink-0 text-[10px]"></i>
-        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">${user.roles && user.roles.is_global_access ? 'Global Access Scope' : 'Department Access Scope'}</span>
+        <i data-lucide="check-circle-2" stroke-width="1.75" class="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true"></i>
+        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">${isGlobal ? 'Global Access Scope' : 'Department Access Scope'}</span>
       </div>
     `;
+    if (window.initLucideIcons) window.initLucideIcons(permList);
   }
+
+  const viewModalEl = document.getElementById('viewModal');
+  if (viewModalEl && window.initLucideIcons) window.initLucideIcons(viewModalEl);
 
   openModal('viewModal');
 }
@@ -155,8 +213,11 @@ function openEditModal(userId) {
 
   const editDept = document.getElementById('editDept');
   if (editDept) {
+    const displayDeptName = (typeof window.normalizeUserRoleLabel === 'function')
+      ? (window.normalizeUserRoleLabel(currentDeptName) || currentDeptName || 'Current Department')
+      : (currentDeptName || 'Current Department');
     if (!isSuperAdmin) {
-      editDept.innerHTML = `<option value="${currentDeptId}">${currentDeptName || 'Current Department'}</option>`;
+      editDept.innerHTML = `<option value="${currentDeptId}">${displayDeptName}</option>`;
       editDept.value = currentDeptId;
       editDept.disabled = true;
       editDept.classList.add('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
@@ -168,15 +229,26 @@ function openEditModal(userId) {
       editDept.disabled = false;
       editDept.classList.remove('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
     }
+    window.syncUserDirectoryDropdown?.('editDept');
   }
 
   if (typeof updatePositionDropdown === 'function') updatePositionDropdown(currentDeptId, currentPosId);
 
   const editRole = document.getElementById('editRole');
-  if (editRole) editRole.value = user.role_id || '';
+  if (editRole) {
+    editRole.value = user.role_id || '';
+    window.syncUserDirectoryDropdown?.('editRole');
+  }
 
   const editStatus = document.getElementById('editStatus');
-  if (editStatus) editStatus.value = user.status || 'Active';
+  if (editStatus) {
+    editStatus.value = user.status || 'Active';
+    window.syncUserDirectoryDropdown?.('editStatus');
+  }
+
+  if (typeof window.initUserDirectoryDropdowns === 'function') {
+    window.initUserDirectoryDropdowns();
+  }
 
   // Always reset the reset-password sub-pane to default state when opening
   const _rpFormFields   = document.getElementById('editFormFields');
@@ -295,6 +367,9 @@ window.confirmArchiveUser = confirmArchiveUser;
 var resetPasswordTargetUserId = null;
 
 function triggerResetPassword() {
+  if (typeof window.closeAllUserDirectoryDropdowns === 'function') {
+    window.closeAllUserDirectoryDropdowns();
+  }
   const userId = parseInt(document.getElementById('editEmpIdRef').value);
   if (!userId) return;
   resetPasswordTargetUserId = userId;
@@ -353,11 +428,12 @@ async function confirmResetPassword() {
   // Show loading state
   if (confirmBtns) {
     confirmBtns.innerHTML = `
-      <span class="text-xs text-slate-400 flex items-center gap-1.5">
-        <i class="fa-solid fa-circle-notch animate-spin text-[10px]"></i>
+      <span class="text-xs text-slate-400 inline-flex items-center gap-1.5">
+        <i data-lucide="loader-2" stroke-width="1.75" class="w-3.5 h-3.5 animate-spin" aria-hidden="true"></i>
         Dispatching authorization code...
       </span>
     `;
+    if (window.initLucideIcons) window.initLucideIcons(confirmBtns);
   }
 
   try {
@@ -386,8 +462,8 @@ async function confirmResetPassword() {
       // Restore confirm buttons
       if (confirmBtns) {
         confirmBtns.innerHTML = `
-          <button type="button" onclick="cancelResetPassword()" class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">Cancel</button>
-          <button type="button" onclick="confirmResetPassword()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">Confirm Reset</button>
+          <button type="button" onclick="cancelResetPassword()" class="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-none text-xs font-bold transition cursor-pointer">Cancel</button>
+          <button type="button" onclick="confirmResetPassword()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-none text-xs font-bold transition shadow-2xs cursor-pointer">Confirm Reset</button>
         `;
       }
     }
@@ -396,8 +472,8 @@ async function confirmResetPassword() {
     if (typeof showToast === 'function') showToast('Network error. Could not dispatch authorization code.', true);
     if (confirmBtns) {
       confirmBtns.innerHTML = `
-        <button type="button" onclick="cancelResetPassword()" class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">Cancel</button>
-        <button type="button" onclick="confirmResetPassword()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">Confirm Reset</button>
+        <button type="button" onclick="cancelResetPassword()" class="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-none text-xs font-bold transition cursor-pointer">Cancel</button>
+        <button type="button" onclick="confirmResetPassword()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-none text-xs font-bold transition shadow-2xs cursor-pointer">Confirm Reset</button>
       `;
     }
   }
@@ -445,3 +521,156 @@ window.triggerResetPassword  = triggerResetPassword;
 window.cancelResetPassword   = cancelResetPassword;
 window.confirmResetPassword  = confirmResetPassword;
 window.verifyOTP             = verifyOTP;
+
+// CREATE USER MODAL HELPERS
+let createEmpIdReqToken = 0;
+
+function resetCreateUserForm() {
+  const form = document.getElementById('createUserForm');
+  if (form) form.reset();
+  const empIdInput = document.getElementById('createEmpId');
+  if (empIdInput) empIdInput.value = '';
+  if (typeof populateCreateDepartmentOptions === 'function') populateCreateDepartmentOptions();
+  if (typeof populateCreateRoleOptions === 'function') populateCreateRoleOptions();
+  if (typeof applyCreateUserScopeRules === 'function') applyCreateUserScopeRules();
+  window.syncUserDirectoryDropdown?.('createDepartment');
+  window.syncUserDirectoryDropdown?.('createRole');
+  checkCreateFormCompletion(false);
+}
+
+function openCreateUserModal() {
+  if (currentUserScope) {
+    const isSuperAdmin = !!currentUserScope.is_superadmin;
+    const grantedActions = currentUserScope.granted_actions || [];
+    if (!isSuperAdmin && !grantedActions.includes('CREATE')) {
+      if (typeof showToast === 'function') showToast('Forbidden. You do not have permission to create user accounts.', true);
+      return;
+    }
+  }
+
+  resetCreateUserForm();
+  if (typeof window.initUserDirectoryDropdowns === 'function') {
+    window.initUserDirectoryDropdowns();
+  }
+  window.syncUserDirectoryDropdown?.('createDepartment');
+  window.syncUserDirectoryDropdown?.('createRole');
+
+  const modalEl = document.getElementById('createUserModal');
+  if (modalEl && window.initLucideIcons) {
+    window.initLucideIcons(modalEl);
+  }
+
+  openModal('createUserModal');
+  requestAnimationFrame(() => {
+    const firstInput = document.getElementById('createFirstName');
+    if (firstInput) firstInput.focus();
+  });
+}
+
+async function autoGenerateCreateEmpId() {
+  const roleSelect = document.getElementById('createRole');
+  const empIdInput = document.getElementById('createEmpId');
+  const roleId = roleSelect ? roleSelect.value : '';
+
+  if (!roleId) {
+    if (typeof showToast === 'function') showToast('Please select a System Access Role first.', true);
+    return;
+  }
+
+  const reqToken = ++createEmpIdReqToken;
+  try {
+    const response = await fetch(`../../api/employee/users.php?action=generate_emp_id&role_id=${encodeURIComponent(roleId)}`);
+    const data = await response.json();
+    if (reqToken !== createEmpIdReqToken) return;
+
+    if (data.status === 'success' && data.employee_id && empIdInput) {
+      empIdInput.value = data.employee_id;
+    } else if (typeof showToast === 'function') {
+      showToast(data.message || 'Failed to generate Employee ID.', true);
+    }
+  } catch (err) {
+    console.error('Error generating Employee ID:', err);
+    if (typeof showToast === 'function') showToast('Network error calculating next Employee ID.', true);
+  }
+}
+
+function checkCreateFormCompletion(forceEmpIdRefresh = false) {
+  const fName = document.getElementById('createFirstName')?.value.trim() || '';
+  const lName = document.getElementById('createLastName')?.value.trim() || '';
+  const email = document.getElementById('createEmail')?.value.trim() || '';
+  const mobile = document.getElementById('createMobileNumber')?.value.trim() || '';
+  const dept = document.getElementById('createDepartment')?.value || '';
+  const pos = document.getElementById('createPosition')?.value.trim() || '';
+  const role = document.getElementById('createRole')?.value || '';
+  const empIdInput = document.getElementById('createEmpId');
+  const btnGenerateEmpId = document.getElementById('btnCreateGenerateEmpId');
+
+  const isComplete = fName !== '' && lName !== '' && email !== '' && mobile !== '' && dept !== '' && pos !== '' && role !== '';
+
+  if (btnGenerateEmpId) {
+    if (isComplete) {
+      btnGenerateEmpId.disabled = false;
+      btnGenerateEmpId.className = 'absolute right-1.5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-none border border-[#BFDBFE] dark:border-[#1E3A8A]/60 bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 text-[#1E3A8A] dark:text-[#93C5FD] hover:bg-[#1E3A8A] hover:text-white cursor-pointer flex items-center justify-center transition';
+      if (empIdInput && (forceEmpIdRefresh || !empIdInput.value || empIdInput.value.includes('Auto-generated'))) {
+        autoGenerateCreateEmpId();
+      }
+    } else {
+      btnGenerateEmpId.disabled = true;
+      btnGenerateEmpId.className = 'absolute right-1.5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-none border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 opacity-40 cursor-not-allowed flex items-center justify-center text-slate-400 transition';
+      if (empIdInput) empIdInput.value = '';
+    }
+  }
+}
+
+function handleCreateRoleChange() {
+  const roleSelect = document.getElementById('createRole');
+  const selectedRoleOpt = roleSelect ? roleSelect.options[roleSelect.selectedIndex] : null;
+  const roleName = selectedRoleOpt ? (selectedRoleOpt.dataset.name || '') : '';
+  const alertBox = document.getElementById('createRoleAlertBox');
+  const alertIcon = document.getElementById('createRoleAlertIcon');
+  const alertTitle = document.getElementById('createRoleAlertTitle');
+  const alertText = document.getElementById('createRoleAlertText');
+
+  if (!roleSelect || !roleSelect.value) {
+    if (typeof applyCreateUserScopeRules === 'function') applyCreateUserScopeRules();
+    checkCreateFormCompletion(false);
+    return;
+  }
+
+  if (alertBox && alertTitle && alertText) {
+    if (roleName.includes('Super') || roleName.includes('Superadmin')) {
+      alertBox.className = 'bg-[#EFF6FF] dark:bg-[#1E3A8A]/20 border border-[#BFDBFE] dark:border-[#1E3A8A]/50 text-[#1E3A8A] dark:text-[#93C5FD] rounded-none p-3.5 flex items-start gap-3 transition duration-200';
+      if (alertIcon) {
+        alertIcon.className = 'shrink-0 mt-0.5 text-[#1E3A8A] dark:text-[#93C5FD]';
+        alertIcon.innerHTML = '<i data-lucide="info" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+      }
+      alertTitle.textContent = 'System Role Scope Clearance Notice';
+      alertText.textContent = 'As a Superadmin, you can register users for all departments. Department Admins will be locked to their specific department scope.';
+    } else if (roleName.includes('Admin')) {
+      alertBox.className = 'bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 rounded-none p-3.5 flex items-start gap-3 transition duration-200';
+      if (alertIcon) {
+        alertIcon.className = 'shrink-0 mt-0.5 text-amber-600 dark:text-amber-400';
+        alertIcon.innerHTML = '<i data-lucide="shield-alert" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+      }
+      alertTitle.textContent = 'Department Administrator Scope Alert';
+      alertText.textContent = 'Assigning Department Admin grants administrative credentials restricted to the designated department scope only.';
+    } else {
+      alertBox.className = 'bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-none p-3.5 flex items-start gap-3 transition duration-200';
+      if (alertIcon) {
+        alertIcon.className = 'shrink-0 mt-0.5 text-slate-500 dark:text-slate-400';
+        alertIcon.innerHTML = '<i data-lucide="shield-check" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+      }
+      alertTitle.textContent = 'General Staff Account Profile';
+      alertText.textContent = 'Standard staff accounts operate with transactional module permissions based on department and role configuration.';
+    }
+    if (alertIcon && window.initLucideIcons) window.initLucideIcons(alertIcon);
+  }
+
+  checkCreateFormCompletion(true);
+}
+
+window.resetCreateUserForm = resetCreateUserForm;
+window.openCreateUserModal = openCreateUserModal;
+window.autoGenerateCreateEmpId = autoGenerateCreateEmpId;
+window.checkCreateFormCompletion = checkCreateFormCompletion;
+window.handleCreateRoleChange = handleCreateRoleChange;

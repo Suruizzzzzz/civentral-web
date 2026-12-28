@@ -14,7 +14,8 @@ function filterAndSearch() {
   const roleVal = roleFilter ? roleFilter.value : '';
   const deptVal = deptFilter ? deptFilter.value : '';
 
-  const filtered = systemUsers.filter(user => {
+  const sourceUsers = typeof systemUsers !== 'undefined' && Array.isArray(systemUsers) ? systemUsers : [];
+  const filtered = sourceUsers.filter(user => {
     const fullName = (typeof getUserFullName === 'function' ? getUserFullName(user) : '').toLowerCase();
     const email = (user.email || '').toLowerCase();
     const empId = (user.employee_id || '').toLowerCase();
@@ -22,12 +23,16 @@ function filterAndSearch() {
     const userStatus = (user.status || '').toLowerCase();
     const userRoleName = (user.roles ? user.roles.role_name : '').toLowerCase();
 
+    const statusMatch = query === 'active'
+      ? userStatus === 'active'
+      : userStatus.includes(query);
+
     const matchQuery = !query || 
                        fullName.includes(query) || 
                        email.includes(query) || 
                        empId.includes(query) ||
                        posName.includes(query) ||
-                       userStatus.includes(query) ||
+                       statusMatch ||
                        userRoleName.includes(query);
 
     const userRole = user.roles ? user.roles.role_name : '';
@@ -50,20 +55,24 @@ function filterUserCard(type) {
 
   // Reset highlight ring on user metric cards
   document.querySelectorAll('.user-metric-card').forEach(card => {
-    card.classList.remove('ring-2', 'ring-cyan-500', 'ring-emerald-500', 'ring-rose-500', 'ring-blue-500');
+    card.classList.remove('ring-2', 'ring-[#1E3A8A]', 'ring-emerald-500', 'ring-rose-500', 'ring-[#176B87]');
   });
 
   if (type === 'ALL') {
     if (searchInputEl) searchInputEl.value = '';
     if (roleFilterEl) roleFilterEl.value = '';
     if (deptFilterEl) deptFilterEl.value = '';
+    window.syncUserDirectoryDropdown?.('roleFilter');
+    window.syncUserDirectoryDropdown?.('deptFilter');
     const card = document.getElementById('cardTotalUsers');
-    if (card) card.classList.add('ring-2', 'ring-cyan-500');
+    if (card) card.classList.add('ring-2', 'ring-[#1E3A8A]');
     filterAndSearch();
   } else if (type === 'ACTIVE') {
     if (searchInputEl) searchInputEl.value = 'Active';
     if (roleFilterEl) roleFilterEl.value = '';
     if (deptFilterEl) deptFilterEl.value = '';
+    window.syncUserDirectoryDropdown?.('roleFilter');
+    window.syncUserDirectoryDropdown?.('deptFilter');
     const card = document.getElementById('cardActiveUsers');
     if (card) card.classList.add('ring-2', 'ring-emerald-500');
     filterAndSearch();
@@ -82,3 +91,6 @@ function filterUserCard(type) {
     searchInputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
+
+window.filterAndSearch = filterAndSearch;
+window.filterUserCard = filterUserCard;

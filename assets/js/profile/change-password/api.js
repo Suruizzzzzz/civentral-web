@@ -67,7 +67,8 @@ async function savePassword() {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-[10px]"></i> Saving...';
+    btn.innerHTML = '<i data-lucide="loader-2" stroke-width="1.75" class="w-3.5 h-3.5 shrink-0 animate-spin" aria-hidden="true"></i> <span>Saving...</span>';
+    if (typeof window.initLucideIcons === 'function') window.initLucideIcons(btn);
   }
 
   try {
@@ -84,7 +85,8 @@ async function savePassword() {
 
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-floppy-disk text-[10px]"></i> Update Password';
+      btn.innerHTML = '<i data-lucide="save" stroke-width="1.75" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i> <span>Update Password</span>';
+      if (typeof window.initLucideIcons === 'function') window.initLucideIcons(btn);
     }
 
     if (result.status === 'success') {
@@ -103,7 +105,8 @@ async function savePassword() {
     console.error('Error changing password IN DATABASE:', err);
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-floppy-disk text-[10px]"></i> Update Password';
+      btn.innerHTML = '<i data-lucide="save" stroke-width="1.75" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i> <span>Update Password</span>';
+      if (typeof window.initLucideIcons === 'function') window.initLucideIcons(btn);
     }
     showToast('Network error saving new password TO DATABASE.', 'error');
   }

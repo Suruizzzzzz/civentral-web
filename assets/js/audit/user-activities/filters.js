@@ -19,17 +19,17 @@ window.civAudit.userActivities.filters = {
 
     const api = window.civAudit.userActivities.api;
 
-    const filtered = api.auditLogsData.filter(item => {
+    const filtered = api.auditLogsData.filter((item) => {
       const matchDate = !dateVal || item.date === dateVal;
-      const matchSearch = !searchVal || 
-                          item.actor.toLowerCase().includes(searchVal) || 
-                          item.id.toLowerCase().includes(searchVal) || 
-                          item.desc.toLowerCase().includes(searchVal) ||
-                          item.ip.toLowerCase().includes(searchVal);
-      const matchDept = (deptVal === 'All' || item.department === deptVal);
-      const matchModule = (moduleVal === 'All' || item.module === moduleVal);
-      const matchAction = (actionVal === 'All' || item.action === actionVal);
-      const matchStatus = (statusVal === 'All' || item.status === statusVal);
+      const matchSearch = !searchVal
+        || item.actor.toLowerCase().includes(searchVal)
+        || item.id.toLowerCase().includes(searchVal)
+        || item.desc.toLowerCase().includes(searchVal)
+        || item.ip.toLowerCase().includes(searchVal);
+      const matchDept = deptVal === 'All' || item.department === deptVal;
+      const matchModule = moduleVal === 'All' || item.module === moduleVal;
+      const matchAction = actionVal === 'All' || item.action === actionVal;
+      const matchStatus = statusVal === 'All' || item.status === statusVal;
 
       return matchDate && matchSearch && matchDept && matchModule && matchAction && matchStatus;
     });
@@ -53,22 +53,29 @@ window.civAudit.userActivities.filters = {
     if (filterModule) filterModule.value = 'All';
     if (filterAction) filterAction.value = 'All';
     if (filterStatus) filterStatus.value = 'All';
-    
+
+    if (typeof window.syncAuditSelectUI === 'function') {
+      window.syncAuditSelectUI('filterDepartment');
+      window.syncAuditSelectUI('filterModule');
+      window.syncAuditSelectUI('filterAction');
+      window.syncAuditSelectUI('filterStatus');
+    }
+
     this.applyFilters();
-    
+
     if (window.showToast) {
-      window.showToast("Filters Reset", "All filter inputs have been returned to their default values.");
+      window.showToast('Filters Reset', 'All filter inputs have been returned to their default values.');
     }
   }
 };
 
-window.applyFilters = function() {
+window.applyFilters = function () {
   if (window.civAudit && window.civAudit.userActivities && window.civAudit.userActivities.filters) {
     window.civAudit.userActivities.filters.applyFilters();
   }
 };
 
-window.resetFilters = function() {
+window.resetFilters = function () {
   if (window.civAudit && window.civAudit.userActivities && window.civAudit.userActivities.filters) {
     window.civAudit.userActivities.filters.resetFilters();
   }

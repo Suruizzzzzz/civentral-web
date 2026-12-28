@@ -9,19 +9,9 @@ $apkFilename = 'civentral-v1.1.0-preview.apk';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Civentral</title>
   <link rel="icon" type="image/png" href="assets/images/logo.png">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <!--  Palette -->
-  <style type="text/tailwindcss">
-    @custom-variant dark (&:where(.dark, .dark *));
-    @theme {
-      --color-brand-light: #EEF5FF;
-      --color-brand-border: #B4D4FF;
-      --color-brand-medium: #86B6F6;
-      --color-brand-dark: #176B87;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/tailwind.css?v=<?= filemtime(__DIR__ . '/assets/css/tailwind.css') ?>">
   <!-- fonts -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=<?= filemtime(__DIR__ . '/assets/vendor/fontawesome/css/all.min.css') ?>">
   <link rel="stylesheet" href="assets/css/index.css?v=<?= filemtime(__DIR__ . '/assets/css/index.css') ?>">
   <style>
     html, body {
@@ -1145,7 +1135,6 @@ $apkFilename = 'civentral-v1.1.0-preview.apk';
   </footer>
 
   <script src="assets/js/index.js?v=<?= filemtime(__DIR__ . '/assets/js/index.js') ?>"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
-  <script defer src="assets/js/three-mobile-bg.js"></script>
+  <script defer src="assets/js/three-mobile-bg.js?v=<?= filemtime(__DIR__ . '/assets/js/three-mobile-bg.js') ?>"></script>
 </body>
 </html>

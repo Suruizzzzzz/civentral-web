@@ -2,8 +2,8 @@
 
 function handleExecuteLock(e) {
   e.preventDefault();
-  
-  const cit = mockCitizens.find(c => c.id === window.pendingCitizenId);
+
+  const cit = mockCitizens.find((c) => c.id === window.pendingCitizenId);
   if (cit) {
     if (cit.status === 'Locked') {
       cit.status = 'Active';
@@ -14,8 +14,9 @@ function handleExecuteLock(e) {
       cit.status = 'Locked';
       if (typeof showToast === 'function') showToast(`Account locked for ${cit.name}. Reason: ${reason}`);
     }
-    if (typeof filterCitizenTable === 'function') filterCitizenTable();
+    if (typeof filterCitizenTable === 'function') filterCitizenTable(false);
   }
 
-  if (typeof closeModal === 'function') closeModal('lockCitizenModal');
+  if (typeof cdCloseModal === 'function') cdCloseModal('lockCitizenModal');
 }
+window.handleExecuteLock = handleExecuteLock;

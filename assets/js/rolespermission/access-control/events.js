@@ -1,33 +1,40 @@
-// ACCESS CONTROL EVENTS
+// ACCESS CONTROL EVENTS & MODAL ORCHESTRATION
 
-// SELECT A ROLE
-function selectRole(roleId) {
-  window.selectedScopeRoleId = roleId;
-  window.currentScopes = JSON.parse(JSON.stringify(window.savedScopes));
-
-  const roleObj = scopeRoles.find(r => r.role_id === roleId);
-  const selectedTitle = document.getElementById('scopeSelectedRoleTitle');
-  if (selectedTitle) {
-    selectedTitle.innerText = `Access Boundaries for: ${roleObj ? roleObj.role_name : 'Role'}`;
-  }
-
-  if (typeof renderRoles === 'function') renderRoles();
+function syncBoundaryModalUI() {
+  if (typeof syncBoundaryModalHeader === 'function') syncBoundaryModalHeader();
   if (typeof renderDeptCards === 'function') renderDeptCards();
   if (typeof syncToggles === 'function') syncToggles();
   if (typeof syncTokenPreview === 'function') syncTokenPreview();
 }
 
-// TOGGLE INDIVIDUAL DEPARTMENT CARD
+function openBoundaryModal(roleId) {
+  window.selectedScopeRoleId = roleId;
+  window.currentScopes = JSON.parse(JSON.stringify(window.savedScopes));
+
+  const deptSearch = document.getElementById('modalDeptSearchInput');
+  if (deptSearch) deptSearch.value = '';
+
+  syncBoundaryModalUI();
+  if (typeof acOpenModal === 'function') acOpenModal('boundaryMappingModal');
+}
+
+function closeBoundaryModal() {
+  window.currentScopes = JSON.parse(JSON.stringify(window.savedScopes));
+  if (typeof acCloseModal === 'function') acCloseModal('boundaryMappingModal');
+}
+
 function toggleDeptCard(deptId) {
   const roleId = window.selectedScopeRoleId;
   const current = window.currentScopes[roleId];
-  if (!current) return;
+  if (!current || current.globalMode) return;
 
   const idx = current.departmentIds.indexOf(deptId);
 
   if (idx !== -1) {
     if (current.departmentIds.length === 1 && current.deptLockin) {
-      if (typeof showToast === 'function') showToast("Boundary rules require at least one department clearance while lockin mode is enabled.", true);
+      if (typeof window.showToast === 'function') {
+        window.showToast('Boundary rules require at least one department clearance while lockin mode is enabled.', 'warning', 'Department Lockin Active');
+      }
       return;
     }
     current.departmentIds.splice(idx, 1);
@@ -39,11 +46,28 @@ function toggleDeptCard(deptId) {
     }
   }
 
-  if (typeof renderDeptCards === 'function') renderDeptCards();
-  if (typeof syncTokenPreview === 'function') syncTokenPreview();
+  syncBoundaryModalUI();
 }
 
-// HANDLE GLOBAL ACCESS SWITCH
+function selectAllDeptCards() {
+  const roleId = window.selectedScopeRoleId;
+  const current = window.currentScopes[roleId];
+  if (!current || current.globalMode || current.deptLockin) return;
+
+  current.departmentIds = departmentsList.map((d) => d.department_id);
+  syncBoundaryModalUI();
+}
+
+function clearDeptCards() {
+  const roleId = window.selectedScopeRoleId;
+  const current = window.currentScopes[roleId];
+  if (!current || current.globalMode) return;
+
+  current.deptLockin = false;
+  current.departmentIds = [];
+  syncBoundaryModalUI();
+}
+
 function handleGlobalToggle(switchEl) {
   const roleId = window.selectedScopeRoleId;
   const current = window.currentScopes[roleId];
@@ -52,18 +76,20 @@ function handleGlobalToggle(switchEl) {
   if (switchEl.checked) {
     current.globalMode = true;
     current.deptLockin = false;
-    current.departmentIds = departmentsList.map(d => d.department_id);
+    current.departmentIds = departmentsList.map((d) => d.department_id);
   } else {
     current.globalMode = false;
-    current.departmentIds = departmentsList.length > 0 ? [departmentsList[0].department_id] : [];
+    const saved = window.savedScopes && window.savedScopes[roleId];
+    if (saved && Array.isArray(saved.departmentIds) && saved.departmentIds.length > 0 && !saved.globalMode) {
+      current.departmentIds = [...saved.departmentIds];
+    } else {
+      current.departmentIds = departmentsList.length > 0 ? [departmentsList[0].department_id] : [];
+    }
   }
 
-  if (typeof renderDeptCards === 'function') renderDeptCards();
-  if (typeof syncToggles === 'function') syncToggles();
-  if (typeof syncTokenPreview === 'function') syncTokenPreview();
+  syncBoundaryModalUI();
 }
 
-// HANDLE DEPARTMENT LOCKIN SWITCH
 function handleLockinToggle(switchEl) {
   const roleId = window.selectedScopeRoleId;
   const current = window.currentScopes[roleId];
@@ -81,16 +107,13 @@ function handleLockinToggle(switchEl) {
     current.deptLockin = false;
   }
 
-  if (typeof renderDeptCards === 'function') renderDeptCards();
-  if (typeof syncToggles === 'function') syncToggles();
-  if (typeof syncTokenPreview === 'function') syncTokenPreview();
+  syncBoundaryModalUI();
 }
 
-// DISCARD SCOPE CHANGES
-function discardScopeChanges() {
-  window.currentScopes = JSON.parse(JSON.stringify(window.savedScopes));
-  if (typeof renderDeptCards === 'function') renderDeptCards();
-  if (typeof syncToggles === 'function') syncToggles();
-  if (typeof syncTokenPreview === 'function') syncTokenPreview();
-  if (typeof showToast === 'function') showToast("Access boundary rules discarded back to saved state.");
-}
+window.openBoundaryModal = openBoundaryModal;
+window.closeBoundaryModal = closeBoundaryModal;
+window.toggleDeptCard = toggleDeptCard;
+window.selectAllDeptCards = selectAllDeptCards;
+window.clearDeptCards = clearDeptCards;
+window.handleGlobalToggle = handleGlobalToggle;
+window.handleLockinToggle = handleLockinToggle;

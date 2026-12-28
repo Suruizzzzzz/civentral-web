@@ -1,10 +1,21 @@
 window.civAudit = window.civAudit || {};
 window.civAudit.dataChanges = window.civAudit.dataChanges || {};
 
+function dcOpenModal(modalId = 'mutationDetailsModal', cardId = 'modalCard') {
+  if (typeof window.auOpenModal === 'function') window.auOpenModal(modalId, cardId);
+}
+
+function dcCloseModal(modalId = 'mutationDetailsModal', cardId = 'modalCard') {
+  if (typeof window.auCloseModal === 'function') window.auCloseModal(modalId, cardId);
+}
+
+window.dcOpenModal = dcOpenModal;
+window.dcCloseModal = dcCloseModal;
+
 window.civAudit.dataChanges.modal = {
   openMutationModal(row) {
     if (!row) return;
-    
+
     const id = row.getAttribute('data-id');
     const actor = row.getAttribute('data-actor');
     const time = row.getAttribute('data-time');
@@ -62,41 +73,31 @@ window.civAudit.dataChanges.modal = {
     if (elNewV) {
       elNewV.innerText = newVal;
       if (newVal === 'Failed' || newVal === 'Archived' || newVal === 'Deleted') {
-        elNewV.className = 'text-xs font-bold text-rose-800 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-none';
+        elNewV.className = 'text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 px-2 py-0.5 rounded-none';
       } else {
-        elNewV.className = 'text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-none';
+        elNewV.className = 'text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-none';
       }
     }
-    
+
     if (elReason) elReason.innerText = reason;
     if (elOldJ) elOldJ.textContent = oldJson;
     if (elNewJ) elNewJ.textContent = newJson;
 
-    const modal = document.getElementById('mutationDetailsModal');
-    const card = document.getElementById('modalCard');
-    if (modal && card) {
-      modal.classList.remove('hidden');
-      setTimeout(() => {
-        card.classList.remove('scale-95', 'opacity-0');
-        card.classList.add('scale-100', 'opacity-100');
-      }, 10);
-    }
+    dcOpenModal('mutationDetailsModal', 'modalCard');
   },
 
   closeMutationModal() {
-    const modal = document.getElementById('mutationDetailsModal');
-    const card = document.getElementById('modalCard');
-    if (modal && card) {
-      card.classList.remove('scale-100', 'opacity-100');
-      card.classList.add('scale-95', 'opacity-0');
-      setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 150);
-    }
+    dcCloseModal('mutationDetailsModal', 'modalCard');
   }
 };
 
-window.closeMutationModal = function() {
+window.openMutationModal = function (row) {
+  if (window.civAudit && window.civAudit.dataChanges && window.civAudit.dataChanges.modal) {
+    window.civAudit.dataChanges.modal.openMutationModal(row);
+  }
+};
+
+window.closeMutationModal = function () {
   if (window.civAudit && window.civAudit.dataChanges && window.civAudit.dataChanges.modal) {
     window.civAudit.dataChanges.modal.closeMutationModal();
   }

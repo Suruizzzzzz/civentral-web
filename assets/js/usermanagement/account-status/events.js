@@ -46,7 +46,7 @@ function triggerLockToggle(userId) {
 
   window.pendingActionUser = userId;
   const mTitle = document.getElementById('lockModalTitle');
-  const mIcon = document.getElementById('lockModalIcon');
+  const headerSlot = document.getElementById('lockModalHeaderIconSlot');
   const mHeader = document.getElementById('lockMessageHeader');
   const mMsg = document.getElementById('lockModalMessage');
   const mConfirm = document.getElementById('lockModalConfirmBtn');
@@ -54,32 +54,40 @@ function triggerLockToggle(userId) {
 
   if (user.status === 'Locked') {
     if (mTitle) mTitle.innerText = "Unlock Account";
-    if (mIcon) mIcon.className = "fa-solid fa-lock-open text-brand-medium";
+    if (headerSlot) {
+      headerSlot.className = "h-7 w-7 rounded-none bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 border border-[#BFDBFE] dark:border-[#1E3A8A]/60 text-[#1E3A8A] dark:text-[#93C5FD] flex items-center justify-center shrink-0";
+      headerSlot.innerHTML = '<i data-lucide="lock-open" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+    }
     if (mHeader) mHeader.innerText = `Unlock ${user.name}'s Access?`;
     if (mMsg) mMsg.innerText = "Unlocking this account immediately resets the failed login attempts counter back to 0/5, restoring validation access keycards.";
     if (mConfirm) {
       mConfirm.innerText = "Unlock Access";
-      mConfirm.className = "bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-none text-xs font-medium transition cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500/40";
+      mConfirm.className = "bg-[#1E3A8A] hover:bg-[#1D4ED8] dark:bg-[#1E3A8A] dark:hover:bg-[#1D4ED8] border border-[#1E3A8A] dark:border-[#1E3A8A] text-white px-4 py-2 rounded-none text-xs font-semibold transition cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/40";
     }
     if (iconBox) {
-      iconBox.className = "h-10 w-10 rounded-none bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0";
-      iconBox.innerHTML = '<i class="fa-solid fa-shield-halved text-base"></i>';
+      iconBox.className = "h-10 w-10 rounded-none bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 border border-[#BFDBFE] dark:border-[#1E3A8A]/60 flex items-center justify-center text-[#1E3A8A] dark:text-[#93C5FD] shrink-0";
+      iconBox.innerHTML = '<i data-lucide="shield-check" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
     }
   } else {
     if (mTitle) mTitle.innerText = "Lock Account Access";
-    if (mIcon) mIcon.className = "fa-solid fa-lock text-rose-500";
+    if (headerSlot) {
+      headerSlot.className = "h-7 w-7 rounded-none bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0";
+      headerSlot.innerHTML = '<i data-lucide="lock" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+    }
     if (mHeader) mHeader.innerText = `Lock ${user.name}'s Credentials?`;
     if (mMsg) mMsg.innerText = "Suspending this account places an administrative lock. The user will be prohibited from logging in until manually unlocked.";
     if (mConfirm) {
       mConfirm.innerText = "Lock Account";
-      mConfirm.className = "bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-none text-xs font-bold transition cursor-pointer shadow-xs";
+      mConfirm.className = "bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-none text-xs font-bold transition cursor-pointer shadow-2xs";
     }
     if (iconBox) {
-      iconBox.className = "h-10 w-10 rounded-none bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0";
-      iconBox.innerHTML = '<i class="fa-solid fa-user-lock text-base"></i>';
+      iconBox.className = "h-10 w-10 rounded-none bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/60 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0";
+      iconBox.innerHTML = '<i data-lucide="shield-alert" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
     }
   }
 
+  const lockModalEl = document.getElementById('lockModal');
+  if (lockModalEl && window.initLucideIcons) window.initLucideIcons(lockModalEl);
   if (typeof openModal === 'function') openModal('lockModal');
 }
 
@@ -104,7 +112,7 @@ function triggerArchiveToggle(userId) {
 
   window.pendingActionUser = userId;
   const mTitle = document.getElementById('archiveModalTitle');
-  const mIcon = document.getElementById('archiveModalIcon');
+  const headerSlot = document.getElementById('archiveModalHeaderIconSlot');
   const mHeader = document.getElementById('archiveMessageHeader');
   const mMsg = document.getElementById('archiveModalMessage');
   const mConfirm = document.getElementById('archiveModalConfirmBtn');
@@ -112,32 +120,40 @@ function triggerArchiveToggle(userId) {
 
   if (user.status === 'Archived') {
     if (mTitle) mTitle.innerText = "Restore Profile";
-    if (mIcon) mIcon.className = "fa-solid fa-arrow-rotate-left text-brand-medium";
+    if (headerSlot) {
+      headerSlot.className = "h-7 w-7 rounded-none bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0";
+      headerSlot.innerHTML = '<i data-lucide="rotate-ccw" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+    }
     if (mHeader) mHeader.innerText = `Restore ${user.name}'s Profile?`;
     if (mMsg) mMsg.innerText = `Are you sure you want to restore this profile from archives? This will return the staff directory record to active status.`;
     if (mConfirm) {
       mConfirm.innerText = "Confirm Restore";
-      mConfirm.className = "bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-none text-xs font-medium transition cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:ring-teal-500/40";
+      mConfirm.className = "bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-none text-xs font-medium transition cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40";
     }
     if (iconBox) {
-      iconBox.className = "h-10 w-10 rounded-none bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0";
-      iconBox.innerHTML = '<i class="fa-solid fa-circle-check text-base"></i>';
+      iconBox.className = "h-10 w-10 rounded-none bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0";
+      iconBox.innerHTML = '<i data-lucide="check-circle-2" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
     }
   } else {
     if (mTitle) mTitle.innerText = "Archive Staff Profile";
-    if (mIcon) mIcon.className = "fa-solid fa-box-archive text-amber-500";
+    if (headerSlot) {
+      headerSlot.className = "h-7 w-7 rounded-none bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0";
+      headerSlot.innerHTML = '<i data-lucide="archive" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
+    }
     if (mHeader) mHeader.innerText = `Archive ${user.name}'s Profile?`;
     if (mMsg) mMsg.innerText = `Warning: Archiving soft-deletes this user from main roster indexes. All active terminal sessions terminate instantly. Records remain logged.`;
     if (mConfirm) {
       mConfirm.innerText = "Confirm Archive";
-      mConfirm.className = "bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-none text-xs font-bold transition cursor-pointer shadow-xs";
+      mConfirm.className = "bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-none text-xs font-bold transition cursor-pointer shadow-2xs";
     }
     if (iconBox) {
-      iconBox.className = "h-10 w-10 rounded-none bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0";
-      iconBox.innerHTML = '<i class="fa-solid fa-circle-exclamation text-base"></i>';
+      iconBox.className = "h-10 w-10 rounded-none bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0";
+      iconBox.innerHTML = '<i data-lucide="info" stroke-width="1.75" class="w-4 h-4" aria-hidden="true"></i>';
     }
   }
 
+  const archiveModalEl = document.getElementById('archiveModal');
+  if (archiveModalEl && window.initLucideIcons) window.initLucideIcons(archiveModalEl);
   if (typeof openModal === 'function') openModal('archiveModal');
 }
 

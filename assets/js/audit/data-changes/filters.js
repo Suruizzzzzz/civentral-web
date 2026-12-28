@@ -11,12 +11,12 @@ window.civAudit.dataChanges.filters = {
     const dateVal = filterDate ? filterDate.value : '';
     const moduleVal = filterModule ? filterModule.value : 'All';
 
+    const norm = typeof window.normalizeAuditLabel === 'function' ? window.normalizeAuditLabel : (s) => s;
     const api = window.civAudit.dataChanges.api;
 
-    const filtered = api.auditLogsData.filter(log => {
+    const filtered = api.auditLogsData.filter((log) => {
       const action = log.action || '';
 
-      // Exclude authentication/login/2FA events from Data Changes view
       const isAuthEvent = [
         'Initiate 2FA Login',
         '2FA Verification Success',
@@ -33,20 +33,20 @@ window.civAudit.dataChanges.filters = {
 
       let actorName = 'System';
       if (log.users) {
-        actorName = `${log.users.first_name || ''} ${log.users.last_name || ''}`.trim() || log.users.email || 'User';
+        actorName = norm(`${log.users.first_name || ''} ${log.users.last_name || ''}`.trim() || log.users.email || 'User');
       }
-      
+
       const recordId = log.target_id || log.session_id || '';
-      const desc = log.description || '';
+      const desc = norm(log.description || '');
       const rawDate = log.created_at || '';
       const isoDate = rawDate.split(' ')[0] || '';
-      const modName = (log.modules && log.modules.module_name) ? log.modules.module_name : (log.target_table || 'System');
+      const modName = norm((log.modules && log.modules.module_name) ? log.modules.module_name : (log.target_table ? log.target_table.toUpperCase() : 'System'));
 
-      const matchSearch = !searchVal || 
-                          actorName.toLowerCase().includes(searchVal) || 
-                          recordId.toString().toLowerCase().includes(searchVal) || 
-                          action.toLowerCase().includes(searchVal) || 
-                          desc.toLowerCase().includes(searchVal);
+      const matchSearch = !searchVal
+        || actorName.toLowerCase().includes(searchVal)
+        || recordId.toString().toLowerCase().includes(searchVal)
+        || action.toLowerCase().includes(searchVal)
+        || desc.toLowerCase().includes(searchVal);
       const matchDate = !dateVal || isoDate === dateVal;
       const matchModule = moduleVal === 'All' || modName === moduleVal;
 
@@ -67,20 +67,24 @@ window.civAudit.dataChanges.filters = {
     if (filterDate) filterDate.value = '';
     if (filterModule) filterModule.value = 'All';
 
+    if (typeof window.syncAuditSelectUI === 'function') {
+      window.syncAuditSelectUI('filterModule');
+    }
+
     this.applyFilters();
     if (window.showToast) {
-      window.showToast("Filters Reset", "Data mutation search parameters cleared.");
+      window.showToast('Filters Reset', 'Data mutation search parameters cleared.');
     }
   }
 };
 
-window.applyFilters = function() {
+window.applyFilters = function () {
   if (window.civAudit && window.civAudit.dataChanges && window.civAudit.dataChanges.filters) {
     window.civAudit.dataChanges.filters.applyFilters();
   }
 };
 
-window.resetFilters = function() {
+window.resetFilters = function () {
   if (window.civAudit && window.civAudit.dataChanges && window.civAudit.dataChanges.filters) {
     window.civAudit.dataChanges.filters.resetFilters();
   }

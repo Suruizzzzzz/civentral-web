@@ -6,19 +6,15 @@ window.loadCiventralScript('assets/js/header/logout-modal.js');
 window.loadCiventralScript('assets/js/header/inactivity.js');
 window.loadCiventralScript('assets/js/header/notifications.js');
 window.loadCiventralScript('assets/js/header/sidebar.js', () => {
-    // Initialization executes after all header scripts have loaded
+  // Initialization executes after all header scripts have loaded
+  if (typeof updateHeaderClock === 'function') {
     updateHeaderClock();
-    syncThemeToggleIcon();
     setInterval(updateHeaderClock, 10000);
-
-    const activityEvents = ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'];
-    activityEvents.forEach(event => {
-        document.addEventListener(event, resetInactivityTimer, { passive: true });
-    });
-
-    // Make sure countdownInterval is accessible (declared in inactivity.js)
-    if (typeof updateCountdownDisplay === 'function') {
-        countdownInterval = setInterval(updateCountdownDisplay, 1000);
-        resetInactivityTimer();
-    }
+  }
+  if (typeof syncThemeToggleIcon === 'function') {
+    syncThemeToggleIcon();
+  }
+  if (window.CiventralSessionWatcher && typeof window.CiventralSessionWatcher.updateDisplays === 'function') {
+    window.CiventralSessionWatcher.updateDisplays();
+  }
 });

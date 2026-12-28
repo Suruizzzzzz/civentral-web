@@ -2,25 +2,33 @@ window.civAudit = window.civAudit || {};
 window.civAudit.userActivities = window.civAudit.userActivities || {};
 
 window.civAudit.userActivities.events = {
-
   toggleExportDropdown(event) {
     if (event) event.stopPropagation();
+    const container = document.getElementById('exportDropdownContainer');
     const menu = document.getElementById('exportDropdownMenu');
+    const btn = document.getElementById('exportDropdownBtn');
     if (!menu) return;
+
     if (menu.classList.contains('hidden')) {
+      if (container) container.classList.add('au-export-open');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
       menu.classList.remove('hidden');
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         menu.classList.remove('scale-95', 'opacity-0');
         menu.classList.add('scale-100', 'opacity-100');
-      }, 10);
+      });
     } else {
       this.hideExportDropdown();
     }
   },
 
   hideExportDropdown() {
+    const container = document.getElementById('exportDropdownContainer');
     const menu = document.getElementById('exportDropdownMenu');
-    if (menu) {
+    const btn = document.getElementById('exportDropdownBtn');
+    if (container) container.classList.remove('au-export-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (menu && !menu.classList.contains('hidden')) {
       menu.classList.remove('scale-100', 'opacity-100');
       menu.classList.add('scale-95', 'opacity-0');
       setTimeout(() => menu.classList.add('hidden'), 150);
@@ -28,46 +36,46 @@ window.civAudit.userActivities.events = {
   },
 
   _getRows() {
-    const ui  = window.civAudit.userActivities.ui;
+    const ui = window.civAudit.userActivities.ui;
     const api = window.civAudit.userActivities.api;
 
-    const filterDate   = document.getElementById('filterDate');
+    const filterDate = document.getElementById('filterDate');
     const filterSearch = document.getElementById('filterSearch');
-    const filterDept   = document.getElementById('filterDepartment');
+    const filterDept = document.getElementById('filterDepartment');
     const filterModule = document.getElementById('filterModule');
     const filterAction = document.getElementById('filterAction');
     const filterStatus = document.getElementById('filterStatus');
 
-    const dateVal   = filterDate   ? filterDate.value : '';
+    const dateVal = filterDate ? filterDate.value : '';
     const searchVal = filterSearch ? filterSearch.value.toLowerCase().trim() : '';
-    const deptVal   = filterDept   ? filterDept.value : 'All';
+    const deptVal = filterDept ? filterDept.value : 'All';
     const moduleVal = filterModule ? filterModule.value : 'All';
     const actionVal = filterAction ? filterAction.value : 'All';
     const statusVal = filterStatus ? filterStatus.value : 'All';
 
     const logs = (ui && Array.isArray(ui.currentFilteredLogs) && ui.currentFilteredLogs.length > 0)
       ? ui.currentFilteredLogs
-      : (api ? api.auditLogsData.filter(item => {
-          const matchDate   = !dateVal   || item.date === dateVal;
+      : (api ? api.auditLogsData.filter((item) => {
+          const matchDate = !dateVal || item.date === dateVal;
           const matchSearch = !searchVal || item.actor.toLowerCase().includes(searchVal) || item.id.toLowerCase().includes(searchVal) || item.desc.toLowerCase().includes(searchVal);
-          const matchDept   = deptVal   === 'All' || item.department === deptVal;
-          const matchModule = moduleVal === 'All' || item.module     === moduleVal;
-          const matchAction = actionVal === 'All' || item.action     === actionVal;
-          const matchStatus = statusVal === 'All' || item.status     === statusVal;
+          const matchDept = deptVal === 'All' || item.department === deptVal;
+          const matchModule = moduleVal === 'All' || item.module === moduleVal;
+          const matchAction = actionVal === 'All' || item.action === actionVal;
+          const matchStatus = statusVal === 'All' || item.status === statusVal;
           return matchDate && matchSearch && matchDept && matchModule && matchAction && matchStatus;
         }) : []);
 
-    return logs.map(log => [
-      log.id         || '—',
-      log.dateTimeStr|| '—',
-      log.actor      || '—',
-      log.role       || '—',
+    return logs.map((log) => [
+      log.id || '—',
+      log.dateTimeStr || '—',
+      log.actor || '—',
+      log.role || '—',
       log.department || '—',
-      log.module     || '—',
-      log.action     || '—',
-      log.desc       || '—',
-      log.ip         || '—',
-      log.status     || '—'
+      log.module || '—',
+      log.action || '—',
+      log.desc || '—',
+      log.ip || '—',
+      log.status || '—'
     ]);
   },
 
@@ -75,10 +83,15 @@ window.civAudit.userActivities.events = {
     if (event) event.preventDefault();
     this.hideExportDropdown();
 
-    const headers = ['Activity ID','Date Time','Actor','Role','Department','Module','Action','Description','IP Address','Status'];
-    const rows    = this._getRows();
-    const exp     = window.CivAuditExport;
-    if (!exp) { alert('Export utility not loaded.'); return; }
+    const headers = ['Activity ID', 'Date Time', 'Actor', 'Role', 'Department', 'Module', 'Action', 'Description', 'IP Address', 'Status'];
+    const rows = this._getRows();
+    const exp = window.CivAuditExport;
+    if (!exp) {
+      if (typeof window.showToast === 'function') {
+        window.showToast('Export utility is not loaded yet. Please try again.', 'error', 'Export Unavailable');
+      }
+      return;
+    }
 
     if (type === 'PDF') {
       exp.printTable('User Activities Audit System', headers, rows);
@@ -94,8 +107,8 @@ window.civAudit.userActivities.events = {
   },
 
   printData() {
-    const headers = ['Activity ID','Date Time','Actor','Role','Department','Module','Action','Description','IP Address','Status'];
-    const rows    = this._getRows();
+    const headers = ['Activity ID', 'Date Time', 'Actor', 'Role', 'Department', 'Module', 'Action', 'Description', 'IP Address', 'Status'];
+    const rows = this._getRows();
     if (window.CivAuditExport) {
       window.CivAuditExport.printTable('User Activities Audit System', headers, rows);
     }
@@ -106,16 +119,19 @@ window.civAudit.userActivities.events = {
     if (!payloadText) return;
     navigator.clipboard.writeText(payloadText.textContent).then(() => {
       if (window.showToast) window.showToast('Payload Copied', 'JSON payload details copied to clipboard.');
-    }).catch(err => console.error('Copy failed:', err));
+    }).catch((err) => console.error('Copy failed:', err));
   },
 
   registerListeners() {
+    if (this._listenersBound) return;
+    this._listenersBound = true;
+
     document.addEventListener('click', (event) => {
       const container = document.getElementById('exportDropdownContainer');
       if (container && !container.contains(event.target)) this.hideExportDropdown();
 
       const modal = document.getElementById('logDetailsModal');
-      const card  = document.getElementById('modalCard');
+      const card = document.getElementById('modalCard');
       if (modal && !modal.classList.contains('hidden') && card && !card.contains(event.target)) {
         const row = event.target.closest('#auditTableBody tr');
         if (!row && window.civAudit.userActivities.modal) {
@@ -124,15 +140,24 @@ window.civAudit.userActivities.events = {
       }
     });
 
-    window.toggleExportDropdown  = (e) => this.toggleExportDropdown(e);
-    window.exportLogs             = (type, e) => this.exportLogs(type, e);
-    window.mockExport             = (type, e) => this.exportLogs(type, e);
-    window.printData              = () => this.printData();
-    window.copyModalPayload       = () => this.copyModalPayload();
-    window.openLogDetailsModal    = (row) => window.civAudit.userActivities.modal.openLogDetailsModal(row);
-    window.closeLogDetailsModal   = () => window.civAudit.userActivities.modal.closeLogDetailsModal();
-    window.applyFilters           = () => window.civAudit.userActivities.filters.applyFilters();
-    window.resetFilters           = () => window.civAudit.userActivities.filters.resetFilters();
-    window.refreshLogs            = () => window.civAudit.userActivities.api.fetchAuditLogs();
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        this.hideExportDropdown();
+        if (window.civAudit.userActivities.modal) {
+          window.civAudit.userActivities.modal.closeLogDetailsModal();
+        }
+      }
+    });
+
+    window.toggleExportDropdown = (e) => this.toggleExportDropdown(e);
+    window.exportLogs = (type, e) => this.exportLogs(type, e);
+    window.mockExport = (type, e) => this.exportLogs(type, e);
+    window.printData = () => this.printData();
+    window.copyModalPayload = () => this.copyModalPayload();
+    window.openLogDetailsModal = (row) => window.civAudit.userActivities.modal.openLogDetailsModal(row);
+    window.closeLogDetailsModal = () => window.civAudit.userActivities.modal.closeLogDetailsModal();
+    window.applyFilters = () => window.civAudit.userActivities.filters.applyFilters();
+    window.resetFilters = () => window.civAudit.userActivities.filters.resetFilters();
+    window.refreshLogs = () => window.civAudit.userActivities.api.fetchAuditLogs();
   }
 };

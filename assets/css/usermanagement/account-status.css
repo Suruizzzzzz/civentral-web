@@ -1,0 +1,33 @@
+/* Scoped styles for Account Status Control Center: header actions, status tabs, popovers, and surface polish */
+
+.as-header-actions .as-action-popover-trigger {
+  min-height: 2.375rem;
+  white-space: nowrap;
+}
+
+/* Dark-mode safe guard for row-action & header buttons */
+html.dark .as-action-btn-navy:hover i,
+html.dark .as-action-btn-navy:hover svg,
+html.dark .as-action-btn-emerald:hover i,
+html.dark .as-action-btn-emerald:hover svg,
+html.dark .as-action-btn-rose:hover i,
+html.dark .as-action-btn-rose:hover svg,
+html.dark .as-action-btn-amber:hover i,
+html.dark .as-action-btn-amber:hover svg {
+  color: #ffffff !important;
+}
+
+/* Lock non-destructive Royal Navy modal confirm CTA (Unlock Access) across light & dark modes */
+#lockModalConfirmBtn:not(.bg-rose-600),
+html.dark #lockModalConfirmBtn:not(.bg-rose-600) {
+  background-color: #1E3A8A !important;
+  border: 1px solid #1E3A8A !important;
+  color: #ffffff !important;
+}
+
+#lockModalConfirmBtn:not(.bg-rose-600):hover,
+html.dark #lockModalConfirmBtn:not(.bg-rose-600):hover {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+  color: #ffffff !important;
+}

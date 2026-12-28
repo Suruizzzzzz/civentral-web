@@ -1,0 +1,329 @@
+/* Scoped styles for Resource Access Control Mapping:
+   Royal Navy CTA locks, KPI active state, fixed-portal dropdown, department scope cards, and modal popovers */
+
+/* Lock primary Save Boundaries CTA across light & dark modes */
+#btnSaveAccessChanges,
+html.dark #btnSaveAccessChanges,
+.ac-navy-btn,
+html.dark .ac-navy-btn {
+  background-color: #1E3A8A !important;
+  border: 1px solid #1E3A8A !important;
+  color: #ffffff !important;
+}
+
+#btnSaveAccessChanges:hover:not(:disabled),
+html.dark #btnSaveAccessChanges:hover:not(:disabled),
+.ac-navy-btn:hover:not(:disabled),
+html.dark .ac-navy-btn:hover:not(:disabled) {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+  color: #ffffff !important;
+}
+
+#btnSaveAccessChanges:focus-visible,
+html.dark #btnSaveAccessChanges:focus-visible,
+.ac-navy-btn:focus-visible,
+html.dark .ac-navy-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.35), 0 0 0 4px rgba(147, 197, 253, 0.25);
+}
+
+#btnSaveAccessChanges svg,
+#btnSaveAccessChanges i,
+html.dark #btnSaveAccessChanges svg,
+html.dark #btnSaveAccessChanges i,
+.ac-navy-btn svg,
+.ac-navy-btn i,
+html.dark .ac-navy-btn svg,
+html.dark .ac-navy-btn i {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+
+/* Crisp Royal Navy hairline + subtle tint for selected KPI card */
+.ac-metric-card.is-active {
+  border-color: #1E3A8A !important;
+  background-color: rgba(239, 246, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 0 #1E3A8A;
+}
+
+html.dark .ac-metric-card.is-active {
+  border-color: #93C5FD !important;
+  background-color: rgba(30, 58, 138, 0.2) !important;
+  box-shadow: inset 0 1px 0 0 #93C5FD;
+}
+
+/* Fixed-portal select dropdown */
+@keyframes ac-dropdown-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ac-dropdown-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
+.ac-select-wrapper {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.ac-select-native-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+.ac-select-trigger {
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.ac-select-trigger:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.ac-select-trigger:focus-visible,
+.ac-select-wrapper.is-open .ac-select-trigger {
+  outline: none;
+  border-color: #1E3A8A;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.12);
+}
+
+html.dark .ac-select-trigger {
+  border-color: #334155;
+  background-color: rgba(2, 6, 23, 0.6);
+  color: #e2e8f0;
+}
+
+html.dark .ac-select-trigger:hover:not(:disabled) {
+  background-color: #0f172a;
+  border-color: #475569;
+}
+
+html.dark .ac-select-trigger:focus-visible,
+html.dark .ac-select-wrapper.is-open .ac-select-trigger {
+  border-color: #93C5FD;
+  background-color: #0f172a;
+  box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.15);
+}
+
+.ac-select-chevron {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ac-select-wrapper.is-open .ac-select-chevron {
+  transform: rotate(180deg);
+}
+
+.ac-select-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  max-height: 240px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 100060;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  transform-origin: top center;
+}
+
+.ac-select-menu.is-flip-up {
+  transform-origin: bottom center;
+}
+
+html.dark .ac-select-menu {
+  background-color: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 12px 28px -5px rgba(2, 6, 23, 0.72), 0 4px 10px -2px rgba(2, 6, 23, 0.45);
+}
+
+.ac-select-menu.hidden {
+  display: none !important;
+  opacity: 0;
+  box-shadow: none;
+}
+
+.ac-select-menu.is-opening {
+  animation: ac-dropdown-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ac-select-menu.is-closing {
+  animation: ac-dropdown-out 180ms ease-out forwards;
+  pointer-events: none;
+}
+
+.ac-select-options {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 0.25rem 0;
+}
+
+.ac-select-option {
+  width: 100%;
+  padding: 0.4375rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-align: left;
+  color: #334155;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ac-select-option:hover,
+.ac-select-option:focus-visible {
+  outline: none;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.ac-select-option.is-selected {
+  background-color: #EFF6FF;
+  color: #1E3A8A;
+  font-weight: 600;
+}
+
+html.dark .ac-select-option {
+  color: #cbd5e1;
+}
+
+html.dark .ac-select-option:hover,
+html.dark .ac-select-option:focus-visible {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+
+html.dark .ac-select-option.is-selected {
+  background-color: #1e293b;
+  color: #93C5FD;
+  font-weight: 600;
+}
+
+/* Department scope card selection state */
+.ac-dept-card {
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.ac-dept-card:hover:not(.is-locked) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.ac-dept-card.is-selected {
+  border-color: #1E3A8A;
+  background-color: rgba(239, 246, 255, 0.65);
+}
+
+html.dark .ac-dept-card {
+  border-color: #1e293b;
+  background-color: #0f172a;
+}
+
+html.dark .ac-dept-card:hover:not(.is-locked) {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html.dark .ac-dept-card.is-selected {
+  border-color: #93C5FD;
+  background-color: rgba(30, 58, 138, 0.24);
+}
+
+.ac-dept-check {
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: transparent;
+}
+
+.ac-dept-card.is-selected .ac-dept-check {
+  border-color: #1E3A8A;
+  background-color: #1E3A8A;
+  color: #ffffff;
+}
+
+html.dark .ac-dept-check {
+  border-color: #475569;
+  background-color: #020617;
+}
+
+html.dark .ac-dept-card.is-selected .ac-dept-check {
+  border-color: #1E3A8A;
+  background-color: #1E3A8A;
+  color: #ffffff;
+}
+
+.ac-dept-card.is-selected .ac-dept-check svg {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+
+/* Compact variant for footer page-size selector */
+.ac-select-compact .ac-select-trigger {
+  min-height: 1.875rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+}
+
+/* Row icon-only Configure Boundaries hover contrast */
+.ac-configure-btn:hover {
+  border-color: #1E3A8A;
+  background-color: #EFF6FF;
+  color: #1E3A8A;
+}
+
+html.dark .ac-configure-btn:hover {
+  border-color: #93C5FD;
+  background-color: rgba(23, 37, 84, 0.5);
+  color: #93C5FD;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-select-chevron,
+  .ac-select-trigger,
+  .ac-select-option,
+  .ac-dept-card {
+    transition: none;
+  }
+  .ac-select-menu.is-opening,
+  .ac-select-menu.is-closing {
+    animation: none;
+  }
+}

@@ -1,82 +1,194 @@
-// PERMISSIONS EVENTS
+// PERMISSIONS MODAL LIFECYCLE, COLLAPSIBLE ACCORDIONS, FILTERS & CHECKBOX EVENTS
 
-// HANDLE SWITCHING ACTIVE ROLES
-function selectRole(roleId) {
-  if (window.isDirty) {
-    const confirmLeave = confirm("You have unsaved changes in the permission assignments. Discard changes and switch roles?");
-    if (!confirmLeave) return;
+function pmOpenModal(modalId = 'rolePermissionsModal') {
+  if (!modalId || typeof modalId !== 'string') return;
+  if (typeof window.hidePmActionPopover === 'function') window.hidePmActionPopover(true);
+  if (typeof closeAllPmDropdowns === 'function') closeAllPmDropdowns();
+
+  const modal = document.getElementById(modalId);
+  const card = modalId === 'rolePermissionsModal'
+    ? document.getElementById('rolePermissionsModalCard')
+    : (modal ? modal.querySelector('.transform') : null);
+  if (!modal || !modal.classList) return;
+
+  modal.classList.remove('opacity-0', 'pointer-events-none');
+  modal.classList.add('opacity-100', 'pointer-events-auto');
+  if (card && card.classList) {
+    card.classList.remove('scale-95', 'opacity-0');
+    card.classList.add('scale-100', 'opacity-100');
   }
+
+  if (typeof initPmLucideIcons === 'function') initPmLucideIcons(modal);
+}
+
+function pmCloseModal(modalId = 'rolePermissionsModal') {
+  if (!modalId || typeof modalId !== 'string') return;
+  if (typeof window.hidePmActionPopover === 'function') window.hidePmActionPopover(true);
+  if (typeof closeAllPmDropdowns === 'function') closeAllPmDropdowns();
+
+  const modal = document.getElementById(modalId);
+  const card = modalId === 'rolePermissionsModal'
+    ? document.getElementById('rolePermissionsModalCard')
+    : (modal ? modal.querySelector('.transform') : null);
+  if (!modal || !modal.classList) return;
+
+  modal.classList.remove('opacity-100', 'pointer-events-auto');
+  modal.classList.add('opacity-0', 'pointer-events-none');
+  if (card && card.classList) {
+    card.classList.remove('scale-100', 'opacity-100');
+    card.classList.add('scale-95', 'opacity-0');
+  }
+}
+
+window.pmOpenModal = pmOpenModal;
+window.pmCloseModal = pmCloseModal;
+
+// OPEN ROLE PERMISSIONS MODAL FOR A SELECTED ROLE (COLLAPSED BY DEFAULT)
+function openRolePermissionsModal(roleId) {
+  if (!roleId) return;
+  if (typeof window.hidePmActionPopover === 'function') window.hidePmActionPopover(true);
 
   window.selectedRoleId = roleId;
-  window.currentPermissions = JSON.parse(JSON.stringify(window.savedPermissions));
-  if (typeof setDirtyState === 'function') setDirtyState(false);
+  window.currentPermissions[roleId] = JSON.parse(JSON.stringify((window.savedPermissions && window.savedPermissions[roleId]) || {}));
+  if (typeof setDirtyState === 'function') setDirtyState(false, 0);
 
-  const currentRoleObj = rolesData.find(r => r.role_id === roleId);
-  const roleNameDisplay = currentRoleObj ? currentRoleObj.role_name : 'Role';
+  // Start every module collapsed and reset filters cleanly
+  window.pmExpandedModules = {};
+  window.pmModuleStatusFilter = 'ALL';
+  window.pmModuleGroupFilter = 'ALL';
+  window.pmActionScopeFilter = 'ALL';
 
-  const isSuperAdmin = currentUserScope ? !!currentUserScope.is_superadmin : false;
-  const userRoleId = currentUserScope ? currentUserScope.role_id : null;
-  const isEditingOwnRole = !isSuperAdmin && (roleId === userRoleId);
-
-  const editHeader = document.getElementById('editingRoleHeader');
-  if (editHeader) {
-    if (isEditingOwnRole) {
-      editHeader.innerText = `Editing Permissions for: ${roleNameDisplay} (View-Only - Your Role)`;
-    } else {
-      editHeader.innerText = `Editing Permissions for: ${roleNameDisplay}`;
-    }
+  const moduleSearchInput = document.getElementById('moduleSearchInput');
+  if (moduleSearchInput) moduleSearchInput.value = '';
+  const actionScopeSel = document.getElementById('moduleActionScopeFilter');
+  if (actionScopeSel) {
+    actionScopeSel.value = 'ALL';
+    if (typeof syncPmSelectUI === 'function') syncPmSelectUI('moduleActionScopeFilter');
   }
-  
-  const searchInput = document.getElementById('roleSearchInput');
-  if (typeof renderRoleSelector === 'function') renderRoleSelector(searchInput ? searchInput.value : '');
-  if (typeof renderAccordions === 'function') renderAccordions();
-  if (typeof renderRestrictions === 'function') renderRestrictions();
+  if (typeof populateModuleGroupFilter === 'function') populateModuleGroupFilter();
+
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+
+  const scrollBody = document.getElementById('pmModalScrollBody');
+  if (scrollBody) scrollBody.scrollTop = 0;
+
+  pmOpenModal('rolePermissionsModal');
 }
 
-// TOGGLE MODULE COLLAPSE STATE
-function toggleModuleCollapse(moduleName) {
-  window.expandedModules[moduleName] = !window.expandedModules[moduleName];
-  if (typeof renderAccordions === 'function') renderAccordions();
+// CLOSE MODAL WITH UNSAVED CHANGES CONFIRMATION
+async function requestCloseRolePermissionsModal() {
+  if (typeof window.hidePmActionPopover === 'function') window.hidePmActionPopover(true);
+  if (typeof closeAllPmDropdowns === 'function') closeAllPmDropdowns();
+
+  if (window.isDirty && window.selectedRoleId) {
+    const changeCount = typeof countChangedPermissions === 'function' ? countChangedPermissions(window.selectedRoleId) : 0;
+    if (window.Swal && typeof window.Swal.fire === 'function') {
+      const res = await window.Swal.fire({
+        title: 'Unsaved Permission Changes',
+        html: `<p class="text-xs text-slate-600">You have <strong>${changeCount || 'unsaved'}</strong> permission ${changeCount === 1 ? 'change' : 'changes'}. Discard them and close?</p>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Discard & Close',
+        cancelButtonText: 'Keep Editing',
+        confirmButtonColor: '#1E3A8A',
+        cancelButtonColor: '#64748b',
+        reverseButtons: true
+      });
+      if (!res.isConfirmed) return;
+    }
+
+    window.currentPermissions[window.selectedRoleId] = JSON.parse(
+      JSON.stringify((window.savedPermissions && window.savedPermissions[window.selectedRoleId]) || {})
+    );
+    if (typeof setDirtyState === 'function') setDirtyState(false, 0);
+  }
+
+  pmCloseModal('rolePermissionsModal');
 }
 
-// TOGGLE FEATURE ENABLE / DISABLE FOR A RESOURCE
-function toggleFeatureEnable(chk) {
-  const resourceId = parseInt(chk.getAttribute('data-resource-toggle'));
-  const isChecked = chk.checked;
+// MODAL ACCORDION EXPAND / COLLAPSE HANDLERS
+function toggleModalModuleCollapse(moduleId) {
+  window.pmExpandedModules[moduleId] = !window.pmExpandedModules[moduleId];
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+function expandAllModalModules() {
+  const visibleModules = typeof getVisibleModulesList === 'function' ? getVisibleModulesList() : modulesData;
+  visibleModules.forEach(mod => {
+    window.pmExpandedModules[mod.id] = true;
+  });
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+function collapseAllModalModules() {
+  window.pmExpandedModules = {};
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+// MODAL FILTER HANDLERS
+function onModuleGroupFilterChange() {
+  const sel = document.getElementById('moduleGroupFilter');
+  window.pmModuleGroupFilter = sel ? sel.value : 'ALL';
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+function onModuleActionScopeChange() {
+  const sel = document.getElementById('moduleActionScopeFilter');
+  window.pmActionScopeFilter = sel ? sel.value : 'ALL';
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+function setModuleStatusFilter(status) {
+  window.pmModuleStatusFilter = status || 'ALL';
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+function resetModuleFilters() {
+  const searchInput = document.getElementById('moduleSearchInput');
+  if (searchInput) searchInput.value = '';
+  const actionScopeSel = document.getElementById('moduleActionScopeFilter');
+  if (actionScopeSel) {
+    actionScopeSel.value = 'ALL';
+    if (typeof syncPmSelectUI === 'function') syncPmSelectUI('moduleActionScopeFilter');
+  }
+  window.pmModuleGroupFilter = 'ALL';
+  window.pmActionScopeFilter = 'ALL';
+  window.pmModuleStatusFilter = 'ALL';
+  if (typeof populateModuleGroupFilter === 'function') populateModuleGroupFilter();
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+}
+
+// FEATURE & CHECKBOX HANDLERS INSIDE MODAL
+function toggleFeatureEnable(toggleChk) {
+  const resourceId = parseInt(toggleChk.getAttribute('data-resource-toggle'), 10);
   const roleId = window.selectedRoleId;
+  if (!roleId || isNaN(resourceId)) return;
 
   if (!window.currentPermissions[roleId]) {
     window.currentPermissions[roleId] = {};
   }
 
-  if (isChecked) {
-    // Enable Feature: Default VIEW (Read) action checked automatically
-    const viewAction = actionsData.find(a => 
-      (a.action_name || '').toUpperCase() === 'VIEW' || 
-      (a.action_name || '').toUpperCase() === 'READ'
-    );
-    const defaultActionId = viewAction ? viewAction.action_id : (actionsData[0] ? actionsData[0].action_id : null);
-
-    if (defaultActionId) {
-      window.currentPermissions[roleId][resourceId] = [defaultActionId];
+  if (toggleChk.checked) {
+    const viewActionObj = actionsData.find(a => !a.isArchived && a.action_name.toUpperCase() === 'VIEW');
+    if (viewActionObj) {
+      window.currentPermissions[roleId][resourceId] = [viewActionObj.action_id];
     } else {
-      window.currentPermissions[roleId][resourceId] = [];
+      const firstActive = actionsData.find(a => !a.isArchived);
+      window.currentPermissions[roleId][resourceId] = firstActive ? [firstActive.action_id] : [];
     }
   } else {
-    // Disable Feature: Uncheck all actions for this resource
     window.currentPermissions[roleId][resourceId] = [];
   }
 
-  if (typeof setDirtyState === 'function') setDirtyState(true);
-  if (typeof renderAccordions === 'function') renderAccordions();
-  if (typeof renderRestrictions === 'function') renderRestrictions();
+  if (typeof checkDirtyState === 'function') checkDirtyState();
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
 }
 
-// TOGGLE SINGLE CHECKBOX FOR A RESOURCE ACTION
 function toggleResourcePermission(chk) {
-  const resourceId = parseInt(chk.getAttribute('data-resource'));
-  const actionId = parseInt(chk.getAttribute('data-action'));
+  const resourceId = parseInt(chk.getAttribute('data-resource'), 10);
+  const actionId = parseInt(chk.getAttribute('data-action'), 10);
   const roleId = window.selectedRoleId;
+  if (!roleId || isNaN(resourceId) || isNaN(actionId)) return;
 
   if (!window.currentPermissions[roleId]) {
     window.currentPermissions[roleId] = {};
@@ -86,79 +198,89 @@ function toggleResourcePermission(chk) {
   }
 
   const resourcePerms = window.currentPermissions[roleId][resourceId];
-
   if (chk.checked) {
     if (!resourcePerms.includes(actionId)) {
       resourcePerms.push(actionId);
     }
   } else {
-    window.currentPermissions[roleId][resourceId] = resourcePerms.filter(a => a !== actionId);
-  }
-
-  let parentMod = null;
-  for (let mod of modulesData) {
-    if (mod.resources.some(res => res.id === resourceId)) {
-      parentMod = mod;
-      break;
-    }
-  }
-
-  if (parentMod) {
-    const masterChk = document.querySelector(`input[data-module-master="${parentMod.name}"]`);
-    if (masterChk) {
-      if (typeof isModuleMasterChecked === 'function') {
-        masterChk.checked = isModuleMasterChecked(parentMod, window.currentPermissions[roleId]);
-      }
-    }
+    window.currentPermissions[roleId][resourceId] = resourcePerms.filter(a => Number(a) !== actionId);
   }
 
   if (typeof checkDirtyState === 'function') checkDirtyState();
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
 }
 
-// TOGGLE ALL MODULE CHECKBOXES AT ONCE VIA MASTER ACCESS CHECKBOX
 function toggleModuleMaster(masterChk) {
   const moduleName = masterChk.getAttribute('data-module-master');
   const roleId = window.selectedRoleId;
 
   const modObj = modulesData.find(m => m.name === moduleName);
-  if (!modObj) return;
+  if (!modObj || !roleId) return;
 
   if (!window.currentPermissions[roleId]) {
     window.currentPermissions[roleId] = {};
   }
 
-  const allActionIds = actionsData.map(a => a.action_id);
+  const isSuperAdmin = currentUserScope ? !!currentUserScope.is_superadmin : false;
+  const myPermPairs = (currentUserScope && Array.isArray(currentUserScope.granted_perm_pairs)) ? currentUserScope.granted_perm_pairs : [];
+  const modResources = typeof getVisibleResourcesForModule === 'function' ? getVisibleResourcesForModule(modObj) : modObj.resources;
+  const visibleActions = typeof getVisibleActionsList === 'function' ? getVisibleActionsList() : actionsData;
 
-  modObj.resources.forEach(res => {
+  modResources.forEach(res => {
     if (masterChk.checked) {
-      const supportedActionIds = actionsData
-        .filter(a => (typeof isActionSupportedForResource === 'function' ? isActionSupportedForResource(res, a) : true))
+      const allowedActionIds = visibleActions
+        .filter(a => {
+          const supported = typeof isActionSupportedForResource === 'function' ? isActionSupportedForResource(res, a) : false;
+          const delegatable = isSuperAdmin || myPermPairs.includes(res.id + '_' + a.action_id);
+          return supported && delegatable;
+        })
         .map(a => a.action_id);
-      window.currentPermissions[roleId][res.id] = supportedActionIds;
+      window.currentPermissions[roleId][res.id] = allowedActionIds;
     } else {
       window.currentPermissions[roleId][res.id] = [];
     }
   });
 
-  if (typeof renderAccordions === 'function') renderAccordions();
   if (typeof checkDirtyState === 'function') checkDirtyState();
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
 }
 
-// ACTION: DISCARD UNSAVED CHANGES
-function discardChanges() {
-  window.currentPermissions = JSON.parse(JSON.stringify(window.savedPermissions));
-  if (typeof setDirtyState === 'function') setDirtyState(false);
-  if (typeof renderAccordions === 'function') renderAccordions();
-  if (typeof showToast === 'function') showToast("Unsaved changes discarded.");
-}
-
-// ACTION: RESET ACTIVE ROLE TO EMPTY PERMISSIONS
-function resetToDefaults() {
+// ACTION: RESET ACTIVE ROLE PERMISSIONS TO EMPTY (SWAL-GATED)
+async function resetToDefaults() {
   const roleId = window.selectedRoleId;
-  if (roleId && window.currentPermissions[roleId]) {
-    window.currentPermissions[roleId] = {};
-    if (typeof renderAccordions === 'function') renderAccordions();
-    if (typeof checkDirtyState === 'function') checkDirtyState();
-    if (typeof showToast === 'function') showToast("Reset role permissions to empty.");
+  if (!roleId) return;
+
+  const activeRoleObj = Array.isArray(rolesData) ? rolesData.find(r => r.role_id === roleId) : null;
+  const isSuperAdmin = currentUserScope ? !!currentUserScope.is_superadmin : false;
+  const userRoleId = currentUserScope ? currentUserScope.role_id : null;
+  if (!isSuperAdmin && roleId === userRoleId) {
+    if (typeof notifyPmToast === 'function') {
+      notifyPmToast('warning', 'View-Only Restriction', 'You cannot reset permissions for your own role.');
+    }
+    return;
+  }
+
+  const roleLabel = activeRoleObj ? escapePmHtml(normalizePmLabel(activeRoleObj.role_name)) : 'this role';
+
+  if (window.Swal && typeof window.Swal.fire === 'function') {
+    const res = await window.Swal.fire({
+      title: 'Reset Role Permissions?',
+      html: `<p class="text-xs text-slate-600">This will clear all checked permissions for <strong>${roleLabel}</strong>. Nothing is saved to the database until you click Save Changes.</p>`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Reset Permissions',
+      cancelButtonText: 'Cancel',
+      confirmButtonColor: '#1E3A8A',
+      cancelButtonColor: '#64748b',
+      reverseButtons: true
+    });
+    if (!res.isConfirmed) return;
+  }
+
+  window.currentPermissions[roleId] = {};
+  if (typeof checkDirtyState === 'function') checkDirtyState();
+  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+  if (typeof notifyPmToast === 'function') {
+    notifyPmToast('warning', 'Permissions Cleared', 'Click Save Changes to persist the empty set, or Cancel to discard.');
   }
 }

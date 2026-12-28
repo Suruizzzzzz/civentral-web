@@ -28,13 +28,17 @@ async function handleSaveDept(e) {
     const result = await response.json();
     if (result.status === 'success') {
       showToast(result.message || 'Department saved successfully.');
-      closeModal('deptModal');
+      if (typeof dmCloseModal === 'function') {
+        dmCloseModal('deptModal');
+      } else if (typeof closeModal === 'function') {
+        closeModal('deptModal');
+      }
       await fetchDepartments();
     } else {
-      showToast(result.message || 'Failed to save department.');
+      showToast(result.message || 'Failed to save department.', true);
     }
   } catch (err) {
     console.error('Error saving department:', err);
-    showToast('Failed to save department TO DATABASE.');
+    showToast('Failed to save department to database.', true);
   }
 }
