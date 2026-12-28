@@ -719,9 +719,10 @@ function renderModalModuleCards() {
 
     const card = document.createElement('div');
     card.className = `pm-module-accordion bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none overflow-hidden ${isExpanded ? 'is-expanded' : ''}`;
+    card.setAttribute('data-module-id', String(mod.id));
 
     const header = document.createElement('div');
-    header.className = `px-4 sm:px-5 py-3 flex items-center justify-between gap-3 bg-white dark:bg-slate-900 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors select-none cursor-pointer ${isExpanded ? 'border-b border-slate-200 dark:border-slate-800' : ''}`;
+    header.className = 'pm-mod-header px-4 sm:px-5 py-3 flex items-center justify-between gap-3 bg-white dark:bg-slate-900 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 select-none cursor-pointer';
     header.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
 
     header.addEventListener('click', (e) => {
@@ -761,89 +762,96 @@ function renderModalModuleCards() {
     `;
     card.appendChild(header);
 
-    if (isExpanded) {
-      const body = document.createElement('div');
-      body.className = 'divide-y divide-slate-100 dark:divide-slate-800 text-xs';
-      const resourcesToRender = query !== '' && !moduleMatches ? matchingResources : scopeFilteredResources;
+    const collapseWrap = document.createElement('div');
+    collapseWrap.className = 'pm-accordion-collapse';
+    collapseWrap.setAttribute('aria-hidden', isExpanded ? 'false' : 'true');
 
-      if (resourcesToRender.length === 0) {
-        body.innerHTML = '<div class="px-5 py-5 text-center text-[11px] text-slate-400 dark:text-slate-500">No active resources matched in this module.</div>';
-      } else {
-        resourcesToRender.forEach(res => {
-          const resourcePerms = rolePermissions[res.id] || [];
-          const isFeatureEnabled = resourcePerms.length > 0;
-          const isMyRoleHasResource = isSuperAdmin || myPermPairs.some(pair => pair.startsWith(res.id + '_'));
-          const canUserToggleFeature = canEditUser && !isEditingOwnRole && isMyRoleHasResource;
+    const collapseInner = document.createElement('div');
+    collapseInner.className = 'pm-accordion-inner';
 
-          const row = document.createElement('div');
-          row.className = `px-4 sm:px-5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors ${isFeatureEnabled ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/60 dark:bg-slate-950/40'}`;
+    const body = document.createElement('div');
+    body.className = 'divide-y divide-slate-100 dark:divide-slate-800 text-xs';
+    const resourcesToRender = query !== '' && !moduleMatches ? matchingResources : scopeFilteredResources;
 
-          const toggleReason = !canEditUser
-            ? 'View-only access level cannot modify permissions'
-            : (isEditingOwnRole
-              ? 'You cannot modify your own role permissions'
-              : (!isMyRoleHasResource
-                ? 'Your role does not have access to delegate this resource'
-                : 'Toggle feature visibility and baseline access'));
+    if (resourcesToRender.length === 0) {
+      body.innerHTML = '<div class="px-5 py-5 text-center text-[11px] text-slate-400 dark:text-slate-500">No active resources matched in this module.</div>';
+    } else {
+      resourcesToRender.forEach(res => {
+        const resourcePerms = rolePermissions[res.id] || [];
+        const isFeatureEnabled = resourcePerms.length > 0;
+        const isMyRoleHasResource = isSuperAdmin || myPermPairs.some(pair => pair.startsWith(res.id + '_'));
+        const canUserToggleFeature = canEditUser && !isEditingOwnRole && isMyRoleHasResource;
 
-          const detailsDiv = document.createElement('div');
-          detailsDiv.className = 'flex items-start gap-2.5 lg:w-[290px] xl:w-[320px] shrink-0 min-w-0';
-          detailsDiv.innerHTML = `
-            <label class="relative inline-flex items-center mt-0.5 shrink-0 ${!canUserToggleFeature ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}" title="${escapePmHtml(toggleReason)}">
-              <input type="checkbox" data-resource-toggle="${res.id}" ${isFeatureEnabled ? 'checked' : ''} ${!canUserToggleFeature ? 'disabled' : ''} onchange="if(typeof toggleFeatureEnable === 'function') toggleFeatureEnable(this)" class="sr-only peer">
-              <div class="w-8 h-4.5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#1E3A8A] dark:peer-checked:bg-blue-600"></div>
-            </label>
-            <div class="space-y-0.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <h5 class="font-bold text-slate-900 dark:text-slate-100 text-xs leading-snug">${escapePmHtml(res.name)}</h5>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-none border ${isFeatureEnabled ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}">
-                  ${isFeatureEnabled ? 'Enabled' : 'Disabled'}
-                </span>
-                ${res.isArchived ? `<span class="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold uppercase px-1.5 py-0.5 rounded-none">Archived</span>` : ''}
-                ${!isMyRoleHasResource ? `<span class="text-[10px] bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 font-bold px-1.5 py-0.5 rounded-none">Outside Scope</span>` : ''}
-              </div>
-              ${res.desc ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug truncate" title="${escapePmHtml(res.desc)}">${escapePmHtml(res.desc)}</p>` : ''}
+        const row = document.createElement('div');
+        row.className = `px-4 sm:px-5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors ${isFeatureEnabled ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/60 dark:bg-slate-950/40'}`;
+
+        const toggleReason = !canEditUser
+          ? 'View-only access level cannot modify permissions'
+          : (isEditingOwnRole
+            ? 'You cannot modify your own role permissions'
+            : (!isMyRoleHasResource
+              ? 'Your role does not have access to delegate this resource'
+              : 'Toggle feature visibility and baseline access'));
+
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'flex items-start gap-2.5 lg:w-[290px] xl:w-[320px] shrink-0 min-w-0';
+        detailsDiv.innerHTML = `
+          <label class="relative inline-flex items-center mt-0.5 shrink-0 ${!canUserToggleFeature ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}" title="${escapePmHtml(toggleReason)}">
+            <input type="checkbox" data-resource-toggle="${res.id}" ${isFeatureEnabled ? 'checked' : ''} ${!canUserToggleFeature ? 'disabled' : ''} onchange="if(typeof toggleFeatureEnable === 'function') toggleFeatureEnable(this)" class="sr-only peer">
+            <div class="w-8 h-4.5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#1E3A8A] dark:peer-checked:bg-blue-600"></div>
+          </label>
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h5 class="font-bold text-slate-900 dark:text-slate-100 text-xs leading-snug">${escapePmHtml(res.name)}</h5>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-none border ${isFeatureEnabled ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}">
+                ${isFeatureEnabled ? 'Enabled' : 'Disabled'}
+              </span>
+              ${res.isArchived ? `<span class="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold uppercase px-1.5 py-0.5 rounded-none">Archived</span>` : ''}
+              ${!isMyRoleHasResource ? `<span class="text-[10px] bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 font-bold px-1.5 py-0.5 rounded-none">Outside Scope</span>` : ''}
             </div>
-          `;
-          row.appendChild(detailsDiv);
+            ${res.desc ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug truncate" title="${escapePmHtml(res.desc)}">${escapePmHtml(res.desc)}</p>` : ''}
+          </div>
+        `;
+        row.appendChild(detailsDiv);
 
-          const actionsWrapper = document.createElement('div');
-          actionsWrapper.className = 'flex flex-col items-start lg:items-end gap-1.5 flex-1 min-w-0';
+        const actionsWrapper = document.createElement('div');
+        actionsWrapper.className = 'flex flex-col items-start lg:items-end gap-1.5 flex-1 min-w-0';
 
-          // Core CRUD (1-9) row - fits cleanly without orphan wrapping
-          if (actionScope === 'ALL' || actionScope === 'CORE') {
-            const crudStrip = document.createElement('div');
-            crudStrip.className = 'flex items-center gap-1.5 flex-wrap lg:flex-nowrap xl:flex-nowrap lg:justify-end';
-            coreCrudActions.forEach(act => {
-              crudStrip.appendChild(
-                renderActionButtonOrPill(res, act, resourcePerms, isSuperAdmin, myPermPairs, canEditUser, isEditingOwnRole, false)
+        // Core CRUD (1-9) row - fits cleanly without orphan wrapping
+        if (actionScope === 'ALL' || actionScope === 'CORE') {
+          const crudStrip = document.createElement('div');
+          crudStrip.className = 'flex items-center gap-1.5 flex-wrap lg:flex-nowrap xl:flex-nowrap lg:justify-end';
+          coreCrudActions.forEach(act => {
+            crudStrip.appendChild(
+              renderActionButtonOrPill(res, act, resourcePerms, isSuperAdmin, myPermPairs, canEditUser, isEditingOwnRole, false)
+            );
+          });
+          actionsWrapper.appendChild(crudStrip);
+        }
+
+        // DRRM Workflow (10-19) row - rendered ONLY for resources that support workflow actions
+        if (actionScope === 'ALL' || actionScope === 'DRRM') {
+          const supportedWorkflowActions = drrmWorkflowActions.filter(act => isActionSupportedForResource(res, act));
+          if (supportedWorkflowActions.length > 0) {
+            const wfStrip = document.createElement('div');
+            wfStrip.className = 'flex items-center gap-1.5 flex-wrap lg:justify-end';
+            supportedWorkflowActions.forEach(act => {
+              wfStrip.appendChild(
+                renderActionButtonOrPill(res, act, resourcePerms, isSuperAdmin, myPermPairs, canEditUser, isEditingOwnRole, true)
               );
             });
-            actionsWrapper.appendChild(crudStrip);
+            actionsWrapper.appendChild(wfStrip);
           }
+        }
 
-          // DRRM Workflow (10-19) row - rendered ONLY for resources that support workflow actions
-          if (actionScope === 'ALL' || actionScope === 'DRRM') {
-            const supportedWorkflowActions = drrmWorkflowActions.filter(act => isActionSupportedForResource(res, act));
-            if (supportedWorkflowActions.length > 0) {
-              const wfStrip = document.createElement('div');
-              wfStrip.className = 'flex items-center gap-1.5 flex-wrap lg:justify-end';
-              supportedWorkflowActions.forEach(act => {
-                wfStrip.appendChild(
-                  renderActionButtonOrPill(res, act, resourcePerms, isSuperAdmin, myPermPairs, canEditUser, isEditingOwnRole, true)
-                );
-              });
-              actionsWrapper.appendChild(wfStrip);
-            }
-          }
-
-          row.appendChild(actionsWrapper);
-          body.appendChild(row);
-        });
-      }
-
-      card.appendChild(body);
+        row.appendChild(actionsWrapper);
+        body.appendChild(row);
+      });
     }
+
+    collapseInner.appendChild(body);
+    collapseWrap.appendChild(collapseInner);
+    card.appendChild(collapseWrap);
 
     cardsContainer.appendChild(card);
   });

@@ -53,9 +53,9 @@ function filterUserCard(type) {
   const roleFilterEl = document.getElementById('roleFilter');
   const deptFilterEl = document.getElementById('deptFilter');
 
-  // Reset highlight ring on user metric cards
+  // Reset active highlight state on user metric cards
   document.querySelectorAll('.user-metric-card').forEach(card => {
-    card.classList.remove('ring-2', 'ring-[#1E3A8A]', 'ring-emerald-500', 'ring-rose-500', 'ring-[#176B87]');
+    card.classList.remove('is-active', 'ring-2', 'ring-[#1E3A8A]', 'ring-emerald-500', 'ring-rose-500', 'ring-[#176B87]');
   });
 
   if (type === 'ALL') {
@@ -65,7 +65,7 @@ function filterUserCard(type) {
     window.syncUserDirectoryDropdown?.('roleFilter');
     window.syncUserDirectoryDropdown?.('deptFilter');
     const card = document.getElementById('cardTotalUsers');
-    if (card) card.classList.add('ring-2', 'ring-[#1E3A8A]');
+    if (card) card.classList.add('is-active');
     filterAndSearch();
   } else if (type === 'ACTIVE') {
     if (searchInputEl) searchInputEl.value = 'Active';
@@ -74,7 +74,7 @@ function filterUserCard(type) {
     window.syncUserDirectoryDropdown?.('roleFilter');
     window.syncUserDirectoryDropdown?.('deptFilter');
     const card = document.getElementById('cardActiveUsers');
-    if (card) card.classList.add('ring-2', 'ring-emerald-500');
+    if (card) card.classList.add('is-active');
     filterAndSearch();
   } else if (type === 'DEACTIVATED') {
     // Redirect to account-status.php file for status suspension management

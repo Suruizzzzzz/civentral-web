@@ -57,9 +57,8 @@ $canCreateResource = !empty($headerUser['is_superadmin'])
       type="button"
       onclick="filterResourcesByCard('ALL')"
       id="cardTotalResources"
-      class="resource-metric-card is-active text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="resource-metric-card is-active text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] dark:bg-[#93C5FD]"></div>
       <div class="flex items-start justify-between gap-3 w-full">
         <div class="space-y-1">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-[#1E3A8A] dark:group-hover:text-[#93C5FD] transition-colors block">Total Registered</span>
@@ -82,9 +81,8 @@ $canCreateResource = !empty($headerUser['is_superadmin'])
       type="button"
       onclick="filterResourcesByCard('ACTIVE')"
       id="cardActiveResources"
-      class="resource-metric-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="resource-metric-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-emerald-600 dark:bg-emerald-400"></div>
       <div class="flex items-start justify-between gap-3 w-full">
         <div class="space-y-1">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors block">Active Resources</span>
@@ -107,9 +105,8 @@ $canCreateResource = !empty($headerUser['is_superadmin'])
       type="button"
       onclick="filterResourcesByCard('INACTIVE')"
       id="cardInactiveResources"
-      class="resource-metric-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="resource-metric-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-amber-600 dark:bg-amber-400"></div>
       <div class="flex items-start justify-between gap-3 w-full">
         <div class="space-y-1">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors block">Inactive / Archived</span>

@@ -31,3 +31,16 @@ html.dark #lockModalConfirmBtn:not(.bg-rose-600):hover {
   border-color: #1D4ED8 !important;
   color: #ffffff !important;
 }
+
+/* Crisp Royal Navy single border + subtle tint for selected KPI card / toolbar filter pill */
+.status-tab-card.is-active,
+.status-tab-pill.is-active {
+  border-color: #1E3A8A !important;
+  background-color: rgba(239, 246, 255, 0.55) !important;
+}
+
+html.dark .status-tab-card.is-active,
+html.dark .status-tab-pill.is-active {
+  border-color: #93C5FD !important;
+  background-color: rgba(30, 58, 138, 0.22) !important;
+}

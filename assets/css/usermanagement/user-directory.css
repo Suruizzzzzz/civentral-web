@@ -65,6 +65,17 @@ html.dark #editModal button[type="submit"]:hover {
   min-height: 2.25rem;
 }
 
+/* Crisp Royal Navy single border + subtle tint for selected KPI card (no duplicate ring) */
+.user-metric-card.is-active {
+  border-color: #1E3A8A !important;
+  background-color: rgba(239, 246, 255, 0.55) !important;
+}
+
+html.dark .user-metric-card.is-active {
+  border-color: #93C5FD !important;
+  background-color: rgba(30, 58, 138, 0.22) !important;
+}
+
 @keyframes ud-dropdown-in {
   from {
     opacity: 0;

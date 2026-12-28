@@ -44,9 +44,8 @@ $asBase = $basePath ?? '../../';
       onclick="switchTab(this, 'all')"
       id="cardStatusAll"
       data-status-tab="all"
-      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 ring-2 ring-[#1E3A8A] dark:ring-[#93C5FD] rounded-none p-5 hover:border-[#1E3A8A]/45 dark:hover:border-[#93C5FD]/45 hover:shadow-sm transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="status-tab-card is-active text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] dark:bg-[#60A5FA] opacity-85"></div>
       <div class="flex items-start justify-between w-full">
         <div class="space-y-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-[#1E3A8A] dark:group-hover:text-[#93C5FD] transition-colors block">All Accounts</span>
@@ -70,9 +69,8 @@ $asBase = $basePath ?? '../../';
       onclick="switchTab(this, 'Active')"
       id="cardStatusActive"
       data-status-tab="Active"
-      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-none p-5 hover:border-emerald-500/45 dark:hover:border-emerald-400/45 hover:shadow-sm transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-emerald-600 dark:bg-emerald-400 opacity-85"></div>
       <div class="flex items-start justify-between w-full">
         <div class="space-y-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors block">Active</span>
@@ -96,9 +94,8 @@ $asBase = $basePath ?? '../../';
       onclick="switchTab(this, 'Locked')"
       id="cardStatusLocked"
       data-status-tab="Locked"
-      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-none p-5 hover:border-rose-500/45 dark:hover:border-rose-400/45 hover:shadow-sm transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-rose-600 dark:bg-rose-400 opacity-85"></div>
       <div class="flex items-start justify-between w-full">
         <div class="space-y-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-rose-700 dark:group-hover:text-rose-300 transition-colors block">Locked</span>
@@ -122,9 +119,8 @@ $asBase = $basePath ?? '../../';
       onclick="switchTab(this, 'Archived')"
       id="cardStatusArchived"
       data-status-tab="Archived"
-      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-none p-5 hover:border-amber-500/45 dark:hover:border-amber-400/45 hover:shadow-sm transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="status-tab-card text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
     >
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-amber-600 dark:bg-amber-400 opacity-85"></div>
       <div class="flex items-start justify-between w-full">
         <div class="space-y-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors block">Archived</span>

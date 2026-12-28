@@ -35,8 +35,7 @@ $acAppVer = @filemtime(__DIR__ . '/../../assets/js/rolespermission/access-contro
   <!-- Interactive KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
     <div id="cardAcTotal" onclick="filterAccessCard('ALL')"
-         class="ac-metric-card is-active cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-[#1E3A8A] dark:hover:border-blue-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] dark:bg-blue-400"></div>
+         class="ac-metric-card is-active cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Security Profiles</span>
         <h3 id="statAcTotalRoles" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Profiles</h3>
@@ -47,8 +46,7 @@ $acAppVer = @filemtime(__DIR__ . '/../../assets/js/rolespermission/access-contro
     </div>
 
     <div id="cardAcGlobal" onclick="filterAccessCard('GLOBAL')"
-         class="ac-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-emerald-600 dark:hover:border-emerald-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-emerald-500"></div>
+         class="ac-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Global Access Profiles</span>
         <h3 id="statAcGlobalRoles" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Global</h3>
@@ -59,8 +57,7 @@ $acAppVer = @filemtime(__DIR__ . '/../../assets/js/rolespermission/access-contro
     </div>
 
     <div id="cardAcScoped" onclick="filterAccessCard('SCOPED')"
-         class="ac-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-amber-600 dark:hover:border-amber-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-amber-500"></div>
+         class="ac-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Department Scoped</span>
         <h3 id="statAcScopedRoles" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Scoped</h3>

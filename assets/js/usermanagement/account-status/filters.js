@@ -35,7 +35,8 @@ function filterAndSearch() {
 
 // TAB / KPI CARD SWITCH EVENT HANDLER
 function switchTab(btn, tabType) {
-  const ringClasses = [
+  const legacyClasses = [
+    'is-active',
     'ring-2',
     'ring-[#1E3A8A]',
     'dark:ring-[#93C5FD]',
@@ -47,22 +48,12 @@ function switchTab(btn, tabType) {
   ];
 
   document.querySelectorAll('.status-tab-card, .status-tab-pill').forEach(el => {
-    el.classList.remove(...ringClasses);
+    el.classList.remove(...legacyClasses);
   });
 
   const targetEl = btn || document.querySelector(`[data-status-tab="${tabType}"]`);
   if (targetEl) {
-    if (tabType === 'all') {
-      targetEl.classList.add('ring-2', 'ring-[#1E3A8A]', 'dark:ring-[#93C5FD]');
-    } else if (tabType === 'Active') {
-      targetEl.classList.add('ring-2', 'ring-emerald-500');
-    } else if (tabType === 'Locked') {
-      targetEl.classList.add('ring-2', 'ring-rose-500');
-    } else if (tabType === 'Archived') {
-      targetEl.classList.add('ring-2', 'ring-amber-500');
-    } else if (tabType === 'Deactivated') {
-      targetEl.classList.add('ring-2', 'ring-slate-500', 'border-slate-500');
-    }
+    targetEl.classList.add('is-active');
   }
 
   window.activeStatusTab = tabType;

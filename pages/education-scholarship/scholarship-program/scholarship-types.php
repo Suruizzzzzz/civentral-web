@@ -75,16 +75,15 @@ $canDelete = $isSuperAdmin || in_array('DELETE', $grantedActions) || in_array('R
     <div 
       onclick="filterByCard('ALL')" 
       id="cardTotalPrograms"
-      class="role-metric-card active-card bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="role-metric-card is-active bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
       title="Click to view all registered scholarship programs"
     >
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-teal-500 to-brand-dark opacity-90 group-hover:h-1.5 transition-all duration-300"></div>
       <div class="flex items-start justify-between">
         <div class="space-y-1">
           <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 group-hover:text-brand-dark dark:group-hover:text-cyan-400 transition-colors block">Total Programs Registered</span>
-          <h3 id="statTotalPrograms" class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">5</h3>
+          <h3 id="statTotalPrograms" class="text-3xl font-black text-slate-900 dark:text-white tracking-tight tabular-nums">5</h3>
         </div>
-        <div class="h-12 w-12 rounded-2xl bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200/80 dark:border-cyan-800/50 flex items-center justify-center text-brand-dark dark:text-cyan-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shrink-0 shadow-xs">
+        <div class="h-12 w-12 rounded-none bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200/80 dark:border-cyan-800/50 flex items-center justify-center text-brand-dark dark:text-cyan-400 transition-colors shrink-0">
           <i class="fa-solid fa-book-bookmark text-lg"></i>
         </div>
       </div>
@@ -103,16 +102,15 @@ $canDelete = $isSuperAdmin || in_array('DELETE', $grantedActions) || in_array('R
     <div 
       onclick="filterByCard('ACTIVE')" 
       id="cardActiveOfferings"
-      class="role-metric-card bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="role-metric-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
       title="Click to filter active offerings"
     >
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-500 to-emerald-600 opacity-90 group-hover:h-1.5 transition-all duration-300"></div>
       <div class="flex items-start justify-between">
         <div class="space-y-1">
           <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors block">Active Offerings</span>
-          <h3 id="statActiveOfferings" class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">4</h3>
+          <h3 id="statActiveOfferings" class="text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums">4</h3>
         </div>
-        <div class="h-12 w-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shrink-0 shadow-xs">
+        <div class="h-12 w-12 rounded-none bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 transition-colors shrink-0">
           <i class="fa-solid fa-circle-check text-lg"></i>
         </div>
       </div>
@@ -131,16 +129,15 @@ $canDelete = $isSuperAdmin || in_array('DELETE', $grantedActions) || in_array('R
     <div 
       onclick="filterByCard('CATEGORIES')" 
       id="cardCategories"
-      class="role-metric-card bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group cursor-pointer relative overflow-hidden flex flex-col justify-between"
+      class="role-metric-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-none p-5 transition-colors duration-150 group cursor-pointer flex flex-col justify-between"
       title="Click to view category breakdown"
     >
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 opacity-90 group-hover:h-1.5 transition-all duration-300"></div>
       <div class="flex items-start justify-between">
         <div class="space-y-1">
           <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">Program Categories</span>
-          <h3 id="statCategories" class="text-3xl font-black text-blue-600 dark:text-blue-400 tracking-tight">5</h3>
+          <h3 id="statCategories" class="text-3xl font-black text-blue-600 dark:text-blue-400 tracking-tight tabular-nums">5</h3>
         </div>
-        <div class="h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/50 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shrink-0 shadow-xs">
+        <div class="h-12 w-12 rounded-none bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/50 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-colors shrink-0">
           <i class="fa-solid fa-shapes text-lg"></i>
         </div>
       </div>
@@ -720,7 +717,7 @@ function updateMetrics() {
 // INTERACTIVE CARD FILTER HANDLER
 function filterByCard(type) {
   document.querySelectorAll('.role-metric-card').forEach(card => {
-    card.classList.remove('ring-2', 'ring-cyan-500', 'ring-emerald-500', 'ring-blue-500');
+    card.classList.remove('is-active', 'active-card', 'ring-2', 'ring-cyan-500', 'ring-emerald-500', 'ring-blue-500');
   });
 
   if (type === 'ALL') {
@@ -728,19 +725,19 @@ function filterByCard(type) {
     if (statusFilter) statusFilter.value = 'ALL';
     if (searchInput) searchInput.value = '';
     const card = document.getElementById('cardTotalPrograms');
-    if (card) card.classList.add('ring-2', 'ring-cyan-500');
+    if (card) card.classList.add('is-active');
   } else if (type === 'ACTIVE') {
     if (statusFilter) statusFilter.value = 'Active';
     if (categoryFilter) categoryFilter.value = 'ALL';
     if (searchInput) searchInput.value = '';
     const card = document.getElementById('cardActiveOfferings');
-    if (card) card.classList.add('ring-2', 'ring-emerald-500');
+    if (card) card.classList.add('is-active');
   } else if (type === 'CATEGORIES') {
     if (categoryFilter) categoryFilter.value = 'Academic';
     if (statusFilter) statusFilter.value = 'ALL';
     if (searchInput) searchInput.value = '';
     const card = document.getElementById('cardCategories');
-    if (card) card.classList.add('ring-2', 'ring-blue-500');
+    if (card) card.classList.add('is-active');
   }
 
   filterPrograms();

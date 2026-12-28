@@ -48,8 +48,7 @@ $caAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-account/app.j
   <!-- Interactive Metric KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
     <div id="cardCtrlActive" onclick="filterControlCard('Active')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-emerald-600 dark:hover:border-emerald-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-emerald-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Active Status</span>
         <h3 id="statActiveCount" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Accounts</h3>
@@ -60,8 +59,7 @@ $caAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-account/app.j
     </div>
 
     <div id="cardCtrlInactive" onclick="filterControlCard('Inactive')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-slate-500 dark:hover:border-slate-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-slate-400 dark:bg-slate-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Inactive Status</span>
         <h3 id="statInactiveCount" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Accounts</h3>
@@ -72,8 +70,7 @@ $caAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-account/app.j
     </div>
 
     <div id="cardCtrlLocked" onclick="filterControlCard('Locked')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-rose-600 dark:hover:border-rose-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-rose-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Locked Status</span>
         <h3 id="statLockedCount" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Accounts</h3>
@@ -84,8 +81,7 @@ $caAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-account/app.j
     </div>
 
     <div id="cardCtrlSuspended" onclick="filterControlCard('Suspended')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-amber-600 dark:hover:border-amber-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-amber-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Suspended Status</span>
         <h3 id="statSuspendedCount" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Accounts</h3>

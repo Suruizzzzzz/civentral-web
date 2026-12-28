@@ -49,8 +49,7 @@ $cdAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-directory/app
   <!-- Interactive Metric KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
     <div id="cardCitTotal" onclick="filterCitizenCard('All')"
-         class="cit-metric-card is-active cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-[#1E3A8A] dark:hover:border-blue-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] dark:bg-blue-400"></div>
+         class="cit-metric-card is-active cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Total Citizens</span>
         <h3 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums" id="metricTotal">0</h3>
@@ -61,8 +60,7 @@ $cdAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-directory/app
     </div>
 
     <div id="cardCitActive" onclick="filterCitizenCard('Active')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-emerald-600 dark:hover:border-emerald-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-emerald-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Active Accounts</span>
         <h3 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums" id="metricActive">0</h3>
@@ -73,8 +71,7 @@ $cdAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-directory/app
     </div>
 
     <div id="cardCitInactive" onclick="filterCitizenCard('Inactive')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-slate-500 dark:hover:border-slate-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-slate-400 dark:bg-slate-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Inactive Accounts</span>
         <h3 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums" id="metricInactive">0</h3>
@@ -85,8 +82,7 @@ $cdAppVer = @filemtime(__DIR__ . '/../../assets/js/citizen/citizen-directory/app
     </div>
 
     <div id="cardCitLocked" onclick="filterCitizenCard('Locked')"
-         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-rose-600 dark:hover:border-rose-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-rose-500"></div>
+         class="cit-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Locked Accounts</span>
         <h3 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums" id="metricLocked">0</h3>

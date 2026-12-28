@@ -65,17 +65,15 @@ html.dark #resourceModal button[type="submit"]:hover {
   min-height: 2.25rem;
 }
 
-/* Crisp Royal Navy hairline + subtle tint for selected KPI card */
+/* Crisp Royal Navy single border + subtle tint for selected KPI card (no inset duplicate line) */
 .resource-metric-card.is-active {
   border-color: #1E3A8A !important;
   background-color: rgba(239, 246, 255, 0.55) !important;
-  box-shadow: inset 0 1px 0 0 #1E3A8A;
 }
 
 html.dark .resource-metric-card.is-active {
   border-color: #93C5FD !important;
-  background-color: rgba(30, 58, 138, 0.2) !important;
-  box-shadow: inset 0 1px 0 0 #93C5FD;
+  background-color: rgba(30, 58, 138, 0.22) !important;
 }
 
 /* Royal Navy active tab indicator */

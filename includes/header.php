@@ -209,11 +209,11 @@ foreach (['header', 'department', 'profile'] as $subDir) {
                $headerAvatarSrc = ($basePath ?? '../') . ltrim($headerAvatarSrc, '/');
            }
          ?>
-         <button id="profileDropdownBtn" onclick="toggleProfileDropdown(event)" class="flex items-center space-x-2.5 p-1.5 border border-transparent hover:border-slate-200/50 rounded-lg text-left select-none cursor-pointer focus:outline-none transition">
+         <button id="profileDropdownBtn" type="button" onclick="toggleProfileDropdown(event)" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdownMenu" class="flex items-center space-x-2.5 p-1.5 border-0 dark:border-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/70 rounded-none text-left select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A]/40 dark:focus-visible:ring-[#93C5FD]/40 transition">
             <?php if (!empty($headerUser['profile_picture']) && $headerUser['profile_picture'] !== 'default-avatar.png'): ?>
-              <img src="<?php echo htmlspecialchars($headerAvatarSrc); ?>" alt="User Avatar" class="h-8 w-8 rounded-lg object-cover border border-brand-border shrink-0">
+              <img src="<?php echo htmlspecialchars($headerAvatarSrc); ?>" alt="User Avatar" class="h-8 w-8 rounded-none object-cover border border-brand-border shrink-0">
             <?php else: ?>
-              <div class="h-8 w-8 rounded-lg bg-brand-light border border-brand-border flex items-center justify-center text-brand-dark font-extrabold text-xs shrink-0">
+              <div class="h-8 w-8 rounded-none bg-brand-light border border-brand-border flex items-center justify-center text-brand-dark font-extrabold text-xs shrink-0">
                 <?php echo htmlspecialchars($headerUser['initials']); ?>
               </div>
             <?php endif; ?>
@@ -221,11 +221,11 @@ foreach (['header', 'department', 'profile'] as $subDir) {
              <span class="text-xs font-bold text-slate-700 dark:text-slate-200 leading-none"><?php echo htmlspecialchars($headerUser['full_name']); ?></span>
              <span class="text-[9px] font-bold text-slate-400 uppercase mt-0.5 tracking-wider"><?php echo htmlspecialchars($headerUser['role']); ?></span>
            </div>
-           <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+           <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 header-profile-chevron" aria-hidden="true"></i>
          </button>
  
          <!-- Dropdown Card -->
-         <div id="profileDropdownMenu" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl py-1 z-[100] text-xs text-slate-600 dark:text-slate-300 transition-all transform scale-95 origin-top-right">
+         <div id="profileDropdownMenu" role="menu" aria-labelledby="profileDropdownBtn" class="header-profile-menu hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none shadow-2xl py-1 z-[100] text-xs text-slate-600 dark:text-slate-300 opacity-0 origin-top-right">
            <!-- User Header -->
            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2.5">
              <?php if (!empty($headerUser['profile_picture']) && $headerUser['profile_picture'] !== 'default-avatar.png'): ?>

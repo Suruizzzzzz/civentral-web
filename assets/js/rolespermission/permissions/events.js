@@ -106,10 +106,27 @@ async function requestCloseRolePermissionsModal() {
   pmCloseModal('rolePermissionsModal');
 }
 
-// MODAL ACCORDION EXPAND / COLLAPSE HANDLERS
+// MODAL ACCORDION EXPAND / COLLAPSE HANDLERS (animate smoothly in-place without DOM wipe)
+function syncAccordionCardDomState(card, expanded) {
+  if (!card) return;
+  card.classList.toggle('is-expanded', !!expanded);
+  const header = card.querySelector('.pm-mod-header');
+  if (header) header.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  const collapseWrap = card.querySelector('.pm-accordion-collapse');
+  if (collapseWrap) collapseWrap.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+}
+
 function toggleModalModuleCollapse(moduleId) {
-  window.pmExpandedModules[moduleId] = !window.pmExpandedModules[moduleId];
-  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+  const nextExpanded = !window.pmExpandedModules[moduleId];
+  window.pmExpandedModules[moduleId] = nextExpanded;
+
+  const container = document.getElementById('moduleCardsContainer');
+  const card = container ? container.querySelector(`.pm-module-accordion[data-module-id="${moduleId}"]`) : null;
+  if (card) {
+    syncAccordionCardDomState(card, nextExpanded);
+  } else if (typeof renderModalModuleCards === 'function') {
+    renderModalModuleCards();
+  }
 }
 
 function expandAllModalModules() {
@@ -117,12 +134,30 @@ function expandAllModalModules() {
   visibleModules.forEach(mod => {
     window.pmExpandedModules[mod.id] = true;
   });
-  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+
+  const container = document.getElementById('moduleCardsContainer');
+  const cards = container ? container.querySelectorAll('.pm-module-accordion[data-module-id]') : [];
+  if (cards.length > 0) {
+    cards.forEach(card => {
+      const modId = card.getAttribute('data-module-id');
+      if (modId) window.pmExpandedModules[modId] = true;
+      syncAccordionCardDomState(card, true);
+    });
+  } else if (typeof renderModalModuleCards === 'function') {
+    renderModalModuleCards();
+  }
 }
 
 function collapseAllModalModules() {
   window.pmExpandedModules = {};
-  if (typeof renderModalModuleCards === 'function') renderModalModuleCards();
+
+  const container = document.getElementById('moduleCardsContainer');
+  const cards = container ? container.querySelectorAll('.pm-module-accordion[data-module-id]') : [];
+  if (cards.length > 0) {
+    cards.forEach(card => syncAccordionCardDomState(card, false));
+  } else if (typeof renderModalModuleCards === 'function') {
+    renderModalModuleCards();
+  }
 }
 
 // MODAL FILTER HANDLERS

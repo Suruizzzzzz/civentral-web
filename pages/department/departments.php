@@ -61,8 +61,7 @@ $canCreateDept = !empty($headerUser['is_superadmin'])
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
     <!-- Total Departments Card -->
     <div id="cardTotalDepts" onclick="filterDeptCard('ALL')"
-         class="dept-metric-card is-active cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-[#1E3A8A] dark:hover:border-blue-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-[#1E3A8A] dark:bg-blue-400"></div>
+         class="dept-metric-card is-active cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Total Departments</span>
         <h3 id="statTotalDepts" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Defined</h3>
@@ -74,8 +73,7 @@ $canCreateDept = !empty($headerUser['is_superadmin'])
 
     <!-- Integrations / Active Card -->
     <div id="cardActiveDepts" onclick="filterDeptCard('ACTIVE')"
-         class="dept-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-emerald-600 dark:hover:border-emerald-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-emerald-500"></div>
+         class="dept-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">System Integrations</span>
         <h3 id="statIntegrations" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Active</h3>
@@ -87,8 +85,7 @@ $canCreateDept = !empty($headerUser['is_superadmin'])
 
     <!-- Assigned Admins Card -->
     <div id="cardAssignedAdmins" onclick="filterDeptCard('ADMIN_ASSIGNED')"
-         class="dept-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group relative overflow-hidden transition-colors hover:border-amber-600 dark:hover:border-amber-400">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-amber-500"></div>
+         class="dept-metric-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none p-5 flex items-center justify-between group transition-colors hover:border-slate-300 dark:hover:border-slate-700">
       <div class="space-y-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Assigned Administrators</span>
         <h3 id="statAssignedAdmins" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">0 Assigned</h3>
