@@ -474,4 +474,31 @@
   };
   root.deriveModalTitle = deriveModalTitle;
   root.showToast = showToast;
+
+  // Legacy swal() compatibility bridge for scripts calling swal(...) directly
+  root.swal = function (arg1, arg2, arg3) {
+    if (arg1 && typeof arg1 === 'object') {
+      var iconType = arg1.icon || (arg1.type === 'error' ? 'error' : 'success');
+      var isErr = iconType === 'error';
+      var isWarn = iconType === 'warning';
+      var textMsg = arg1.text || '';
+      var derivedTitle = arg1.title || deriveModalTitle(textMsg, isErr, isWarn);
+      if (root.Swal && typeof root.Swal.fire === 'function') {
+        root.Swal.fire({
+          title: derivedTitle,
+          text: textMsg,
+          icon: iconType,
+          confirmButtonText: arg1.confirmButtonText || 'OK',
+          confirmButtonColor: '#1E3A8A',
+          customClass: {
+            popup: 'rounded-none dark:bg-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-2xl',
+            confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none bg-[#1E3A8A] text-white',
+            cancelButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+          }
+        });
+      }
+    } else {
+      showToast(arg2 || arg1, arg3 || false);
+    }
+  };
 })(typeof window !== 'undefined' ? window : this);

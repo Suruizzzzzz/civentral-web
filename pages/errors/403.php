@@ -5,6 +5,7 @@ if (!headers_sent()) {
 $basePath = $basePath ?? '../../';
 $twVer = file_exists(__DIR__ . '/../../assets/css/tailwind.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.css') : '1';
 $faVer = file_exists(__DIR__ . '/../../assets/vendor/fontawesome/css/all.min.css') ? filemtime(__DIR__ . '/../../assets/vendor/fontawesome/css/all.min.css') : '1';
+$themeVer = file_exists(__DIR__ . '/../../assets/js/public-theme.js') ? filemtime(__DIR__ . '/../../assets/js/public-theme.js') : '1';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,13 +16,7 @@ $faVer = file_exists(__DIR__ . '/../../assets/vendor/fontawesome/css/all.min.css
   <link rel="icon" type="image/png" href="<?php echo htmlspecialchars($basePath); ?>assets/images/logo.png">
   <link rel="stylesheet" href="<?php echo htmlspecialchars($basePath); ?>assets/css/tailwind.css?v=<?php echo $twVer; ?>">
   <link rel="stylesheet" href="<?php echo htmlspecialchars($basePath); ?>assets/vendor/fontawesome/css/all.min.css?v=<?php echo $faVer; ?>">
-  <script>
-    (function () {
-      if (localStorage.getItem('civentral_theme') === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-    })();
-  </script>
+  <script src="<?php echo htmlspecialchars($basePath); ?>assets/js/public-theme.js?v=<?php echo $themeVer; ?>"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 min-h-screen flex items-center justify-center p-6">
 

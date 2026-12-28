@@ -32,110 +32,17 @@ foreach (['header', 'department', 'profile'] as $subDir) {
   <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/css/header.css?v=<?php echo $hdrVer('assets/css/header.css'); ?>">
   <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/css/common/civ-toast.css?v=<?php echo $hdrVer('assets/css/common/civ-toast.css'); ?>">
   <link rel="stylesheet" href="<?php echo $hdrBase; ?>assets/vendor/fontawesome/css/all.min.css?v=<?php echo $hdrVer('assets/vendor/fontawesome/css/all.min.css'); ?>">
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons & Head Init (FOUC Guard + MutationObserver) -->
   <script src="<?php echo $hdrBase; ?>assets/vendor/lucide/lucide.min.js?v=<?php echo $hdrVer('assets/vendor/lucide/lucide.min.js'); ?>"></script>
-  <script>
-    window.initLucideIcons = function (root) {
-      if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
-      if (window._lucideRendering) return;
-      window._lucideRendering = true;
-      try {
-        var target = root || document;
-        if (target && target !== document && typeof target.querySelectorAll === 'function') {
-          var nodes = target.querySelectorAll('i[data-lucide]');
-          if (!nodes.length) return;
-        }
-        window.lucide.createIcons();
-      } catch (e) {
-        // Ignore transient DOM mutation errors
-      } finally {
-        window._lucideRendering = false;
-      }
-    };
-
-    (function () {
-      var timer = null;
-      var observerStarted = false;
-      function startLucideObserver() {
-        if (observerStarted || typeof MutationObserver !== 'function' || !document.body) return;
-        observerStarted = true;
-        var obs = new MutationObserver(function (mutations) {
-          if (window._lucideRendering) return;
-          var hasNewLucide = false;
-          for (var i = 0; i < mutations.length; i++) {
-            var added = mutations[i].addedNodes;
-            for (var j = 0; j < added.length; j++) {
-              var n = added[j];
-              if (n.nodeType === 1 && ((n.tagName === 'I' && n.hasAttribute && n.hasAttribute('data-lucide')) || (n.querySelector && n.querySelector('i[data-lucide]')))) {
-                hasNewLucide = true;
-                break;
-              }
-            }
-            if (hasNewLucide) break;
-          }
-          if (!hasNewLucide) return;
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(function () {
-            window.initLucideIcons(document);
-          }, 16);
-        });
-        obs.observe(document.body, { childList: true, subtree: true });
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-          window.initLucideIcons(document);
-          startLucideObserver();
-        });
-      } else {
-        window.initLucideIcons(document);
-        startLucideObserver();
-      }
-    })();
-  </script>
+  <script src="<?php echo $hdrBase; ?>assets/js/header/head-init.js?v=<?php echo $hdrVer('assets/js/header/head-init.js'); ?>"></script>
   <!-- SweetAlert2 & Unified Civentral Toast System -->
   <script src="<?php echo $hdrBase; ?>assets/vendor/sweetalert2/sweetalert2.all.min.js?v=<?php echo $hdrVer('assets/vendor/sweetalert2/sweetalert2.all.min.js'); ?>"></script>
   <script src="<?php echo $hdrBase; ?>assets/js/common/toast-utils.js?v=<?php echo $hdrVer('assets/js/common/toast-utils.js'); ?>"></script>
-  <script>
-    // Compatibility mapping if scripts call swal() directly
-    window.swal = function(arg1, arg2, arg3) {
-      if (typeof arg1 === 'object') {
-        const iconType = arg1.icon || (arg1.type === 'error' ? 'error' : 'success');
-        const isErr = iconType === 'error';
-        const isWarn = iconType === 'warning';
-        const textMsg = arg1.text || '';
-        const derivedTitle = arg1.title || (window.ToastUtils ? window.ToastUtils.deriveModalTitle(textMsg, isErr, isWarn) : '');
-        if (window.Swal) {
-          Swal.fire({
-            title: derivedTitle,
-            text: textMsg,
-            icon: iconType,
-            confirmButtonText: arg1.confirmButtonText || 'OK',
-            confirmButtonColor: '#1E3A8A',
-            customClass: {
-              popup: 'rounded-none dark:bg-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-2xl',
-              confirmButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none bg-[#1E3A8A] text-white',
-              cancelButton: 'rounded-none px-6 py-2 font-medium tracking-wide shadow-none border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-            }
-          });
-        }
-      } else if (typeof window.showToast === 'function') {
-        window.showToast(arg2 || arg1, arg3 || false);
-      }
-    };
-  </script>
   <script>
     window.civentralBasePath = '<?php echo $hdrBase; ?>';
     window.CIVENTRAL_ASSET_VERSIONS = <?php echo json_encode($civAssetVersions, JSON_UNESCAPED_SLASHES); ?>;
     window.CIVENTRAL_CACHE_BUSTER = '<?php echo $hdrVer('assets/js/app.js'); ?>';
     window.CIVENTRAL_SESSION_IDLE_EXPIRED = <?php echo !empty($_SESSION['SESSION_IDLE_EXPIRED']) ? 'true' : 'false'; ?>;
-    (function() {
-      const savedTheme = localStorage.getItem('civentral_theme');
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    })();
   </script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 font-sans antialiased text-slate-800 dark:text-slate-100 min-h-screen flex flex-col">

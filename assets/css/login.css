@@ -1,0 +1,46 @@
+/* Civentral Employee Login Page Styles */
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+html.theme-ready body,
+html.theme-ready input,
+html.theme-ready button,
+html.theme-ready a,
+html.theme-ready #loginRightPanel,
+html.theme-ready .rounded-lg,
+html.theme-ready .rounded-xl,
+html.theme-ready .rounded-2xl {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+html.theme-ready #loginLeftPanel,
+html.theme-ready #loginLeftPanel * {
+  transition: none;
+}
+
+#themeToggleIcon {
+  transition: transform 0.25s ease, opacity 0.2s ease, color 0.2s ease;
+}
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}

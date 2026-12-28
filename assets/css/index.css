@@ -118,6 +118,265 @@ html.dark #features .grid > a {
   transform: none;
 }
 
+/* ==========================================================================
+   BASE TRANSITIONS, NAVBAR SCROLL STATE & PHONE SHOWCASE (MOVED FROM INDEX.PHP)
+   ========================================================================== */
+
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+html.theme-ready body,
+html.theme-ready header,
+html.theme-ready nav,
+html.theme-ready section,
+html.theme-ready footer,
+html.theme-ready article,
+html.theme-ready input,
+html.theme-ready button,
+html.theme-ready a,
+html.theme-ready .rounded-xl,
+html.theme-ready .rounded-2xl,
+html.theme-ready .rounded-3xl {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.25s ease;
+}
+html.theme-ready #carouselTrack {
+  transition: transform 1s ease-in-out;
+}
+html.theme-ready #mobileAppThreeCanvas {
+  transition: none;
+}
+#themeToggleIcon,
+#navThemeToggleIcon {
+  transition: transform 0.25s ease, opacity 0.2s ease, color 0.2s ease;
+}
+#mainNavbar #navThemeToggleBtn {
+  display: none;
+}
+#mainNavbar.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(226, 232, 240, 0.8);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+}
+html.dark #mainNavbar.is-scrolled {
+  background-color: rgba(11, 17, 32, 0.88);
+  border-bottom-color: rgba(30, 41, 59, 0.8);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+}
+#mainNavbar.is-scrolled #navThemeToggleBtn {
+  display: inline-flex;
+}
+
+/* Mobile menu dropdown fix: ensure it appears above other content */
+#mobileMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: inherit;
+  box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.15);
+}
+html.dark #mobileMenu {
+  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.4);
+}
+/* When menu is open, ensure nav allows overflow */
+#mainNavbar.menu-open {
+  overflow: visible;
+}
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* ─── Citizen Guide Phone Showcase ─────────────────────────────── */
+
+:root {
+  --brand-blue: #0284c7;
+  --accent: #0284c7;
+}
+html.dark {
+  --brand-blue: #38bdf8;
+  --accent: #38bdf8;
+}
+
+/* Breathing ambient glow (scale-only so wrapper translate + step opacity stay intact) */
+@keyframes civ-breathe {
+  0%, 100% { opacity: 0.72; transform: scale(0.95); }
+  50%       { opacity: 1;    transform: scale(1.08); }
+}
+@keyframes civ-breathe-b {
+  0%, 100% { opacity: 0.95; transform: scale(1.05); }
+  50%       { opacity: 0.65; transform: scale(0.94); }
+}
+
+/* Showcase card wrapper */
+#phoneShowcaseCard {
+  position: relative;
+  overflow: hidden;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.5rem;
+  padding: 2rem 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 560px;
+  --civ-step-a: 1;
+  --civ-step-b: 0.85;
+}
+html.dark #phoneShowcaseCard {
+  background: #111827;
+  border-color: #1e293b;
+}
+
+/* Subtle ambient spotlight shift across steps 01–05 */
+#phoneShowcaseCard[data-step="0"] { --civ-step-a: 1.00; --civ-step-b: 0.75; }
+#phoneShowcaseCard[data-step="1"] { --civ-step-a: 0.90; --civ-step-b: 1.05; }
+#phoneShowcaseCard[data-step="2"] { --civ-step-a: 1.18; --civ-step-b: 0.85; }
+#phoneShowcaseCard[data-step="3"] { --civ-step-a: 0.85; --civ-step-b: 1.22; }
+#phoneShowcaseCard[data-step="4"] { --civ-step-a: 1.12; --civ-step-b: 1.30; }
+
+/* Clipped background stage for blurred glows */
+.civ-stage-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Full-bleed waving dot-matrix canvas behind phone frame */
+#phoneMeshCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ambient glow orb wrappers handle position + mode/step opacity transitions */
+.civ-glow-wrap {
+  position: absolute;
+  top: 50%; left: 50%;
+  pointer-events: none;
+  transition: opacity 550ms ease;
+}
+.civ-glow-wrap-a {
+  width: 280px; height: 280px;
+  transform: translate(-56%, -60%);
+  opacity: calc(0.12 * var(--civ-step-a));
+}
+html.dark .civ-glow-wrap-a {
+  opacity: calc(0.24 * var(--civ-step-a));
+}
+.civ-glow-wrap-b {
+  width: 230px; height: 230px;
+  transform: translate(-28%, -32%);
+  opacity: calc(0.14 * var(--civ-step-b));
+}
+html.dark .civ-glow-wrap-b {
+  opacity: calc(0.20 * var(--civ-step-b));
+}
+
+/* Inner orb elements run breathing keyframes */
+.civ-glow-a,
+.civ-glow-b {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+}
+.civ-glow-a {
+  background: radial-gradient(circle, #176b87 0%, transparent 70%);
+  filter: blur(56px);
+  animation: civ-breathe 10s ease-in-out infinite;
+}
+.civ-glow-b {
+  background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+  filter: blur(52px);
+  animation: civ-breathe-b 10s ease-in-out infinite;
+}
+
+/* Phone bezel metallic/glass rim — modern mobile aspect ratio 9:19.5 */
+#phoneBezel {
+  position: relative;
+  width: 270px;
+  aspect-ratio: 9 / 19.5;
+  max-width: 290px;
+  border-radius: 2.4rem;
+  box-shadow:
+    0 0 0 6px #334155,
+    0 0 0 7px rgba(255,255,255,.10),
+    0 24px 60px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.18);
+  background: #ffffff;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Workflow screens - fill bezel with top safe-area clearance for notch */
+.workflow-screen {
+  position: absolute;
+  inset: 0;
+  padding-top: 1.5rem;
+  background: #ffffff;
+}
+.workflow-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top;
+  display: block;
+}
+html:not(.dark) #phoneBezel {
+  box-shadow:
+    0 0 0 6px #94a3b8,
+    0 0 0 7px rgba(255,255,255,.65),
+    0 24px 60px rgba(15,23,42,.18),
+    inset 0 1px 0 rgba(255,255,255,.70);
+}
+
+/* Step controls pill — centered below phone */
+#workflowControlsPill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#workflowControlsPill button {
+  background: rgba(248,250,252,.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  box-shadow: 0 1px 4px rgba(15,23,42,.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html.dark #workflowControlsPill button {
+  background: rgba(15,23,42,.85);
+  border-color: #334155;
+  box-shadow: 0 1px 6px rgba(0,0,0,.35);
+}
+#workflowCounter {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .civ-rtl,
   .civ-rtl.is-rtl-done {
