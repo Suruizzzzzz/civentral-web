@@ -82,7 +82,7 @@ try {
                         LEFT JOIN roles r ON u.role_id = r.role_id
                         LEFT JOIN positions p ON u.position_id = p.position_id
                         LEFT JOIN departments d ON p.department_id = d.department_id
-                        ORDER BY lh.login_time DESC
+                        ORDER BY lh.login_time DESC, lh.login_id DESC
                         LIMIT 1000";
             $rawLogs = $db->query($sqlLogs) ?: [];
         } else {
@@ -97,7 +97,7 @@ try {
                         LEFT JOIN positions p ON u.position_id = p.position_id
                         LEFT JOIN departments d ON p.department_id = d.department_id
                         WHERE lh.user_id = :user_id
-                        ORDER BY lh.login_time DESC
+                        ORDER BY lh.login_time DESC, lh.login_id DESC
                         LIMIT 100";
             $rawLogs = $db->query($sqlLogs, ['user_id' => $userId]) ?: [];
         }

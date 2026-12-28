@@ -190,12 +190,23 @@ try {
         }
 
         // 2. Create login history record
+        $rawUserAgent = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+        if ($rawUserAgent !== '' && method_exists(\App\Services\AuditLogger::class, 'parseUserAgent')) {
+            $parsedUa = \App\Services\AuditLogger::parseUserAgent($rawUserAgent);
+            $normalizedBrowser = trim(($parsedUa['os'] ?? '') . ' - ' . ($parsedUa['browser'] ?? ''), ' -');
+        } else {
+            $normalizedBrowser = $rawUserAgent !== '' ? $rawUserAgent : 'Unknown';
+        }
+        $normalizedBrowser = function_exists('mb_substr')
+            ? mb_substr($normalizedBrowser !== '' ? $normalizedBrowser : 'Unknown', 0, 100, 'UTF-8')
+            : substr($normalizedBrowser !== '' ? $normalizedBrowser : 'Unknown', 0, 100);
+
         $loginData = [
             'user_id' => $user['user_id'],
             'session_id' => $sessionId,
             'login_time' => date('Y-m-d H:i:s'),
             'ip_address' => \App\Services\AuditLogger::resolveClientIp(),
-            'browser' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
+            'browser' => $normalizedBrowser,
             'login_status' => 'Success'
         ];
         $loginId = $db->insert('login_history', $loginData);
@@ -211,7 +222,9 @@ try {
             'description'   => "User completed 2FA verification and signed in.",
             'actor_user_id' => $user['user_id']
         ]);
-    } catch (Throwable $logEx) {}
+    } catch (Throwable $logEx) {
+        error_log('Verify OTP post-login logging error: ' . $logEx->getMessage());
+    }
 
     respond([
         'status' => 'success',
