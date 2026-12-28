@@ -308,7 +308,7 @@ try {
         $status = in_array($data['status'] ?? '', ['Success', 'Failed']) ? $data['status'] : 'Success';
         $contextJson = !empty($data['context_json']) ? $data['context_json'] : null;
 
-        $newId = \App\Services\AuditLogger::log([
+        $logPayload = [
             'actor_user_id' => $actorUserId,
             'department_id' => $departmentId,
             'module_id'     => $moduleId,
@@ -318,7 +318,28 @@ try {
             'description'   => $description,
             'status'        => $status,
             'context_json'  => $contextJson
-        ]);
+        ];
+
+        if ($isInternalServiceCall) {
+            foreach (['X-Client-IP', 'Client-IP', 'X-IP-Address', 'IP-Address'] as $clientIpHeader) {
+                $rawHeaderIp = getHeaderValue($clientIpHeader);
+                if ($rawHeaderIp === null || $rawHeaderIp === '') {
+                    continue;
+                }
+                foreach (explode(',', $rawHeaderIp) as $part) {
+                    $candidateIp = trim($part);
+                    if (
+                        $candidateIp !== ''
+                        && filter_var($candidateIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false
+                    ) {
+                        $logPayload['ip_address'] = $candidateIp;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        $newId = \App\Services\AuditLogger::log($logPayload);
 
         respond([
             'status' => 'success',

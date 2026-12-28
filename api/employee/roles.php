@@ -106,7 +106,7 @@ try {
 
     if ($method === 'GET') {
         if ($isSuperAdmin) {
-            $roles = $db->query("SELECT role_id, role_name, role_prefix, is_global_access, description, status, is_system_role, department_id, created_at, updated_at FROM roles ORDER BY role_id ASC");
+            $roles = $db->query("SELECT role_id, role_name, role_prefix, is_global_access, description, status, is_system_role, department_id, created_at, updated_at FROM roles ORDER BY created_at DESC, role_id DESC");
         } else if ($userDeptId) {
             if (empty($userDeptName)) {
                 $dRow = $db->query("SELECT department_name FROM departments WHERE department_id = :did", ['did' => $userDeptId]);
@@ -133,11 +133,11 @@ try {
                 $sql .= " OR LOWER(r.role_name) LIKE :{$pName}";
                 $params[$pName] = '%' . strtolower($kw) . '%';
             }
-            $sql .= ") ORDER BY r.role_id ASC";
+            $sql .= ") ORDER BY r.created_at DESC, r.role_id DESC";
 
             $roles = $db->query($sql, $params);
         } else {
-            $roles = $db->query("SELECT role_id, role_name, role_prefix, is_global_access, description, status, is_system_role, department_id, created_at, updated_at FROM roles WHERE is_global_access = 0 ORDER BY role_id ASC");
+            $roles = $db->query("SELECT role_id, role_name, role_prefix, is_global_access, description, status, is_system_role, department_id, created_at, updated_at FROM roles WHERE is_global_access = 0 ORDER BY created_at DESC, role_id DESC");
         }
 
         respond([

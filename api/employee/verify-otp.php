@@ -179,7 +179,7 @@ try {
         // 1. Insert into user_sessions
         $sessionData = [
             'user_id' => $user['user_id'],
-            'login_ip' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            'login_ip' => \App\Services\AuditLogger::resolveClientIp(),
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
             'expires_at' => date('Y-m-d H:i:s', strtotime('+8 hours'))
         ];
@@ -194,7 +194,7 @@ try {
             'user_id' => $user['user_id'],
             'session_id' => $sessionId,
             'login_time' => date('Y-m-d H:i:s'),
-            'ip_address' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            'ip_address' => \App\Services\AuditLogger::resolveClientIp(),
             'browser' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
             'login_status' => 'Success'
         ];

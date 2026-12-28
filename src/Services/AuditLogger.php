@@ -68,7 +68,10 @@ class AuditLogger
             $resourceId = $params['resource_id'] ?? null;
 
             // 5. HTTP Request Context
-            $ipAddress = self::resolveClientIp();
+            $explicitIp = isset($params['ip_address']) ? trim((string)$params['ip_address']) : '';
+            $ipAddress = ($explicitIp !== '' && filter_var($explicitIp, FILTER_VALIDATE_IP) !== false)
+                ? $explicitIp
+                : self::resolveClientIp();
             $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
             $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'POST';
             $requestUri = $_SERVER['REQUEST_URI'] ?? '';
@@ -219,7 +222,7 @@ class AuditLogger
         }
 
         $fallbackIp = null;
-        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $headerKey) {
+        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP'] as $headerKey) {
             $rawHeader = trim((string)($_SERVER[$headerKey] ?? ''));
             if ($rawHeader === '') {
                 continue;
