@@ -19,11 +19,17 @@ class SessionTimeout
             session_start();
         }
 
-        if (isset($_SESSION['LAST_ACTIVITY']) && (time() - $_SESSION['LAST_ACTIVITY']) > $this->timeoutDuration) {
-            header("Location: " . $this->basePath . "pages/logout.php");
-            exit;
+        $lastActivity = $_SESSION['LAST_ACTIVITY'] ?? ($_SESSION['last_activity'] ?? null);
+
+        if ($lastActivity !== null && (time() - (int) $lastActivity) > $this->timeoutDuration) {
+            // Allow standard page views to prompt the user with the Stay-or-Leave confirmation modal
+            $_SESSION['SESSION_IDLE_EXPIRED'] = true;
+            return;
         }
 
-        $_SESSION['LAST_ACTIVITY'] = time();
+        unset($_SESSION['SESSION_IDLE_EXPIRED']);
+        $now = time();
+        $_SESSION['LAST_ACTIVITY'] = $now;
+        $_SESSION['last_activity'] = $now;
     }
 }
