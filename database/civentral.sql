@@ -847,7 +847,7 @@ CREATE TABLE `roles` (
 
 INSERT INTO `roles` (`role_id`, `role_name`, `role_prefix`, `is_global_access`, `is_superadmin`, `description`, `status`, `is_system_role`, `created_at`, `updated_at`, `department_id`) VALUES
 (1, 'Super Administrator', 'SA', 1, 1, 'Full system administration access', 'Active', 1, '2026-07-25 13:51:44', '2026-07-28 06:24:27', 1),
-(4, 'Eudcation Scholarship Adminmistrator', 'ESA', 0, 0, 'test', 'Active', 0, '2026-07-26 00:34:59', '2026-07-26 09:59:07', 4),
+(4, 'Education Scholarship Administrator', 'ESA', 0, 0, 'test', 'Active', 0, '2026-07-26 00:34:59', '2026-07-26 09:59:07', 4),
 (5, 'Scholarship Coordinator', 'SC', 0, 0, 'test', 'Active', 0, '2026-07-26 02:26:25', '2026-07-31 07:37:25', 4),
 (6, 'Health Sanitation Administrator', 'HSA', 0, 0, 'test', 'Active', 0, '2026-07-26 02:29:40', '2026-07-31 06:43:56', 8),
 (7, 'Scholarship Screening Committee', 'SSC', 0, 0, 'test', 'Active', 0, '2026-07-31 04:07:22', '2026-07-31 04:07:22', 4),
